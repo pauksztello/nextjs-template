@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { createPublicEnv, validateEnv } from "./src/server/env";
+import { createPublicEnv, validateEnv } from "@/server/env";
 
 const publicEnv = createPublicEnv(validateEnv());
 
