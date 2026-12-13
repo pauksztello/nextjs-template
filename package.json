@@ -7,10 +7,20 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "biome check",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "auth:generate": "auth generate --config src/server/auth/index.ts --output src/server/db/auth-schema.ts --yes && biome check --write src/server/db/auth-schema.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "next": "16.5.1",
+    "@better-auth/drizzle-adapter": "^1.7.30",
+    "@upstash/redis": "^1.41.1",
+    "@vercel/functions": "^4.0.0",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "1.0.0-rc.6",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"
@@ -19,9 +29,12 @@
     "@biomejs/biome": "^2.6.11",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "auth": "^1.7.30",
     "babel-plugin-react-compiler": "^1.0.0",
+    "drizzle-kit": "1.0.0-rc.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },

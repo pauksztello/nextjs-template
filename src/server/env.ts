@@ -2,6 +2,13 @@ import * as z from "zod";
 
 const sharedEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]),
+  /** Pooled Neon connection, used by the app */
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** Direct Neon connection, used by drizzle-kit migrations */
+  DATABASE_URL_UNPOOLED: z.url({ protocol: /^postgres(ql)?$/ }),
+  UPSTASH_REDIS_REST_URL: z.url(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
+  BETTER_AUTH_SECRET: z.string().min(32),
 });
 
 const vercelEnvSchema = sharedEnvSchema.extend({
