@@ -29,3 +29,17 @@ The five default roles, recorded as a `Status:` line in each issue file. See `do
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Library docs
+
+Library knowledge from training is stale here: dependencies run on recent majors and release candidates. Before adding, configuring or upgrading a library:
+
+1. Get the installed version from `package.json`, or the published one from `npm view <package> dist-tags`.
+2. Read that version's official docs. Try the site's `/llms.txt` index first, and append `.md` to page URLs.
+3. Where the docs are silent or disagree with the installed package, trust the types and source in `node_modules`.
+
+Done when every API you use is confirmed by one of those sources. Link the pages you relied on in your answer.
+
+### Versions
+
+Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`). Exact versions in `package.json` are the user's deliberate pins: keep them exact, and change them only when asked. `drizzle-orm` and `drizzle-kit` are pinned because of bugs in other releases.
