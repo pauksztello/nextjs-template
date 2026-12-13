@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
+import { createPublicEnv, validateEnv } from "./src/server/env";
+
+const publicEnv = createPublicEnv(validateEnv());
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  env: publicEnv,
+  allowedDevOrigins: [new URL(publicEnv.NEXT_PUBLIC_ORIGIN).hostname],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
@@ -12,6 +16,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  logging: { browserToTerminal: true },
+  experimental: {
+    inlineCss: true,
   },
 };
 

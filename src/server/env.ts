@@ -1,0 +1,67 @@
+import * as z from "zod";
+
+const sharedEnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]),
+});
+
+const vercelEnvSchema = sharedEnvSchema.extend({
+  // DOCS: https://vercel.com/docs/environment-variables/system-environment-variables
+  VERCEL: z.literal("1"),
+  VERCEL_ENV: z.enum(["production", "preview", "development"]),
+  VERCEL_URL: z.hostname(),
+  VERCEL_PROJECT_PRODUCTION_URL: z.hostname(),
+  NEXT_TELEMETRY_DISABLED: z.literal("1"),
+});
+
+const localEnvSchema = sharedEnvSchema.extend({
+  VERCEL: z.undefined().optional(),
+  NGROK_URL: z.url().optional(),
+});
+
+const envSchema = z.discriminatedUnion("VERCEL", [
+  vercelEnvSchema,
+  localEnvSchema,
+]);
+
+type Env = z.infer<typeof envSchema>;
+
+export const validateEnv = (): Env => {
+  const res = envSchema.safeParse(process.env);
+
+  if (!res.success) {
+    console.error(
+      `Invalid environment variables\n${z.prettifyError(res.error)}`,
+    );
+    process.exit(1);
+  }
+
+  return res.data;
+};
+
+const getSiteUrl = (env: Env) => {
+  if (env.VERCEL) {
+    const host =
+      env.VERCEL_ENV === "production"
+        ? env.VERCEL_PROJECT_PRODUCTION_URL
+        : env.VERCEL_URL;
+
+    return `https://${host}`;
+  }
+
+  return env.NGROK_URL ?? "http://localhost:3000";
+};
+
+/** Custom variables, set through `env` in next.config.ts. Never put secrets here: they can end up in browser code. */
+export const createPublicEnv = (env: Env) => {
+  const { origin, host } = new URL(getSiteUrl(env));
+
+  return {
+    /** e.g. `https://my-site.com` */
+    NEXT_PUBLIC_ORIGIN: origin,
+    /** e.g. `my-site.com` or `localhost:3000` */
+    NEXT_PUBLIC_HOST: host,
+  };
+};
+
+/** The type of `process.env`, applied in env.d.ts */
+export type ProcessEnv = Env & ReturnType<typeof createPublicEnv>;
