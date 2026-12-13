@@ -22,7 +22,26 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "recommended": true,
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "zod": {
+                "allowImportNames": ["*"],
+                "message": "Import zod as a namespace: `import * as z from \"zod\"`."
+              }
+            },
+            "patterns": [
+              {
+                "group": ["zod/**"],
+                "message": "Import zod from `zod`, not a subpath."
+              }
+            ]
+          }
+        }
+      }
     },
     "domains": {
       "next": "recommended",
