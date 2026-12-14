@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Consent } from "@/components/consent";
 import { routing } from "@/i18n/routing";
+import { getConsent } from "@/server/consent";
 import "@/app/globals.css";
 import { cn } from "cn";
 
@@ -33,16 +34,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: LayoutProps<"/[locale]">) {
+  const locale = await getLocale();
+
   return (
     <html
-      lang={await getLocale()}
+      lang={locale}
       suppressHydrationWarning // The theme script sets the class before React loads
       className={cn(geistSans.variable, geistMono.variable, "antialiased")}
     >
       <body>
         <ThemeProvider disableTransitionOnChange>
           <NextIntlClientProvider>
-            <Consent>
+            <Consent state={getConsent(locale)}>
               <NuqsAdapter>{children}</NuqsAdapter>
             </Consent>
           </NextIntlClientProvider>

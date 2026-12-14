@@ -6,10 +6,10 @@ import {
   ConsentDialog,
   ConsentDialogLink,
   ConsentRoot,
+  type ConsentRootProps,
   defineConsentConfig,
 } from "c15t/next";
 import { useLocale, useTranslations } from "next-intl";
-import type { PropsWithChildren } from "react";
 
 const config = defineConsentConfig({
   backendURL: "/api/c15t",
@@ -24,15 +24,18 @@ const config = defineConsentConfig({
   clearOnRevocation: { measurement: { cookies: ["_ga", "_ga_*"] } },
 });
 
-/** The browser loads the visitor's consent, so pages stay static */
-export function Consent({ children }: PropsWithChildren) {
+/** Pages stay static: the server streams the visitor's consent and the banner after them */
+export function Consent({
+  state,
+  children,
+}: Pick<ConsentRootProps, "state" | "children">) {
   const t = useTranslations("Consent");
   const language = useLocale();
 
   return (
     <ConsentRoot
       config={config}
-      state={{ initialOverrides: { language } }}
+      state={state}
       options={{
         i18n: {
           messages: {

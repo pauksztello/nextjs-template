@@ -11,7 +11,7 @@
     "auth:generate": "auth generate --config src/server/auth/index.ts --output src/server/db/auth-schema.ts --yes && biome check --write src/server/db/auth-schema.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "consent:migrate": "bun --env-file=.env.local c15t self-host migrate --config src/server/consent.ts --apply",
+    "consent:migrate": "bun --env-file=.env.local c15t self-host migrate --config src/server/consent/config.ts --apply",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
