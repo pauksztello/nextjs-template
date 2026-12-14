@@ -63,17 +63,17 @@ In development, sign-in codes are printed in the terminal instead of emailed.
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `bun dev` | Start the development server |
-| `bun run build` | Build for production |
-| `bun lint` | Check the code with Biome |
-| `bun format` | Format the code |
-| `bun db:generate` | Create a migration after changing the database schema |
-| `bun db:migrate` | Apply migrations |
-| `bun db:studio` | Browse the database |
-| `bun auth:generate` | Update the auth tables after changing the Better Auth config |
-| `bun consent:migrate` | Create or update the cookie consent tables |
+| Command               | What it does                                                 |
+| --------------------- | ------------------------------------------------------------ |
+| `bun dev`             | Start the development server                                 |
+| `bun run build`       | Build for production                                         |
+| `bun lint`            | Check the code with Biome                                    |
+| `bun format`          | Format the code                                              |
+| `bun db:generate`     | Create a migration after changing the database schema        |
+| `bun db:migrate`      | Apply migrations                                             |
+| `bun db:studio`       | Browse the database                                          |
+| `bun auth:generate`   | Update the auth tables after changing the Better Auth config |
+| `bun consent:migrate` | Create or update the cookie consent tables                   |
 
 ## Structure
 
