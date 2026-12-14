@@ -1,3 +1,4 @@
+import { withConsentManifest } from "c15t/next/build";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { createPublicEnv, validateEnv } from "@/server/env";
@@ -56,5 +57,4 @@ const nextConfig: NextConfig = {
 };
 
 const withNextIntl = createNextIntlPlugin();
-
-export default withNextIntl(nextConfig);
+export default withConsentManifest(withNextIntl(nextConfig));

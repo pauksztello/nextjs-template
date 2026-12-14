@@ -1,41 +1,21 @@
-"use client";
-
-import { gtag } from "@c15t/integrations/google-tag";
 import {
   ConsentBanner,
   ConsentDialog,
   ConsentDialogLink,
   ConsentRoot,
-  type ConsentRootProps,
-  defineConsentConfig,
 } from "c15t/next";
 import { useLocale, useTranslations } from "next-intl";
-
-const config = defineConsentConfig({
-  backendURL: "/api/c15t",
-  scripts: [
-    gtag({
-      id: process.env.NEXT_PUBLIC_GA_ID,
-      category: "measurement",
-      // The default contacts Google before the visitor has chosen
-      loadMode: "after-consent",
-    }),
-  ],
-  clearOnRevocation: { measurement: { cookies: ["_ga", "_ga_*"] } },
-});
+import type { PropsWithChildren } from "react";
+import { getConsent } from "@/server/consent";
 
 /** Pages stay static: the server streams the visitor's consent and the banner after them */
-export function Consent({
-  state,
-  children,
-}: Pick<ConsentRootProps, "state" | "children">) {
+export function Consent({ children }: PropsWithChildren) {
   const t = useTranslations("Consent");
   const language = useLocale();
 
   return (
     <ConsentRoot
-      config={config}
-      state={state}
+      state={getConsent(language)}
       options={{
         i18n: {
           messages: {
