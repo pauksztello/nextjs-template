@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import { after } from "next/server";
 import { hasLocale } from "next-intl";
+import * as z from "zod";
 import { routing } from "@/i18n/routing";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
 import { db } from "@/server/db";
@@ -23,6 +24,19 @@ export const auth = betterAuth({
     database: { generateId: "uuid", joins: true },
   },
   secondaryStorage,
+  user: {
+    additionalFields: {
+      // Set by the sign-in form, and used only for new users: `signIn.emailOtp({ email, otp, locale })`.
+      // After sign-in, the form opens the next page in `data.user.locale`
+      locale: {
+        type: [...routing.locales],
+        required: true,
+        defaultValue: routing.defaultLocale,
+        // Better Auth doesn't check the value against `type`
+        validator: { input: z.enum(routing.locales) },
+      },
+    },
+  },
   plugins: [
     emailOTP({
       storeOTP: "encrypted",

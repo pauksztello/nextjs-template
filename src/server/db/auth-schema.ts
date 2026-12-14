@@ -19,6 +19,9 @@ export const users = pgTable("users", {
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
+  locale: text("locale", { enum: ["en", "pl"] })
+    .default("en")
+    .notNull(),
 });
 
 export const accounts = pgTable(
