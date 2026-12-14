@@ -10,7 +10,7 @@ const redis = new Redis({
 
 const prefix = (key: string) => `better-auth:${key}`;
 
-/** Stores Better Auth sessions, magic link tokens and rate limits in Upstash */
+/** Stores Better Auth sessions, sign-in codes and rate limits in Upstash */
 export const secondaryStorage: SecondaryStorage = {
   get: (key) => redis.get(prefix(key)),
   getAndDelete: (key) => redis.getdel(prefix(key)),

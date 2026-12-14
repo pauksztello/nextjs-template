@@ -1,14 +1,14 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { magicLink } from "better-auth/plugins";
+import { emailOTP } from "better-auth/plugins";
 import { after } from "next/server";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/auth-schema";
-import { sendMagicLinkEmail } from "@/server/email/magic-link";
+import { sendSignInCodeEmail } from "@/server/email/sign-in-code";
 
 export const auth = betterAuth({
   baseURL: process.env.NEXT_PUBLIC_ORIGIN,
@@ -24,21 +24,25 @@ export const auth = betterAuth({
   },
   secondaryStorage,
   plugins: [
-    magicLink({
-      storeToken: "hashed",
+    emailOTP({
+      storeOTP: "encrypted",
       expiresIn: 5 * 60, // Also stated in the email
-      sendMagicLink: async ({ email, url, metadata }) => {
+      sendVerificationOTP: async ({ email, otp, type }, ctx) => {
+        // The plugin also has codes for passwords and email changes, which we don't use
+        if (type !== "sign-in") return;
+
         if (process.env.NODE_ENV === "development") {
-          console.log(`Magic link for ${email}: ${url}`);
+          console.log(`Sign-in code for ${email}: ${otp}`);
           return;
         }
 
-        // Passed by the sign-in form: `signIn.magicLink({ email, metadata: { locale } })`
-        const locale = hasLocale(routing.locales, metadata?.locale)
-          ? metadata.locale
+        // Set by the sign-in form: `emailOtp.sendVerificationOtp({ email, type: "sign-in" }, { headers: { "Accept-Language": locale } })`
+        const language = ctx?.headers?.get("accept-language");
+        const locale = hasLocale(routing.locales, language)
+          ? language
           : routing.defaultLocale;
 
-        await sendMagicLinkEmail({ to: email, url, locale });
+        await sendSignInCodeEmail({ to: email, code: otp, locale });
       },
     }),
 

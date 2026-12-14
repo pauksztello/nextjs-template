@@ -19,11 +19,9 @@
     "light": "Jasny",
     "dark": "Ciemny"
   },
-  "MagicLinkEmail": {
-    "title": "Zaloguj się do {host}",
-    "description": "Kliknij przycisk, aby się zalogować. Link działa tylko raz i wygasa po 5 minutach.",
-    "button": "Zaloguj się",
-    "fallback": "Przycisk nie działa? Otwórz ten link:",
+  "SignInCodeEmail": {
+    "title": "Twój kod logowania do {host}",
+    "description": "Wpisz ten kod, aby się zalogować. Działa tylko raz i wygasa po 5 minutach.",
     "ignore": "Jeśli to nie Ty prosisz o logowanie, zignoruj tę wiadomość."
   },
   "Consent": {

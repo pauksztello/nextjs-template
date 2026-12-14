@@ -19,11 +19,9 @@
     "light": "Light",
     "dark": "Dark"
   },
-  "MagicLinkEmail": {
-    "title": "Sign in to {host}",
-    "description": "Click the button to sign in. The link works once and expires in 5 minutes.",
-    "button": "Sign in",
-    "fallback": "Button not working? Open this link:",
+  "SignInCodeEmail": {
+    "title": "Your sign-in code for {host}",
+    "description": "Enter this code to sign in. It works once and expires in 5 minutes.",
     "ignore": "If you didn't ask for this email, you can ignore it."
   },
   "Consent": {

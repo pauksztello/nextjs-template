@@ -8,7 +8,7 @@ My starting point for new Next.js projects.
 - **Tailwind CSS 4** with light, dark and system themes ([@wrksz/themes](https://www.npmjs.com/package/@wrksz/themes))
 - **English and Polish** with [next-intl](https://next-intl.dev)
 - **Database**: Postgres on [Neon](https://neon.com) with [Drizzle](https://orm.drizzle.team)
-- **Login links by email** with [Better Auth](https://www.better-auth.com), with sessions in [Upstash Redis](https://upstash.com)
+- **Sign-in codes by email** with [Better Auth](https://www.better-auth.com), with sessions in [Upstash Redis](https://upstash.com)
 - **Emails** with [Resend](https://resend.com) and [React Email](https://react.email)
 - **Cookie consent** with [c15t](https://c15t.com), which loads Google Analytics only after a visitor accepts
 - **Visits and page speed** with [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights), which don't wait for consent. Enable both in the Vercel dashboard
@@ -52,7 +52,7 @@ There is no login page yet, only the login API and client.
    bun dev
    ```
 
-In development, login links are printed in the terminal instead of emailed.
+In development, sign-in codes are printed in the terminal instead of emailed.
 
 ### Make it yours
 
