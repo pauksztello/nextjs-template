@@ -12,5 +12,24 @@
   "NotFoundPage": {
     "title": "Nie znaleziono strony",
     "home": "Przejdź do strony głównej"
+  },
+  "ThemeSwitcher": {
+    "label": "Motyw",
+    "system": "Systemowy",
+    "light": "Jasny",
+    "dark": "Ciemny"
+  },
+  "MagicLinkEmail": {
+    "title": "Zaloguj się do {host}",
+    "description": "Kliknij przycisk, aby się zalogować. Link działa tylko raz i wygasa po 5 minutach.",
+    "button": "Zaloguj się",
+    "fallback": "Przycisk nie działa? Otwórz ten link:",
+    "ignore": "Jeśli to nie Ty prosisz o logowanie, zignoruj tę wiadomość."
+  },
+  "Consent": {
+    "description": "Używamy plików cookie, aby wiedzieć, jak używana jest ta strona. Google Analytics działa tylko za Twoją zgodą.",
+    "accept": "Akceptuj",
+    "reject": "Odrzuć",
+    "settings": "Ustawienia prywatności"
   }
 }

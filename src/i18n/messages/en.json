@@ -12,5 +12,24 @@
   "NotFoundPage": {
     "title": "Page not found",
     "home": "Go to the home page"
+  },
+  "ThemeSwitcher": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "MagicLinkEmail": {
+    "title": "Sign in to {host}",
+    "description": "Click the button to sign in. The link works once and expires in 5 minutes.",
+    "button": "Sign in",
+    "fallback": "Button not working? Open this link:",
+    "ignore": "If you didn't ask for this email, you can ignore it."
+  },
+  "Consent": {
+    "description": "We use cookies to learn how this site is used. Google Analytics runs only if you accept.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "settings": "Privacy settings"
   }
 }

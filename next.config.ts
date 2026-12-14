@@ -7,9 +7,40 @@ const publicEnv = createPublicEnv(validateEnv());
 const nextConfig: NextConfig = {
   env: publicEnv,
   allowedDevOrigins: [new URL(publicEnv.NEXT_PUBLIC_ORIGIN).hostname],
+  // TODO: Fix when resolved. Bundling it fails on database drivers we don't use: https://github.com/c15t/c15t/issues/1727
+  serverExternalPackages: ["@c15t/backend"],
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            // `frame-ancestors`: loosen it if other sites should be able to embed this one
+            value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            // Use `(self)` instead of `()` for a feature the site needs
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  typedRoutes: true,
   turbopack: {
     rules: {
       "*.css": {

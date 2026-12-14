@@ -9,6 +9,10 @@ const sharedEnvSchema = z.object({
   UPSTASH_REDIS_REST_URL: z.url(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),
+  RESEND_API_KEY: z.string().startsWith("re_"),
+  /** Sender of all emails, e.g. `My Site <hello@my-site.com>` */
+  EMAIL_FROM: z.string().min(1),
+  NEXT_PUBLIC_GA_ID: z.string().startsWith("G-"),
 });
 
 const vercelEnvSchema = sharedEnvSchema.extend({

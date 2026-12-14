@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export default function Home() {
   const t = useTranslations("HomePage");
@@ -8,14 +8,19 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <nav className="flex gap-4 self-end text-sm">
-          <Link href="/" locale="en" hrefLang="en" lang="en">
-            English
-          </Link>
-          <Link href="/" locale="pl" hrefLang="pl" lang="pl">
-            Polski
-          </Link>
-        </nav>
+        <div className="flex items-center gap-4 self-end text-sm">
+          <nav className="flex gap-4">
+            {/* Full page loads: Next.js keeps visited pages in memory, so with <Link>
+          the cookie banner could come back after it was answered */}
+            <a href="/en" hrefLang="en" lang="en">
+              English
+            </a>
+            <a href="/pl" hrefLang="pl" lang="pl">
+              Polski
+            </a>
+          </nav>
+          <ThemeSwitcher />
+        </div>
         <Image
           className="dark:invert h-5 w-[100px]"
           src="/next.svg"
