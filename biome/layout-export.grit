@@ -1,0 +1,23 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  // Any default export that isn't a function declaration
+  or {
+    JsExportDefaultExpressionClause() as $match,
+    JsClassExportDefaultDeclaration() as $match,
+    JsExportNamedClause() as $match where {
+      $match <: r"(?s).*\bdefault\b\s*[,}].*"
+    },
+    JsExportNamedFromClause() as $match where {
+      $match <: r"(?s).*\bdefault\b\s*[,}].*"
+    }
+  } where {
+    register_diagnostic(span=$match, message="Export the layout as `export default function` or `export default async function`.")
+  },
+  // Layouts always take props, typed with `LayoutProps`
+  JsFunctionExportDefaultDeclaration(parameters=$params) where {
+    $params <: not r"(?s)\(.*:\s*LayoutProps<[^<>]*>\s*,?\s*\)",
+    register_diagnostic(span=$params, message="Type layout props with Next.js's global `LayoutProps`, e.g. `LayoutProps<'/[locale]'>`.")
+  }
+}

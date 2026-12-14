@@ -19,6 +19,13 @@
       "tailwindDirectives": true
     }
   },
+  "plugins": [
+    { "path": "./biome/page-export.grit", "includes": ["src/app/**/page.tsx"] },
+    {
+      "path": "./biome/layout-export.grit",
+      "includes": ["src/app/**/layout.tsx"]
+    }
+  ],
   "linter": {
     "rules": {
       "style": {

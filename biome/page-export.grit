@@ -1,0 +1,23 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  // Any default export that isn't a function declaration
+  or {
+    JsExportDefaultExpressionClause() as $match,
+    JsClassExportDefaultDeclaration() as $match,
+    JsExportNamedClause() as $match where {
+      $match <: r"(?s).*\bdefault\b\s*[,}].*"
+    },
+    JsExportNamedFromClause() as $match where {
+      $match <: r"(?s).*\bdefault\b\s*[,}].*"
+    }
+  } where {
+    register_diagnostic(span=$match, message="Export the page as `export default function` or `export default async function`.")
+  },
+  // No props, or props typed with `PageProps`
+  JsFunctionExportDefaultDeclaration(parameters=$params) where {
+    $params <: not r"(?s)\(\s*(?:.*:\s*PageProps<[^<>]*>\s*,?\s*)?\)",
+    register_diagnostic(span=$params, message="Type page props with Next.js's global `PageProps`, e.g. `PageProps<'/[locale]'>`.")
+  }
+}
