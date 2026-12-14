@@ -11,6 +11,7 @@ My starting point for new Next.js projects.
 - **Login links by email** with [Better Auth](https://www.better-auth.com), with sessions in [Upstash Redis](https://upstash.com)
 - **Emails** with [Resend](https://resend.com) and [React Email](https://react.email)
 - **Cookie consent** with [c15t](https://c15t.com), which loads Google Analytics only after a visitor accepts
+- **Visits and page speed** with [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights), which don't wait for consent. Enable both in the Vercel dashboard
 - **URL state** with [nuqs](https://nuqs.dev)
 - Sitemap, robots.txt and security headers
 - Environment variables checked with [Zod](https://zod.dev), and linting with [Biome](https://biomejs.dev)
