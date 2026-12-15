@@ -43,3 +43,18 @@ Done when every API you use is confirmed by one of those sources. Link the pages
 ### Versions
 
 Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`). Exact versions in `package.json` are the user's deliberate pins: keep them exact, and change them only when asked. `drizzle-orm` and `drizzle-kit` are pinned because of bugs in other releases.
+
+## shadcn components
+
+`components.json` uses shadcn's `base-nova` style on Base UI, but many of its components still carry Radix-era patterns. After `shadcn add <component>`:
+
+1. Read Base UI's page for that component (`https://base-ui.com/react/components/<name>.md`, demos included) and the animation handbook (`https://base-ui.com/react/handbook/animation.md`).
+2. Bring the generated file in line with them: CSS transitions on `data-starting-style` / `data-ending-style` in place of `animate-in` / `animate-out` keyframes, Base UI's own data attributes and CSS variables in place of `data-[state=…]`, and the layout and iOS details the demos handle (viewport, backdrop sizing).
+3. Keep `"use client"` only when the file itself needs the client: it calls a React or Base UI hook (`useState`, `useMemo`, `useContext`, `useToastManager`), or passes a function or class instance into a Base UI part (an event handler, a render function, a manager object like the toast's). Base UI's parts already mark themselves as client, so a wrapper that only adds classes renders fine without it. `useTranslations` alone doesn't count: next-intl runs it on the server too. See `node_modules/next/dist/docs/app/api-reference/directives/use-client.md`.
+4. Change only what Base UI's docs justify. Offer any other improvement to the user as a suggestion.
+
+Done when every animation class, state attribute and CSS variable in the file is one Base UI documents for that component, and `"use client"` stays only where step 3 calls for it. Link the pages you relied on in your answer.
+
+### Translated text
+
+User-facing text inside a component in `src/components/ui/` (an `aria-label`, `sr-only` text, a placeholder) is translated in that component: `useTranslations("<Component>")`, with keys in `src/i18n/messages/en.json` and `pl.json`. Every page then gets it in the right language with no props to pass. This holds when installing a component and whenever such text is added or changed.
