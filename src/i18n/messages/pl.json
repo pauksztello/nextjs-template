@@ -7,11 +7,30 @@
     "title": "Aby rozpocząć, edytuj plik <code>page.tsx</code>.",
     "description": "Szukasz punktu wyjścia lub dalszych wskazówek? Zajrzyj do <templates>szablonów</templates> lub <learning>materiałów do nauki</learning>.",
     "deploy": "Wdróż teraz",
-    "documentation": "Dokumentacja"
+    "documentation": "Dokumentacja",
+    "signIn": "Zaloguj się"
   },
   "NotFoundPage": {
     "title": "Nie znaleziono strony",
     "home": "Przejdź do strony głównej"
+  },
+  "SignInPage": {
+    "title": "Zaloguj się"
+  },
+  "SignInForm": {
+    "description": "Podaj swój e-mail, a wyślemy Ci kod. Jeśli jesteś tu pierwszy raz, utworzymy Ci konto.",
+    "email": "E-mail",
+    "sendCode": "Wyślij kod",
+    "codeSent": "Wysłaliśmy kod na adres {email}.",
+    "code": "Kod",
+    "signIn": "Zaloguj się",
+    "newCode": "Wyślij nowy kod",
+    "wrongCode": "Ten kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+    "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
+    "error": "Coś poszło nie tak. Spróbuj ponownie."
+  },
+  "Modal": {
+    "close": "Zamknij"
   },
   "ThemeSwitcher": {
     "label": "Motyw",

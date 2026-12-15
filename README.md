@@ -16,7 +16,7 @@ My starting point for new Next.js projects.
 - Sitemap, robots.txt and security headers
 - Environment variables checked with [Zod](https://zod.dev), and linting with [Biome](https://biomejs.dev)
 
-There is no login page yet, only the login API and client.
+The sign-in page at `/sign-in` also creates accounts. Links to it open the same form in a modal.
 
 ## Start a new project
 

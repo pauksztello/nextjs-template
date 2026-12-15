@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { Link } from "@/i18n/navigation";
 
 export default function Home() {
   const t = useTranslations("HomePage");
@@ -12,6 +13,7 @@ export default function Home() {
         <div className="flex items-center gap-4 self-end text-sm">
           <LanguageSwitcher />
           <ThemeSwitcher />
+          <Link href="/sign-in">{t("signIn")}</Link>
         </div>
         <Image
           className="dark:invert h-5 w-[100px]"

@@ -34,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({
   children,
+  modal,
 }: LayoutProps<"/[locale]">) {
   return (
     <html
@@ -45,7 +46,10 @@ export default async function RootLayout({
         <ThemeProvider disableTransitionOnChange>
           <NextIntlClientProvider>
             <Consent>
-              <NuqsAdapter>{children}</NuqsAdapter>
+              <NuqsAdapter>
+                {children}
+                {modal}
+              </NuqsAdapter>
             </Consent>
           </NextIntlClientProvider>
         </ThemeProvider>

@@ -7,11 +7,30 @@
     "title": "To get started, edit the <code>page.tsx</code> file.",
     "description": "Looking for a starting point or more instructions? Head over to <templates>Templates</templates> or the <learning>Learning</learning> center.",
     "deploy": "Deploy Now",
-    "documentation": "Documentation"
+    "documentation": "Documentation",
+    "signIn": "Sign in"
   },
   "NotFoundPage": {
     "title": "Page not found",
     "home": "Go to the home page"
+  },
+  "SignInPage": {
+    "title": "Sign in"
+  },
+  "SignInForm": {
+    "description": "Enter your email and we'll send you a code. If you're new, this creates your account.",
+    "email": "Email",
+    "sendCode": "Send code",
+    "codeSent": "We sent a code to {email}.",
+    "code": "Code",
+    "signIn": "Sign in",
+    "newCode": "Send a new code",
+    "wrongCode": "That code isn't right. Check it and try again.",
+    "newCodeNeeded": "This code no longer works. Send a new one.",
+    "error": "Something went wrong. Try again."
+  },
+  "Modal": {
+    "close": "Close"
   },
   "ThemeSwitcher": {
     "label": "Theme",
