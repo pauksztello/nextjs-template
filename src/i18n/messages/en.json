@@ -56,5 +56,14 @@
     "open": "Open modal",
     "title": "Demo modal",
     "description": "A dialog on larger screens and a drawer on mobile."
+  },
+  "Toast": {
+    "close": "Close"
+  },
+  "DemoToast": {
+    "show": "Show toast",
+    "tooltip": "Shows a toast at the top of the screen",
+    "title": "Saved",
+    "description": "This is a demo toast."
   }
 }

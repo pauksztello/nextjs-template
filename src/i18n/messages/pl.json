@@ -56,5 +56,14 @@
     "open": "Otwórz okno",
     "title": "Przykładowe okno",
     "description": "Okno dialogowe na większych ekranach, a na telefonie panel wysuwany od dołu."
+  },
+  "Toast": {
+    "close": "Zamknij"
+  },
+  "DemoToast": {
+    "show": "Pokaż powiadomienie",
+    "tooltip": "Pokazuje powiadomienie u góry ekranu",
+    "title": "Zapisano",
+    "description": "To jest przykładowe powiadomienie."
   }
 }

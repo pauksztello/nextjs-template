@@ -1,7 +1,6 @@
 import {
   ConsentBanner,
   ConsentDialog,
-  ConsentDialogLink,
   ConsentRoot,
   ConsentTheme,
   defineTheme,
@@ -43,9 +42,6 @@ export function Consent({ children }: PropsWithChildren) {
       <ConsentTheme theme={theme} />
       <ConsentBanner />
       <ConsentDialog />
-      <footer className="p-4 text-center text-sm">
-        <ConsentDialogLink>{t("settings")}</ConsentDialogLink>
-      </footer>
     </ConsentRoot>
   );
 }

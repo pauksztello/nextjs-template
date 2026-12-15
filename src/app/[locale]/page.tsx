@@ -1,21 +1,25 @@
+import { ConsentDialogLink } from "c15t/next";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { DemoModal } from "@/components/demo-modal";
+import { DemoToast } from "@/components/demo-toast";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SignInOrOut } from "@/components/sign-in-or-out";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export default function Home() {
   const t = useTranslations("HomePage");
+  const tConsent = useTranslations("Consent");
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-center">
+    <div className="flex flex-col flex-1 h-[200vh] items-center justify-center">
       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-6 sm:px-16 sm:items-start">
         <div className="flex w-full flex-wrap items-center justify-between gap-4 text-sm sm:w-auto sm:justify-end sm:self-end">
           <LanguageSwitcher />
           <ThemeSwitcher />
           <DemoModal />
+          <DemoToast />
           <Suspense>
             <SignInOrOut />
           </Suspense>
@@ -85,6 +89,9 @@ export default function Home() {
           </a>
         </div>
       </main>
+      <footer className="p-4 text-center text-sm">
+        <ConsentDialogLink>{tConsent("settings")}</ConsentDialogLink>
+      </footer>
     </div>
   );
 }
