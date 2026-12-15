@@ -4,7 +4,7 @@ Researched 2026-12-15 against Tailwind CSS 4.3.5, shadcn 4.24.1 (style `base-nov
 
 How to read it:
 
-- **Tested** means Tailwind 4.3.5 from this repo's `node_modules` compiled the CSS, and the output was read. Nothing was tested in a browser or on a device.
+- **Tested** means Tailwind 4.3.5 from this repo's `node_modules` compiled the CSS, and the output was read. Option C was also tried in a browser with touch emulated (section 7). Nothing was tested on a real device.
 - **Docs** claims link to official documentation or specs. **Source** claims link to code.
 - **Inferred** and **not confirmed** are marked as such.
 
@@ -15,7 +15,10 @@ How to read it:
 - **shadcn has no central touch mode.** Its components use fixed heights (`h-8` = 32px in `base-nova`) and the width-based `md:text-sm` for the iOS zoom. `pointer-coarse:` shows up only in a few places, such as the `new-york-v4` combobox and shadcn's own site (source, section 1).
 - **Design systems that solve this switch a whole scale centrally** rather than component by component. Spectrum 2 sets one variable, `--s2-scale: 1.25`, when the pointer isn't a fine, hovering one. All component sizes multiply by it (source). Primer switches its target-size tokens under `@media (pointer: coarse)` (source).
 - **WCAG:** 24×24 CSS px is the AA minimum (2.5.8) and 44×44 is AAA (2.5.5). What counts is the area that accepts the pointer, not the drawn box ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)). Our 32px controls already pass AA. Touch guidance from Apple (44pt), Material (48px) and Chrome (44px) asks for more.
-- **Recommendation:** one CSS block in `globals.css`. Under `@media (pointer: coarse)`, scale Tailwind's `--spacing` **only on shadcn's control elements**, picked by their `data-slot` attributes. Under `any-pointer: coarse`, set their `--text-sm` to 16px. No component needs editing, and components added later with `shadcn add` are covered once their slot is in the list. It's the same idea as Spectrum 2's multiplier (section 6). Not yet tested in a browser.
+- **In practice, almost every shadcn project does nothing about touch.** Inputs ship `text-base md:text-sm`, and buttons keep one height at every width. Of the few that react to touch, most copy **coss ui**: the drawn size steps down by width, and under `pointer-coarse:` an invisible `::after` grows the hit area to 44px (section "What shadcn projects do in practice").
+- **Nobody I found scales whole controls by input type** the way the recommendation below does. It has a design-system precedent (Spectrum 2) but no shadcn one. One project, Agenta, forbids touch enlargement outright.
+- **Picking controls by `data-slot` doesn't work.** A `Button` used as a Base UI trigger (`<DialogTrigger render={<Button />}>`) gets the trigger's `data-slot`, so a slot list misses it. This happened in this repo (section 7).
+- **Recommendation:** two utilities in `globals.css`, `tap-scale` and `tap-text`, added once to each control component's base classes. Under `@media (pointer: coarse)`, `tap-scale` scales Tailwind's `--spacing` on the control. Under `any-pointer: coarse`, `tap-text` sets `--text-sm` to 16px on fields. Classes from a trigger and its `Button` are combined, not replaced, so triggers keep them. It's the same idea as Spectrum 2's multiplier (section 6). If that looks too bulky, use coss ui's invisible 44px hit area instead, which is what shadcn projects actually ship.
 
 ## 1. What shadcn and Base UI do
 
@@ -36,7 +39,7 @@ The local copies match: `src/components/ui/input.tsx`, `button.tsx` and `native-
 - **Why `md:text-sm`:** iOS Safari zooms into a focused field whose text is under 16px and doesn't zoom back out. [Issue #3643](https://github.com/shadcn-ui/ui/issues/3643) asked to change `text-sm` to `md:text-sm` for that reason. Apple and WebKit don't document the 16px threshold that I could find. It is widely reported, for example [Base UI #225](https://github.com/mui/base-ui/issues/225) (**not confirmed** from an official source).
 - **The gap:** `md:` is a width test. An iPad is ≥ 768px wide, so it gets 14px text in inputs. Whether iPadOS Safari zooms there is **not confirmed**. Either way the 32px height is the same on a tablet as on a laptop.
 - **Changelog:** no entry is about touch sizing or density. "Pointer Cursor" (April 2026) is about `cursor: pointer`, not size ([changelog](https://ui.shadcn.com/docs/changelog)).
-- I found **no shadcn issue, discussion or doc** that proposes a global touch or density mode (searched issues and PRs for "touch target", "pointer coarse", "hit area"). The closest is the merged docs-only PR #7987, "bigger touch targets" for the docs sidebar.
+- I found **no shadcn issue, discussion or doc** that proposes a global touch or density mode (searched issues and PRs for "touch target", "pointer coarse", "hit area"). The closest is the docs-only PR [#7987](https://github.com/shadcn-ui/ui/pull/7987), "bigger touch targets" for the docs sidebar. It was closed without merging.
 
 ### Base UI's demos
 
@@ -122,70 +125,162 @@ The Apple numbers match the split almost exactly: **about 28-32px for a mouse, 4
 | --- | --- | --- | --- | --- |
 | **A. `pointer-coarse:` on each component** (`h-8 pointer-coarse:h-11`) | Every size class in every component, by hand | No: re-edit after each add | Yes | The "hand-tune everything" the user wants to avoid. Values drift between components |
 | **B. Semantic tokens** (`h-control`, overridden under `@media (pointer: coarse)`) | One-time edit of each component (`h-8` → `h-control`), plus one CSS block | No: new components arrive with `h-8` | Yes | Precise and readable, but every new component needs the swap |
-| **C. Scale `--spacing` on control slots** under `@media (pointer: coarse)` | One CSS block, no component edits | Yes, once its `data-slot` is in the list | Yes | Uniform scale: padding, gaps and icons grow too. Spectrum 2 also does that. Arbitrary values like `h-[30px]` don't scale |
+| **C. Scale `--spacing` on control slots** under `@media (pointer: coarse)` | One CSS block, no component edits | Yes, once its `data-slot` is in the list | Yes | **Misses controls used as triggers**, whose `data-slot` is replaced (section 7). Padding, gaps and icons grow too |
+| **C′. Scale `--spacing` with a utility class** (`tap-scale`) | One CSS block, plus one class in each control component | No: add the class to each new control | Yes | Padding, gaps and icons grow too, as in Spectrum 2. Arbitrary values like `h-[30px]` don't scale |
 | **D. Scale `--spacing` globally** (`:root`) | One line | Yes | Yes | Also scales layout: margins, `w-64`, page gutters. Too blunt |
 | **E. Invisible hit area** (`::after`, as in Primer and shadcn's checkbox) | One utility, added to small controls | No | Yes | Looks identical, so text and inputs still feel cramped. Clipped by `overflow: hidden`. Overlapping areas between close neighbours |
 | **F. `size` prop variants** (`size="touch"`) | Each call site picks a size | n/a | **No**: a prop can't see the device without JS | Moves the decision to every usage. Breaks with SSR unless detected in CSS |
 
-Option C is the closest to what Spectrum 2 ships. It also costs the least, because shadcn already marks every part with `data-slot`. Its one real risk is the selector list. Containers such as `accordion-item` or `carousel-item` must stay off it, or their padding and layout would scale too. So list slots explicitly, and don't use a suffix match like `[data-slot$="-item"]`.
+Options C and C′ are the closest to what Spectrum 2 ships. C looked cheapest, because shadcn already marks every part with `data-slot`. But `data-slot` names an element's role, and an element has only one: when a `Button` is a trigger, the trigger's role wins. C′ keys on the styling instead, which travels with the component however it's composed. It costs one word per control component.
+
+## What shadcn projects do in practice
+
+Researched 2026-12-15 with GitHub code search (`gh api search/code`), the files themselves, shadcn's issues and discussions, and web search.
+
+### How to read the counts
+
+GitHub's code-search API drops punctuation, so `"pointer-coarse:"` also matches the words "pointer coarse" anywhere in a file. Totals are **upper bounds, accurate to an order of magnitude at best**. Where it matters I read a sample of hits and say how many were real.
+
+### Width vs. input type, in numbers
+
+| Search | Hits |
+| --- | --- |
+| `buttonVariants` in a `button.tsx` | ~439,000 |
+| `pointer-coarse` in a `button.tsx` | ~3,600 |
+| `md:text-sm` in an `input.tsx` | ~132,000 |
+| `pointer-coarse` in an `input.tsx` | ~1,100 |
+| `any-pointer-coarse` in an `input.tsx` | 23 |
+| `useIsMobile` with `DrawerContent` and `DialogContent` | ~6,700 |
+| `useMediaQuery` with `DrawerContent` and `DialogContent` | ~7,700 |
+
+- Under 1% of shadcn button files mention a coarse pointer at all. Width-based `md:text-sm` outnumbers the `any-pointer-coarse` fix for the iOS zoom by more than 5,000 to 1.
+- I read the first 100 hits for `"pointer-coarse" buttonVariants`. 80 were button files: **28** used coss ui's hit-area classes verbatim, **16** grew the control itself (`pointer-coarse:min-h-11`, `h-11`, `size-11`), 3 did something else (opacity, underline), and **34 were false positives** with no `pointer-coarse:` in them.
+- The Dialog-vs-Drawer switch is popular. It goes through shadcn's `useIsMobile`, which is `max-width: 767px` ([use-mobile.ts, line 7](https://github.com/shadcn-ui/ui/blob/HEAD/apps/v4/hooks/use-mobile.ts#L7)). So an iPad gets the desktop Dialog. That is a width switch too.
+
+### coss ui: the one library that ships a touch pattern
+
+[coss ui](https://github.com/cosscom/ui) is a shadcn-style registry on Base UI. It does two separate things:
+
+1. **The drawn size steps down by width, at `sm:` (640px).** The button is `h-9 sm:h-8`, `icon` is `size-9 sm:size-8`, and the text is `text-base sm:text-sm` ([button.tsx, lines 11-30](https://github.com/cosscom/ui/blob/main/packages/ui/src/components/button.tsx#L11-L30)). The input is `h-8.5 sm:h-7.5` with `text-base … sm:text-sm` ([input.tsx, lines 25 and 40](https://github.com/cosscom/ui/blob/main/packages/ui/src/components/input.tsx#L25-L40)). Menu items are `min-h-8 … text-base … sm:min-h-7 sm:text-sm` ([menu.tsx, line 95](https://github.com/cosscom/ui/blob/main/packages/ui/src/components/menu.tsx#L95)). The checkbox is `size-4.5 sm:size-4` ([checkbox.tsx, line 14](https://github.com/cosscom/ui/blob/main/packages/ui/src/components/checkbox.tsx#L14)). Mobile is bigger by one 4px step. It is not 44px.
+2. **The hit area grows by input type.** Buttons carry `pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11` (button.tsx, line 11). The same classes are on the select trigger ([select.tsx, line 18](https://github.com/cosscom/ui/blob/main/packages/ui/src/components/select.tsx#L18)), toggle, badge, number-field steppers, and the combobox and autocomplete clear buttons. Inside a `group` and a `toggle-group` it is switched off with `pointer-coarse:after:min-w-auto` / `min-h-auto` so neighbours don't overlap.
+
+Of 56 coss components, 9 mention `pointer-coarse`. Inputs, menu items and checkboxes don't (checked by downloading `packages/ui/src/components/*.tsx`). On a tablet, coss therefore draws desktop sizes and 14px field text, but its buttons and select triggers accept a 44×44 tap. It's Primer's pattern (section 4) as Tailwind classes.
+
+That button string is copied widely. Repos with it verbatim include [keenthemes/reui](https://github.com/keenthemes/reui/blob/HEAD/registry-reui/bases/base/reui/number-field.tsx), [CherryHQ/stella](https://github.com/CherryHQ/stella/blob/HEAD/web/src/components/ui/button.tsx), [bountydotnew/bounty.new](https://github.com/bountydotnew/bounty.new/blob/HEAD/packages/ui/src/components/button.tsx) and [remorses/spiceflow](https://github.com/remorses/spiceflow/blob/HEAD/example-shadcn/src/components/ui/button.tsx). Most of the 28 are coss installs, not independent decisions.
+
+### Well-known shadcn apps
+
+| Project | Button default | Input | Touch handling |
+| --- | --- | --- | --- |
+| [OpenStatus](https://github.com/openstatusHQ/openstatus/blob/HEAD/packages/ui/src/components/ui/button.tsx#L24-L29) | `h-9`, `icon` `size-9` | `h-9 … text-base … md:text-sm` ([input.tsx, line 10](https://github.com/openstatusHQ/openstatus/blob/HEAD/packages/ui/src/components/ui/input.tsx#L10)) | None |
+| [Vercel AI chatbot](https://github.com/vercel/ai-chatbot/blob/HEAD/components/ui/button.tsx#L25-L32) | `h-9` | `h-9 … text-base … md:text-sm` | None |
+| [Midday](https://github.com/midday-ai/midday/blob/HEAD/packages/ui/src/components/button.tsx#L22-L25) | `h-9` | `h-9 … text-sm`, no 16px at any width | None |
+| [Supabase](https://github.com/supabase/supabase/blob/HEAD/packages/ui/src/components/shadcn/ui/button.tsx#L24-L27) (`packages/ui`) | `h-10` | `h-10 … text-sm` | None |
+| [Documenso](https://github.com/documenso/documenso/blob/HEAD/packages/ui/primitives/button.tsx#L24-L26) | `h-10`, `lg` `h-11` | `h-10 … text-base … md:text-sm` | None |
+| [Inbox Zero](https://github.com/elie222/inbox-zero/blob/HEAD/apps/web/components/ui/button.tsx#L38-L47) | `h-10`, `icon` `h-10 w-10` | `h-10 … text-base … md:text-sm` | None |
+| [Cal.com](https://github.com/calcom/cal.com/blob/HEAD/packages/ui/components/button/Button.tsx#L49) (own button, not shadcn's) | padding-based | n/a | The `fab` variant is `min-h-14 md:min-h-min`: big below 768px, small above. Width, not pointer |
+
+- None of these files mention `pointer-coarse`, `pointer: coarse` or `hover: none`. Repo-wide searches for "coarse" in Cal.com, Dub, Midday, Inbox Zero, Documenso, Vercel's AI chatbot and OpenStatus found nothing about controls.
+- The `h-10` projects carry shadcn's **old** `new-york` / `default` sizes (40px). That makes them bigger everywhere by accident of age, not by a touch decision (inferred from the matching class strings).
+- Not shadcn-based, so skipped: Dub's `packages/ui` (own components, `h-10`), Plane, Twenty, Lobe Chat, Payload. Twenty does have a `TouchDeviceMediaQuery` constant in `twenty-ui` (seen in search results, not read).
+- Registries: Origin UI and Kibo UI had no "coarse" hits. Magic UI's 4 hits are visual effects, not controls. shadcn-svelte's 23 hits are its docs site's pickers and context-menu examples, mirroring shadcn's own site. Tremor, shadcn-vue and Aceternity were **not checked** (rate limit).
+
+### Projects that grow controls on touch
+
+Each is a small or medium project. Listed for the pattern, not their weight:
+
+- **Per-component `min-h-11`**: [GobbyAI/gobby](https://github.com/GobbyAI/gobby/blob/HEAD/web/src/components/shared/buttonVariants.ts#L15-L18) puts `pointer-coarse:min-h-11 pointer-coarse:min-w-11` on every button size. [Plate's site](<https://github.com/udecode/plate/blob/HEAD/apps/www/src/app/(app)/create/get-code-dialog.tsx#L135>) does it on `h-7` buttons. [Wealthfolio](https://github.com/wealthfolio/wealthfolio/blob/HEAD/apps/frontend/src/pages/settings/exports/cloud-backup-card.tsx#L290) and [inkeep/openknowledge](https://github.com/inkeep/openknowledge/blob/HEAD/packages/app/src/components/ui/base-sidebar.tsx#L381) use `pointer-coarse:h-11` at call sites.
+- **A token for the touch size**: [egma-ai/egma](https://github.com/egma-ai/egma/blob/HEAD/apps/web/components/ui/button.tsx#L17) uses `pointer-coarse:min-h-(--tap-target)`. [edbnme/ui](https://github.com/edbnme/ui/blob/HEAD/components/ui/button.tsx#L10) uses `pointer-coarse:min-h-control-touch pointer-coarse:min-w-control-touch`. These are option B with `min-h` rather than a token swap.
+- **A global hit-area utility plus 16px fields**: [firecrawl/fireround](https://github.com/firecrawl/fireround/blob/HEAD/app/globals.css#L350-L395) (shadcn `radix-nova`) defines `@utility tap` with a `pointer: coarse` `::after` of `max(100%, 44px)`, and sets `input, select, textarea { font-size: 16px }` under `@media (pointer: coarse)`. That is our `hit-area` utility and our `any-pointer` rule, almost line for line.
+- **Plain global CSS**: a sample of `globals.css` files with `pointer: coarse` shows `button, a, [role="button"] { min-height: 44px }` and 16px fields on touch in small apps and portfolios. Most other hits hide custom cursors or hover effects.
+
+I found **no project that scales `--spacing` on `data-slot` selectors** (option C). I can't rule it out, because the search can't match `--spacing` and `data-slot` exactly.
+
+### A project that decided against it
+
+Agenta's design rules for its shadcn app say "Nothing gets bigger on a compact window or on touch". They list `pointer-coarse:size-11`, `max-md:h-11` and "hidden tap boxes" under "avoid", because "Bigger controls make every screen bulky" ([rules.json, SIZE-02, lines 162-167](https://github.com/Agenta-AI/agenta/blob/HEAD/web/packages/agenta-ui/src/foundation/design/rules.json#L162-L167)). Its controls **step down** to 28px below 640px ([theme.config.ts, lines 425-433](https://github.com/Agenta-AI/agenta/blob/HEAD/web/packages/agenta-ui/src/foundation/design/theme.config.ts#L425-L433)). For the iOS zoom it keeps 14px fields and adds `maximum-scale=1` to the viewport **on iOS only**, which stops the focus zoom but keeps pinch zoom (TOUCH-01, same file, line 611). That claim about iOS behaviour is theirs. I didn't verify it.
+
+Its glossary also defines touch the way this document does: "A coarse pointer (`pointer: coarse`). It is not a window size: a tablet is touch on a medium window" ([DESIGN.md, line 24](https://github.com/Agenta-AI/agenta/blob/HEAD/web/DESIGN.md#L24)).
+
+### shadcn issues and discussions
+
+- Nothing asks for a touch or density mode. Searches for "touch target", "pointer-coarse", "hit area", "tablet", "iPad" and "too small mobile" return mostly sidebar and tooltip threads.
+- **Tablets come up for layout, not control size.** [Discussion #7636](https://github.com/shadcn-ui/ui/discussions/7636) asks for the sidebar to stay collapsed at tablet widths. [Issue #12491](https://github.com/shadcn-ui/ui/issues/12491) asks for a width-driven icon-rail tier. Both are open.
+- **Touch comes up for hover.** [#86](https://github.com/shadcn-ui/ui/issues/86) and [#2402](https://github.com/shadcn-ui/ui/issues/2402) are about tooltips on touch, and #86 raises the iPad-with-stylus case. PR [#4519](https://github.com/shadcn-ui/ui/pull/4519) proposed a `supports-hover` variant (`@media (hover: hover)`) and was closed as stale.
+- **Hit areas came up once, for a bug.** PR [#10097](https://github.com/shadcn-ui/ui/pull/10097) added `after:absolute after:-inset-4` to carousel buttons so a click didn't miss during the press animation. A reviewer worried the area would steal clicks from slides. It was closed as stale.
+- [Discussion #3747](https://github.com/shadcn-ui/ui/discussions/3747) has a commenter asking for testing "on mobile phones physically, not just with the computer resizing with dev tools". No maintainer replied.
+
+### Community writing
+
+Thin. Web searches for Reddit, Hacker News, dev.to and Medium posts on shadcn touch sizing returned general tap-target guidance, not shadcn practice. The one relevant devlog ([Abdulkader Safi](https://abdulkadersafi.com/devlogs/shadcn-ui-pass-and-mobile-fixes)) made header icons 44px "on phones" and other controls 36px, and used `pointer:coarse` only to detect a phone in landscape. I found **no report of a problem specific to tablets** and control size. That fits a pattern where nobody tests it, more than one where it works (inferred).
+
+### What this changes
+
+- **The diagnosis stands.** Width-only switching is the norm, and tablets get desktop sizes in every app above.
+- **Scaling whole controls (options C and C′) has no precedent in shadcn projects.** The proven pattern there is option E, coss's invisible hit area. It's cheaper to trust: the look doesn't change, so nothing can break visually. It doesn't help fields or menu rows, which coss leaves alone.
+- **The 16px rule is common practice**, as plain global CSS under `pointer: coarse` (Fireround and others). That supports the `any-pointer` block below.
+- So the recommendation scales controls with a class (C′), and names the fallback: if that looks too bulky on a real iPad, switch to coss's split. Keep the drawn sizes, add a 44px hit area on buttons and triggers under `pointer: coarse`, and keep 16px fields. Agenta shows that "too bulky" is a real objection.
 
 ## 7. Recommendation
 
+### What went wrong with `data-slot`
+
+Option C was tried in this repo on 2026-12-15 and removed. On the sign-in page it worked: with touch emulated in the browser, the input and the button grew from 32px to 44px, and the input text became 16px. With a mouse nothing changed.
+
+On the home page, the "Open modal" button stayed at 32px while the theme select next to it grew to 44px. That button is `<DialogTrigger render={<Button variant="outline" />}>` (`DrawerTrigger` on phones). Base UI merges the trigger's props into the rendered element, and shadcn's `DialogTrigger` sets `data-slot="dialog-trigger"` ([`src/components/ui/dialog.tsx`, line 14](../../src/components/ui/dialog.tsx)). That replaces the `data-slot="button"` that `Button` sets ([`src/components/ui/button.tsx`](../../src/components/ui/button.tsx)). In the browser the button reported `dialog-trigger`. Every `Button` used as a dialog, drawer, popover or menu trigger, or as a close button, has the same problem.
+
+Adding trigger slots to the list only patches it. A trigger can wrap something bigger than a button, and everything inside would scale. Matching `Button`'s `group/button` class would work, but that class exists for another job and could change in a shadcn update.
+
 ### `globals.css`
 
-Add this once. It sits next to the existing `:root` blocks.
+Key the sizing on a class instead. `className` from a trigger and its `Button` are combined, so the class survives (the trigger above kept `Button`'s classes in the browser).
 
 ```css
 /* Touch sizing, by input type rather than width. A tablet is wide and touch; a laptop is
    wide and mouse. --spacing drives h-*, size-*, p-*, gap-* and inset-*, so scaling it on
    the control itself grows the control, its padding and its icons. 0.34375rem is 1.375×
-   the default, which turns h-8 (32px) into 44px. List leaf controls only: a container
-   in the list would scale everything inside it */
-@media (pointer: coarse) {
-  :where(
-      [data-slot="button"],
-      [data-slot="input"],
-      [data-slot="textarea"],
-      [data-slot="native-select"],
-      [data-slot="select-trigger"],
-      [data-slot="select-item"],
-      [data-slot="dropdown-menu-item"],
-      [data-slot="dropdown-menu-checkbox-item"],
-      [data-slot="dropdown-menu-radio-item"],
-      [data-slot="dropdown-menu-sub-trigger"],
-      [data-slot="combobox-item"],
-      [data-slot="checkbox"],
-      [data-slot="radio-group-item"],
-      [data-slot="switch"],
-      [data-slot="toggle"]
-    ) {
+   the default, which turns h-8 (32px) into 44px. Add it to single controls only: on a
+   container it would scale everything inside */
+@utility tap-scale {
+  @media (pointer: coarse) {
     --spacing: 0.34375rem;
   }
 }
 
 /* iOS Safari zooms into fields with text under 16px. Any touchscreen gets 16px, even
-   when a mouse is primary. This replaces the width-based md:text-sm */
-@media (any-pointer: coarse) {
-  :where(
-      [data-slot="input"],
-      [data-slot="textarea"],
-      [data-slot="native-select"],
-      [data-slot="select-trigger"]
-    ) {
+   when a mouse is primary */
+@utility tap-text {
+  @media (any-pointer: coarse) {
     --text-sm: 1rem;
   }
 }
 ```
 
+Then add the classes once, to each control component's base classes:
+
+| Component | Add |
+| --- | --- |
+| `buttonVariants` in `button.tsx`, `toggle`, `checkbox`, `radio-group-item`, `switch` | `tap-scale` |
+| Select, dropdown-menu and combobox items, menu sub-triggers | `tap-scale` |
+| `input.tsx`, `textarea`, the `<select>` in `native-select.tsx`, `select-trigger` | `tap-scale tap-text` |
+
+Compiled with Tailwind 4.3.5, each utility becomes its media query around one custom property inside `@layer utilities` (tested). This repo's `cn` (shadcn's `cn` 0.5.2) keeps both classes when merging (tested).
+
+Don't name them `touch-*`. That prefix belongs to Tailwind's `touch-action` utilities: `cn("touch-manipulation", "touch-none")` keeps only `touch-none` (tested), so a custom `touch-*` class risks being dropped in the same way.
+
 Why it works:
 
-- A custom property set on an element beats the value it would inherit from `:root`. `:where()` adds no specificity, so a `className` on one instance can still override it (inferred).
-- `--spacing` is an absolute value, not a factor, so nested slots don't compound. A button inside a menu item still gets 0.34375rem, not 1.375².
-- The input keeps `text-base md:text-sm`. On a touch device `text-sm` now resolves to 16px. Removing `md:` and writing just `text-sm` would also work, but isn't needed.
-- Most slots in the list aren't installed yet. Their names were checked against the current registry's `bases/base/ui/*.tsx` (source). Check each new component's `data-slot` when adding it.
-- The native select's chevron sits in the wrapper (`native-select-wrapper`), not in the `<select>`, so it keeps its size and position while the select grows. Add the wrapper slot if that looks off.
+- A custom property set on an element beats the value it would inherit from `:root`.
+- `--spacing` is an absolute value, not a factor, so nested controls don't compound. A button inside a menu item still gets 0.34375rem, not 1.375².
+- The input keeps `text-base md:text-sm`. On a touch device `text-sm` now resolves to 16px.
+- The native select's chevron sits in the wrapper (`native-select-wrapper`), not in the `<select>`, so it keeps its size and position while the select grows.
+- A component added later with `shadcn add` arrives without the class. Add it then, as with the slot list in option C.
 
-What you get on touch, at any width: `default` buttons and inputs at 44px, `sm` (28px) at 38.5px, `xs` (24px) at 33px, `icon` at 44px, and the checkbox drawn at 22px. The checkbox's `after:-inset-*` hit area also scales, to about 55×44.
+What you get on touch, at any width: `default` buttons and inputs at 44px, `sm` (28px) at 38.5px, `xs` (24px) at 33px, `icon` at 44px, and the checkbox drawn at 22px. The checkbox's `after:-inset-*` hit area also scales, to about 55×44. Only the sign-in page's input and button were measured; the rest is calculated.
+
+### If that looks too bulky: coss's split
+
+This is what shadcn projects actually ship (section "What shadcn projects do in practice"). Leave the drawn sizes alone. Add the `hit-area` utility below to buttons, select triggers and toggles under `pointer: coarse`, as coss ui does, and keep the 16px `any-pointer` rule for fields. Fields and menu rows then stay small on a tablet, which is the trade-off.
 
 ### If you'd rather be explicit: option B
 
@@ -248,7 +343,7 @@ It compiles as written (tested). Leave at least the target size between neighbou
 ## 8. Open questions
 
 1. Is 1.375× right everywhere, or is 1.25× (Spectrum 2's factor) enough? At 1.25× buttons are 40px: below 44, above 24.
-2. Should icons grow with the control? Under option C they do, as in Spectrum's large scale. To pin one, give it a fixed size such as `size-[16px]`.
+2. Should icons grow with the control? Under `tap-scale` they do, as in Spectrum's large scale. To pin one, give it a fixed size such as `size-[16px]`.
 3. What does current iPadOS Safari report for `pointer` with a Magic Keyboard trackpad attached? It decides whether iPad users with a trackpad get the dense layout.
 4. Does iPadOS Safari zoom into 14px fields? If not, the `any-pointer` rule matters only on phones, where `md:` already covers it.
-5. Should the `:where()` list live in `globals.css`, or next to each component? Next to the component keeps the slot name and its rule together, but spreads the rule across files.
+5. Should `tap-scale` go in `buttonVariants`' base classes, so every size grows, or only on some sizes? `xs` and `icon-xs` buttons in dense toolbars may be better served by `hit-area`.
