@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { DemoModal } from "@/components/demo-modal";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { SignInLink } from "@/components/sign-in-link";
+import { SignInOrOut } from "@/components/sign-in-or-out";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export default function Home() {
@@ -15,7 +16,9 @@ export default function Home() {
           <LanguageSwitcher />
           <ThemeSwitcher />
           <DemoModal />
-          <SignInLink>{t("signIn")}</SignInLink>
+          <Suspense>
+            <SignInOrOut />
+          </Suspense>
         </div>
         <Image
           className="dark:invert h-5 w-[100px]"

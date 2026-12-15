@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { getPathname } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
+import { nextPath } from "@/lib/next-path";
 
 type State = { email: string; codeSent: boolean; error?: string };
 
@@ -63,9 +64,16 @@ export function SignInForm() {
         return { ...state, error: t(message) };
       }
 
-      // A full page load: the account's language may differ, and each language has its own layout
-      window.location.assign(
-        getPathname({ locale: data.user.locale, href: nextPath() }),
+      // A full page load: the account's language may differ, and each language has its own layout.
+      // Replacing takes `/sign-in` out of history, so Back doesn't show it to a signed-in visitor
+      window.location.replace(
+        getPathname({
+          locale: data.user.locale,
+          href: nextPath(
+            new URLSearchParams(window.location.search),
+            window.location.origin,
+          ),
+        }),
       );
       return state;
     },
@@ -129,14 +137,4 @@ export function SignInForm() {
       </FieldGroup>
     </form>
   );
-}
-
-/** `?next=` without the language, if it's a page on this site */
-function nextPath() {
-  const next = new URLSearchParams(window.location.search).get("next") ?? "/";
-  const url = new URL(next, window.location.origin);
-
-  return url.origin === window.location.origin
-    ? url.pathname + url.search
-    : "/";
 }

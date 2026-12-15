@@ -7,8 +7,11 @@
     "title": "Aby rozpocząć, edytuj plik <code>page.tsx</code>.",
     "description": "Szukasz punktu wyjścia lub dalszych wskazówek? Zajrzyj do <templates>szablonów</templates> lub <learning>materiałów do nauki</learning>.",
     "deploy": "Wdróż teraz",
-    "documentation": "Dokumentacja",
-    "signIn": "Zaloguj się"
+    "documentation": "Dokumentacja"
+  },
+  "SignInOrOut": {
+    "signIn": "Zaloguj się",
+    "signOut": "Wyloguj się"
   },
   "NotFoundPage": {
     "title": "Nie znaleziono strony",

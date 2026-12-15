@@ -7,8 +7,11 @@
     "title": "To get started, edit the <code>page.tsx</code> file.",
     "description": "Looking for a starting point or more instructions? Head over to <templates>Templates</templates> or the <learning>Learning</learning> center.",
     "deploy": "Deploy Now",
-    "documentation": "Documentation",
-    "signIn": "Sign in"
+    "documentation": "Documentation"
+  },
+  "SignInOrOut": {
+    "signIn": "Sign in",
+    "signOut": "Sign out"
   },
   "NotFoundPage": {
     "title": "Page not found",

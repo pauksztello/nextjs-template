@@ -1,0 +1,54 @@
+# Local stand-ins for Neon and Upstash. Start with `bun db:up`, which `bun dev` runs first.
+# Data lives in .data/ (git-ignored). Delete it to start over: `bun db:reset`.
+name: nextjs-template
+
+services:
+  postgres:
+    # Neon's default major version
+    image: postgres:18-alpine
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    # Faster writes for development: a crash may lose the last commits, never corrupts data
+    command: ["postgres", "-c", "synchronous_commit=off"]
+    shm_size: 256mb
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql, not .../data
+      - ./.data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    # 7.0+ for EXPIRE NX, used by Better Auth's rate limits
+    image: redis:8.4-alpine
+    # Snapshot every 60 s after a change, so sessions survive a restart
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - ./.data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  # Serves Upstash's REST API on top of Redis, for @upstash/redis
+  # DOCS: https://upstash.com/docs/redis/sdks/ts/developing
+  srh:
+    image: hiett/serverless-redis-http:0.0.10
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: local
+      SRH_CONNECTION_STRING: redis://redis:6379
+      # The default of 3 fails parallel multi() calls (SRH issue #25)
+      SRH_MAX_CONNECTIONS: 50
+    depends_on:
+      redis:
+        condition: service_healthy

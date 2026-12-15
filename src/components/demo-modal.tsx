@@ -24,7 +24,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 export function DemoModal() {
   const t = useTranslations("DemoModal");
   const isMobile = useIsMobile();
-  const trigger = <Button variant="outline" size="sm" />;
+  const trigger = <Button variant="outline" />;
 
   if (isMobile) {
     return (

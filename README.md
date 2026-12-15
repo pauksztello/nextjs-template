@@ -32,25 +32,39 @@ The sign-in page at `/sign-in` also creates accounts. Links to it open the same 
    bun install
    ```
 
-3. Copy `.env.example` to `.env.local` and fill in every value:
+3. Copy `.env.example` to `.env.local`. The database and Redis values already point at the local containers. Fill in the rest:
 
    ```bash
    cp .env.example .env.local
    ```
 
-4. Create the database tables:
+4. Create the first migration from the database schema:
 
    ```bash
    bun db:generate
-   bun db:migrate
-   bun consent:migrate
    ```
 
-5. Start the site at [localhost:3000](http://localhost:3000):
+5. Start [Docker](https://docs.docker.com/get-started/get-docker/), or [OrbStack](https://orbstack.dev) on a Mac. Then start the site at [localhost:3000](http://localhost:3000):
 
    ```bash
    bun dev
    ```
+
+   This first starts Postgres and Redis in Docker and applies every migration (`bun db:up`).
+
+In development, sign-in codes are printed in the terminal instead of emailed.
+
+### Local databases
+
+`compose.yaml` runs stand-ins for the production services:
+
+| Container  | Stands in for | Address                 |
+| ---------- | ------------- | ----------------------- |
+| `postgres` | Neon          | `localhost:5432`        |
+| `redis`    | Upstash       | Not exposed             |
+| `srh`      | Upstash's API | `http://localhost:8080` |
+
+Their data lives in `.data/`, which git ignores. The local setup doesn't use Neon's connection pooler, so test against a [Neon branch](https://neon.com/docs/introduction/branching) before release. See [docs/research/local-databases.md](docs/research/local-databases.md).
 
 In development, sign-in codes are printed in the terminal instead of emailed.
 
@@ -65,7 +79,10 @@ In development, sign-in codes are printed in the terminal instead of emailed.
 
 | Command               | What it does                                                 |
 | --------------------- | ------------------------------------------------------------ |
-| `bun dev`             | Start the development server                                 |
+| `bun dev`             | Start the databases, apply migrations, start the dev server  |
+| `bun db:up`           | Start the databases and apply every migration                |
+| `bun db:down`         | Stop the databases, keeping their data                       |
+| `bun db:reset`        | Delete the local data and start again from empty             |
 | `bun run build`       | Build for production                                         |
 | `bun lint`            | Check the code with Biome                                    |
 | `bun format`          | Format the code                                              |
