@@ -29,7 +29,7 @@
     "newCodeNeeded": "This code no longer works. Send a new one.",
     "error": "Something went wrong. Try again."
   },
-  "Modal": {
+  "Dialog": {
     "close": "Close"
   },
   "ThemeSwitcher": {
@@ -48,5 +48,10 @@
     "accept": "Accept",
     "reject": "Reject",
     "settings": "Privacy settings"
+  },
+  "DemoModal": {
+    "open": "Open modal",
+    "title": "Demo modal",
+    "description": "A dialog on larger screens and a drawer on mobile."
   }
 }

@@ -29,7 +29,7 @@
     "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
     "error": "Coś poszło nie tak. Spróbuj ponownie."
   },
-  "Modal": {
+  "Dialog": {
     "close": "Zamknij"
   },
   "ThemeSwitcher": {
@@ -48,5 +48,10 @@
     "accept": "Akceptuj",
     "reject": "Odrzuć",
     "settings": "Ustawienia prywatności"
+  },
+  "DemoModal": {
+    "open": "Otwórz okno",
+    "title": "Przykładowe okno",
+    "description": "Okno dialogowe na większych ekranach, a na telefonie panel wysuwany od dołu."
   }
 }

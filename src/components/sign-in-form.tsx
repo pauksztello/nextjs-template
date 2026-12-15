@@ -1,7 +1,16 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { getPathname } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -16,6 +25,7 @@ const { INVALID_OTP, OTP_EXPIRED, TOO_MANY_ATTEMPTS } = authClient.$ERROR_CODES;
 export function SignInForm() {
   const t = useTranslations("SignInForm");
   const locale = useLocale();
+  const inputId = useId();
 
   const [state, formAction, isPending] = useActionState<State, FormData>(
     async (state, formData) => {
@@ -65,46 +75,58 @@ export function SignInForm() {
   return (
     // React clears the fields after each submit, so the email comes back from `state`
     <form action={formAction}>
-      {state.codeSent ? (
-        <>
-          <p>{t("codeSent", { email: state.email })}</p>
-          <label>
-            {t("code")}
-            <input
-              name="code"
-              required
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              // biome-ignore lint/a11y/noAutofocus: It replaces the button that was just pressed, which had focus
-              autoFocus
-            />
-          </label>
-          <button type="submit" disabled={isPending}>
-            {t("signIn")}
-          </button>
-          <button type="submit" name="intent" value="new-code" formNoValidate>
-            {t("newCode")}
-          </button>
-        </>
-      ) : (
-        <>
-          <p>{t("description")}</p>
-          <label>
-            {t("email")}
-            <input
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              defaultValue={state.email}
-            />
-          </label>
-          <button type="submit" disabled={isPending}>
-            {t("sendCode")}
-          </button>
-        </>
-      )}
-      {state.error && <p role="alert">{state.error}</p>}
+      <FieldGroup>
+        {state.codeSent ? (
+          <>
+            <FieldDescription>
+              {t("codeSent", { email: state.email })}
+            </FieldDescription>
+            <Field>
+              <FieldLabel htmlFor={inputId}>{t("code")}</FieldLabel>
+              <Input
+                id={inputId}
+                name="code"
+                required
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                // It replaces the button that was just pressed, which had focus
+                autoFocus
+              />
+            </Field>
+            <Button type="submit" disabled={isPending}>
+              {t("signIn")}
+            </Button>
+            <Button
+              type="submit"
+              name="intent"
+              value="new-code"
+              formNoValidate
+              variant="ghost"
+            >
+              {t("newCode")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <FieldDescription>{t("description")}</FieldDescription>
+            <Field>
+              <FieldLabel htmlFor={inputId}>{t("email")}</FieldLabel>
+              <Input
+                id={inputId}
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                defaultValue={state.email}
+              />
+            </Field>
+            <Button type="submit" disabled={isPending}>
+              {t("sendCode")}
+            </Button>
+          </>
+        )}
+        <FieldError>{state.error}</FieldError>
+      </FieldGroup>
     </form>
   );
 }

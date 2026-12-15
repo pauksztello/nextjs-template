@@ -57,6 +57,11 @@
     {
       "includes": ["public/**/*.svg"],
       "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+    },
+    {
+      "includes": ["src/components/ui/**"],
+      "linter": { "enabled": false },
+      "assist": { "enabled": false }
     }
   ],
   "assist": {
