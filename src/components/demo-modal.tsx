@@ -28,7 +28,7 @@ export function DemoModal() {
 
   if (isMobile) {
     return (
-      <Drawer showSwipeHandle>
+      <Drawer>
         <DrawerTrigger render={trigger}>{t("open")}</DrawerTrigger>
         <DrawerContent className="[--drawer-content-height:80dvh]">
           <DrawerHeader className="pb-4">

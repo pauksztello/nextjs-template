@@ -42,7 +42,6 @@ export default function Modal({
         open={open}
         onOpenChange={setOpen}
         onOpenChangeComplete={onOpenChangeComplete}
-        showSwipeHandle
       >
         <DrawerContent>
           <DrawerHeader>
