@@ -42,13 +42,17 @@ export default async function RootLayout({
       suppressHydrationWarning // The theme script sets the class before React loads
       className={cn(geistSans.variable, geistMono.variable, "antialiased")}
     >
-      <body>
+      {/* Base UI: dialog backdrops are positioned against the body, for iOS 26+ Safari */}
+      <body className="relative">
         <ThemeProvider disableTransitionOnChange>
           <NextIntlClientProvider>
             <Consent>
               <NuqsAdapter>
-                {children}
-                {modal}
+                {/* Base UI: popups render after this, so they always show above the page */}
+                <div className="isolate">
+                  {children}
+                  {modal}
+                </div>
               </NuqsAdapter>
             </Consent>
           </NextIntlClientProvider>

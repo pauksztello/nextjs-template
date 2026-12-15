@@ -15,6 +15,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@better-auth/drizzle-adapter": "^1.7.30",
     "@c15t/backend": "^3.3.0",
     "@c15t/integrations": "^3.3.0",
