@@ -37,6 +37,7 @@
   },
   "ThemeSwitcher": {
     "label": "Theme",
+    "toggle": "Theme: {theme}. Switch theme",
     "system": "System",
     "light": "Light",
     "dark": "Dark"

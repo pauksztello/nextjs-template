@@ -37,6 +37,7 @@
   },
   "ThemeSwitcher": {
     "label": "Motyw",
+    "toggle": "Motyw: {theme}. Zmień motyw",
     "system": "Systemowy",
     "light": "Jasny",
     "dark": "Ciemny"
