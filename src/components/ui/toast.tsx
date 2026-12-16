@@ -6,7 +6,7 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { Icon } from "@/components/icon";
 import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
@@ -145,9 +145,7 @@ function ToastClose({
       )}
       {...props}
     >
-      {children ?? (
-        <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} aria-hidden="true" />
-      )}
+      {children ?? <Icon icon={Cancel01Icon} aria-hidden="true" />}
     </ToastPrimitive.Close>
   );
 }
@@ -156,36 +154,21 @@ function ToastIcon({ type }: { type: string | undefined }) {
   let icon: React.ReactNode = null;
 
   if (type === "success") {
-    icon = (
-      <HugeiconsIcon
-        icon={CheckmarkCircle02Icon}
-        strokeWidth={2}
-        aria-hidden="true"
-      />
-    );
+    icon = <Icon icon={CheckmarkCircle02Icon} aria-hidden="true" />;
   }
 
   if (type === "info") {
-    icon = (
-      <HugeiconsIcon
-        icon={InformationCircleIcon}
-        strokeWidth={2}
-        aria-hidden="true"
-      />
-    );
+    icon = <Icon icon={InformationCircleIcon} aria-hidden="true" />;
   }
 
   if (type === "warning") {
-    icon = (
-      <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} aria-hidden="true" />
-    );
+    icon = <Icon icon={Alert02Icon} aria-hidden="true" />;
   }
 
   if (type === "error") {
     icon = (
-      <HugeiconsIcon
+      <Icon
         icon={MultiplicationSignCircleIcon}
-        strokeWidth={2}
         className="text-destructive"
         aria-hidden="true"
       />
@@ -194,12 +177,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
 
   if (type === "loading") {
     icon = (
-      <HugeiconsIcon
-        icon={Loading03Icon}
-        strokeWidth={2}
-        className="animate-spin"
-        aria-hidden="true"
-      />
+      <Icon icon={Loading03Icon} className="animate-spin" aria-hidden="true" />
     );
   }
 

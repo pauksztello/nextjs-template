@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { Icon } from "@/components/icon";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
@@ -71,7 +71,7 @@ function DialogContent({
               />
             }
           >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            <Icon icon={Cancel01Icon} />
             <span className="sr-only">{t("close")}</span>
           </DialogPrimitive.Close>
         )}

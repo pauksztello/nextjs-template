@@ -20,6 +20,7 @@
     }
   },
   "plugins": [
+    { "path": "./biome/class-name-cn.grit", "includes": ["src/**/*.tsx"] },
     { "path": "./biome/page-export.grit", "includes": ["src/app/**/page.tsx"] },
     {
       "path": "./biome/layout-export.grit",
@@ -36,7 +37,8 @@
               "zod": {
                 "allowImportNames": ["*"],
                 "message": "Import zod as a namespace: `import * as z from \"zod\"`."
-              }
+              },
+              "@hugeicons/react": "Use `Icon` from `@/components/icon`, which sets the project's stroke width."
             },
             "patterns": [
               {
@@ -57,6 +59,10 @@
     {
       "includes": ["public/**/*.svg"],
       "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+    },
+    {
+      "includes": ["src/components/icon.tsx"],
+      "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
     },
     {
       "includes": ["src/components/ui/**"],

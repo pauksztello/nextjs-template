@@ -1,0 +1,9 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+// Class names built from a template string skip cn's merging, so a later class can't
+// override an earlier one, and they read differently from the rest of the codebase
+JsxAttribute() as $attr where {
+  $attr <: r"(?s)className=\{\s*`.*",
+  register_diagnostic(span=$attr, message="Build class names with `cn(...)`, not a template string.")
+}

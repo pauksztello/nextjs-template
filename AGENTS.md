@@ -51,9 +51,10 @@ Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`
 1. Read Base UI's page for that component (`https://base-ui.com/react/components/<name>.md`, demos included) and the animation handbook (`https://base-ui.com/react/handbook/animation.md`).
 2. Bring the generated file in line with them: CSS transitions on `data-starting-style` / `data-ending-style` in place of `animate-in` / `animate-out` keyframes, Base UI's own data attributes and CSS variables in place of `data-[state=…]`, and the layout and iOS details the demos handle (viewport, backdrop sizing).
 3. Keep `"use client"` only when the file itself needs the client: it calls a React or Base UI hook (`useState`, `useMemo`, `useContext`, `useToastManager`), or passes a function or class instance into a Base UI part (an event handler, a render function, a manager object like the toast's). Base UI's parts already mark themselves as client, so a wrapper that only adds classes renders fine without it. `useTranslations` alone doesn't count: next-intl runs it on the server too. See `node_modules/next/dist/docs/app/api-reference/directives/use-client.md`.
-4. Change only what Base UI's docs justify. Offer any other improvement to the user as a suggestion.
+4. Replace `HugeiconsIcon` from `@hugeicons/react` with `Icon` from `@/components/icon`, and drop `strokeWidth={2}`, which `Icon` sets by default. Biome flags direct Hugeicons imports elsewhere, but its linter is off in `src/components/ui/`, so nothing catches them there.
+5. Beyond that, change only what Base UI's docs justify. Offer any other improvement to the user as a suggestion.
 
-Done when every animation class, state attribute and CSS variable in the file is one Base UI documents for that component, and `"use client"` stays only where step 3 calls for it. Link the pages you relied on in your answer.
+Done when every animation class, state attribute and CSS variable in the file is one Base UI documents for that component, every icon renders through `Icon`, and `"use client"` stays only where step 3 calls for it. Link the pages you relied on in your answer.
 
 ### Translated text
 
