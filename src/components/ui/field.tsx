@@ -7,12 +7,22 @@ import { cn } from "cn";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
+function FieldSet({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"fieldset"> & {
+  // settings: a step bigger text, to match the settings dialog's tabs
+  variant?: "default" | "settings";
+}) {
   return (
     <fieldset
       data-slot="field-set"
+      data-variant={variant}
       className={cn(
         "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
+        // Tailwind's text-sm and text-base, each a step up for everything inside
+        "data-[variant=settings]:[--text-base:1.125rem] data-[variant=settings]:[--text-sm:1rem]",
         className,
       )}
       {...props}

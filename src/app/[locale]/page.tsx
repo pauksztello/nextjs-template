@@ -17,9 +17,7 @@ export default function Home() {
         <div className="flex w-full flex-wrap items-center justify-between gap-4 text-sm sm:w-auto sm:justify-end sm:self-end">
           <DemoModal />
           <DemoToast />
-          <Suspense>
-            <DemoSettings />
-          </Suspense>
+          <DemoSettings />
           <Suspense>
             <SignInOrOut />
           </Suspense>

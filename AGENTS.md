@@ -60,6 +60,10 @@ A feature's components go in `src/components/<feature>/`, named like its folder 
 
 Done when every animation class, state attribute and CSS variable in the file is one Base UI documents for that component, every icon renders through `Icon`, and `"use client"` stays only where step 3 calls for it. Link the pages you relied on in your answer.
 
+### Project looks
+
+A look of the project's own goes into the component as a variant beside shadcn's, keyed on `data-variant` the way shadcn's `line` tabs are, so the defaults stay untouched. `TabsList variant="sidebar"` is the example. A long `className` at the call site that undoes the defaults means a variant is missing. Step 5 still applies: add one only once the user agrees.
+
 ### Translated text
 
 User-facing text inside a component in `src/components/ui/` (an `aria-label`, `sr-only` text, a placeholder) is translated in that component: `useTranslations("<Component>")`, with keys in `src/i18n/messages/en.json` and `pl.json`. Every page then gets it in the right language with no props to pass. This holds when installing a component and whenever such text is added or changed.

@@ -17,6 +17,9 @@
     "title": "Page not found",
     "home": "Go to the home page"
   },
+  "PrivacyPolicyPage": {
+    "title": "Privacy policy"
+  },
   "SignInPage": {
     "title": "Sign in"
   },
@@ -48,13 +51,32 @@
     "ignore": "If you didn't ask for this email, you can ignore it."
   },
   "Consent": {
-    "description": "We use cookies to learn how this site is used. Google Analytics runs only if you accept.",
+    "description": "We use cookies to keep the site working and, if you allow it, to remember your preferences and see how the site is used.",
     "accept": "Accept",
     "reject": "Reject",
     "settings": "Privacy settings"
   },
   "SettingsDialog": {
-    "title": "Settings"
+    "title": "Settings",
+    "account": "Account",
+    "appearance": "Appearance",
+    "privacy": "Privacy"
+  },
+  "PrivacySettings": {
+    "title": "Privacy",
+    "intro": "Choose which cookies this site may use. You can change this at any time. Read more in our <policy>privacy policy</policy>.",
+    "necessary": {
+      "title": "Necessary",
+      "description": "Keep the site working, such as signing in and saving your cookie choices. Always on."
+    },
+    "functionality": {
+      "title": "Functionality",
+      "description": "Remember your choices and preferences, to make the site easier to use."
+    },
+    "measurement": {
+      "title": "Measurement",
+      "description": "Help us understand how the site is used, so we can improve it."
+    }
   },
   "DemoSettings": {
     "open": "Open settings"

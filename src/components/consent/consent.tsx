@@ -1,16 +1,25 @@
 import {
   ConsentBanner,
-  ConsentDialog,
   ConsentRoot,
   ConsentTheme,
   defineTheme,
 } from "c15t/next";
 import { useLocale, useTranslations } from "next-intl";
 import type { PropsWithChildren } from "react";
+import { ConsentDialogToSettings } from "@/components/consent/consent-dialog-to-settings";
 import { getConsent } from "@/server/consent";
 
-// c15t's corners follow --radius, which is larger where squircles are supported
+// In place of c15t's blue. Our variables already change with the theme, so dark uses the same ones
+const colors = {
+  primary: "var(--primary)",
+  primaryHover: "color-mix(in oklab, var(--primary) 80%, transparent)",
+  textOnPrimary: "var(--primary-foreground)",
+};
+
 const theme = defineTheme({
+  colors,
+  dark: colors,
+  // c15t's corners follow --radius, which is larger where squircles are supported
   radius: {
     sm: "calc(var(--radius) * 0.4)",
     md: "calc(var(--radius) * 0.8)",
@@ -27,6 +36,9 @@ export function Consent({ children }: PropsWithChildren) {
     <ConsentRoot
       state={getConsent(language)}
       options={{
+        // Functionality has no script to register it, such as the hint for how the visitor last signed in
+        consentCategories: ["necessary", "functionality", "measurement"],
+        legalLinks: { privacyPolicy: { href: `/${language}/legal/privacy` } },
         i18n: {
           messages: {
             [language]: {
@@ -40,8 +52,9 @@ export function Consent({ children }: PropsWithChildren) {
     >
       {children}
       <ConsentTheme theme={theme} />
-      <ConsentBanner />
-      <ConsentDialog />
+      <ConsentBanner legalLinks={["privacyPolicy"]} />
+      {/* In place of c15t's own preferences dialog */}
+      <ConsentDialogToSettings />
     </ConsentRoot>
   );
 }

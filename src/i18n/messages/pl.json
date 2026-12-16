@@ -17,6 +17,9 @@
     "title": "Nie znaleziono strony",
     "home": "Przejdź do strony głównej"
   },
+  "PrivacyPolicyPage": {
+    "title": "Polityka prywatności"
+  },
   "SignInPage": {
     "title": "Zaloguj się"
   },
@@ -48,13 +51,32 @@
     "ignore": "Jeśli to nie Ty prosisz o logowanie, zignoruj tę wiadomość."
   },
   "Consent": {
-    "description": "Używamy plików cookie, aby wiedzieć, jak używana jest ta strona. Google Analytics działa tylko za Twoją zgodą.",
+    "description": "Używamy plików cookie, aby strona działała, a jeśli się zgodzisz, także aby zapamiętać Twoje preferencje i sprawdzać, jak korzystasz ze strony.",
     "accept": "Akceptuj",
     "reject": "Odrzuć",
     "settings": "Ustawienia prywatności"
   },
   "SettingsDialog": {
-    "title": "Ustawienia"
+    "title": "Ustawienia",
+    "account": "Konto",
+    "appearance": "Wygląd",
+    "privacy": "Prywatność"
+  },
+  "PrivacySettings": {
+    "title": "Prywatność",
+    "intro": "Wybierz, z jakich plików cookie może korzystać ta strona. Możesz to zmienić w każdej chwili. Więcej przeczytasz w naszej <policy>polityce prywatności</policy>.",
+    "necessary": {
+      "title": "Niezbędne",
+      "description": "Zapewniają działanie strony, na przykład logowanie i zapisanie Twoich wyborów dotyczących plików cookie. Zawsze włączone."
+    },
+    "functionality": {
+      "title": "Funkcjonalne",
+      "description": "Zapamiętują Twoje wybory i preferencje, żeby korzystanie ze strony było wygodniejsze."
+    },
+    "measurement": {
+      "title": "Statystyki",
+      "description": "Pomagają nam zrozumieć, jak korzystasz ze strony, żebyśmy mogli ją ulepszać."
+    }
   },
   "DemoSettings": {
     "open": "Otwórz ustawienia"
