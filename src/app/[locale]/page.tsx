@@ -2,10 +2,10 @@ import { ConsentDialogLink } from "c15t/next";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
-import { DemoModal } from "@/components/demo-modal";
-import { DemoSettings } from "@/components/demo-settings";
-import { DemoToast } from "@/components/demo-toast";
-import { SignInOrOut } from "@/components/sign-in-or-out";
+import { SignInOrOut } from "@/components/auth/sign-in-or-out";
+import { DemoModal } from "@/components/demo/demo-modal";
+import { DemoSettings } from "@/components/demo/demo-settings";
+import { DemoToast } from "@/components/demo/demo-toast";
 
 export default function Home() {
   const t = useTranslations("HomePage");

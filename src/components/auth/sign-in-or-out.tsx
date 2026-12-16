@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { SignInLink } from "@/components/sign-in-link";
+import { SignInLink } from "@/components/auth/sign-in-link";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/server/auth/actions";
 import { getCurrentUser } from "@/server/auth/current-user";

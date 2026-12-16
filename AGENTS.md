@@ -44,6 +44,10 @@ Done when every API you use is confirmed by one of those sources. Link the pages
 
 Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`). Exact versions in `package.json` are the user's deliberate pins: keep them exact, and change them only when asked. `drizzle-orm` and `drizzle-kit` are pinned because of bugs in other releases.
 
+## Component folders
+
+A feature's components go in `src/components/<feature>/`, named like its folder in `src/server/` when it has one (`auth`, `consent`). Only components shared across the whole site, such as `site-header.tsx`, sit directly in `src/components/`. `src/components/ui/` is for shadcn components. Keep file names full (`settings/settings-dialog.tsx`, not `settings/dialog.tsx`), so they stay distinct in search.
+
 ## shadcn components
 
 `components.json` uses shadcn's `base-nova` style on Base UI, but many of its components still carry Radix-era patterns. After `shadcn add <component>`:
