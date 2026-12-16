@@ -8,8 +8,7 @@ const SCROLL_THRESHOLD = 8;
 
 /**
  * Sticky header that slides away while scrolling down and comes back on scrolling up.
- * Scroll events are batched into one check per frame, and only a transform animates,
- * so the page isn't laid out again while the header moves
+ * Only a transform animates, so the page isn't laid out again while the header moves
  */
 export function SiteHeader({
   className,
@@ -31,10 +30,8 @@ export function SiteHeader({
     }
 
     let lastY = scrollPosition();
-    let frame = 0;
 
-    function update() {
-      frame = 0;
+    function onScroll() {
       const y = scrollPosition();
       const delta = y - lastY;
       if (Math.abs(delta) < SCROLL_THRESHOLD) return;
@@ -43,15 +40,8 @@ export function SiteHeader({
       lastY = y;
     }
 
-    function onScroll() {
-      if (!frame) frame = requestAnimationFrame(update);
-    }
-
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (

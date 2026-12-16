@@ -38,13 +38,7 @@ The sign-in page at `/sign-in` also creates accounts. Links to it open the same 
    cp .env.example .env.local
    ```
 
-4. Create the first migration from the database schema:
-
-   ```bash
-   bun db:generate
-   ```
-
-5. Start [Docker](https://docs.docker.com/get-started/get-docker/), or [OrbStack](https://orbstack.dev) on a Mac. Then start the site at [localhost:3000](http://localhost:3000):
+4. Start [Docker](https://docs.docker.com/get-started/get-docker/), or [OrbStack](https://orbstack.dev) on a Mac. Then start the site at [localhost:3000](http://localhost:3000):
 
    ```bash
    bun dev
@@ -65,8 +59,6 @@ In development, sign-in codes are printed in the terminal instead of emailed.
 | `srh`      | Upstash's API | `http://localhost:8080` |
 
 Their data lives in `.data/`, which git ignores. The local setup doesn't use Neon's connection pooler, so test against a [Neon branch](https://neon.com/docs/introduction/branching) before release. See [docs/research/local-databases.md](docs/research/local-databases.md).
-
-In development, sign-in codes are printed in the terminal instead of emailed.
 
 ### Make it yours
 

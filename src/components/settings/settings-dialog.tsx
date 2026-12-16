@@ -8,19 +8,8 @@ import {
 import { useTranslations } from "next-intl";
 import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
 import { Icon } from "@/components/icon";
+import { ResponsiveDialog } from "@/components/responsive-dialog";
 import { PrivacySettings } from "@/components/settings/privacy-settings";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -72,58 +61,45 @@ export function SettingsDialog() {
     window.history.replaceState({ openedSettings }, "", urlWith(tab));
   };
 
-  const tabs = (
-    <Tabs
-      value={tab}
-      onValueChange={onTabChange}
-      orientation={isMobile ? "horizontal" : "vertical"}
-      className="min-h-0 flex-1 px-2 pt-2 md:min-h-[60vh] md:gap-0 md:p-0"
-    >
-      <TabsList
-        variant="sidebar"
-        // With the tabs' own pl-2, their icons line up with the px-4 content below
-        className="pl-2 md:w-64 md:border-r md:bg-black/5 md:dark:bg-black/10 md:p-4"
-      >
-        {settingsTabs.map((value) => (
-          <TabsTrigger key={value} value={value}>
-            <Icon icon={icons[value]} />
-            {t(value)}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {settingsTabs.map((value) => (
-        <TabsContent
-          key={value}
-          value={value}
-          className="overflow-y-auto overscroll-contain px-4 pb-4 md:p-4"
-        >
-          {panels[value]}
-        </TabsContent>
-      ))}
-    </Tabs>
-  );
-
-  if (isMobile) {
-    return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="h-[90dvh] max-h-none">
-          <DrawerHeader>
-            <DrawerTitle>{t("title")}</DrawerTitle>
-          </DrawerHeader>
-          {tabs}
-        </DrawerContent>
-      </Drawer>
-    );
-  }
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-6xl">
-        <DialogHeader className="border-b p-4">
-          <DialogTitle>{t("title")}</DialogTitle>
-        </DialogHeader>
-        {tabs}
-      </DialogContent>
-    </Dialog>
+    <ResponsiveDialog
+      title={t("title")}
+      open={open}
+      onOpenChange={onOpenChange}
+      classNames={{
+        dialog: "gap-0 overflow-hidden p-0 sm:max-w-6xl",
+        dialogHeader: "border-b p-4",
+        drawer: "h-[90dvh] max-h-none",
+      }}
+    >
+      <Tabs
+        value={tab}
+        onValueChange={onTabChange}
+        orientation={isMobile ? "horizontal" : "vertical"}
+        className="min-h-0 flex-1 px-2 pt-2 md:min-h-[60vh] md:gap-0 md:p-0"
+      >
+        <TabsList
+          variant="sidebar"
+          // With the tabs' own pl-2, their icons line up with the px-4 content below
+          className="pl-2 md:w-64 md:border-r md:bg-black/5 md:dark:bg-black/10 md:p-4"
+        >
+          {settingsTabs.map((value) => (
+            <TabsTrigger key={value} value={value}>
+              <Icon icon={icons[value]} />
+              {t(value)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {settingsTabs.map((value) => (
+          <TabsContent
+            key={value}
+            value={value}
+            className="overflow-y-auto overscroll-contain px-4 pb-4 md:p-4"
+          >
+            {panels[value]}
+          </TabsContent>
+        ))}
+      </Tabs>
+    </ResponsiveDialog>
   );
 }
