@@ -7,6 +7,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Consent } from "@/components/consent";
+import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
@@ -53,9 +54,9 @@ export default async function RootLayout({
                 <TooltipProvider>
                   {/* Base UI: popups render after this, so they always show above the page */}
                   <div className="isolate">
-                    <header className="fixed top-0 left-0 right-0 z-50 bg-background px-4">
-                      <h1>Acme</h1>
-                    </header>
+                    <SiteHeader className="bg-background">
+                      <h1>Acme Inc.</h1>
+                    </SiteHeader>
                     {children}
                     {modal}
                   </div>
