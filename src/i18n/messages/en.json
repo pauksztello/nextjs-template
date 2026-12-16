@@ -53,6 +53,12 @@
     "reject": "Reject",
     "settings": "Privacy settings"
   },
+  "SettingsDialog": {
+    "title": "Settings"
+  },
+  "DemoSettings": {
+    "open": "Open settings"
+  },
   "DemoModal": {
     "open": "Open modal",
     "title": "Demo modal",

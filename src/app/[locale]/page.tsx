@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { DemoModal } from "@/components/demo-modal";
+import { DemoSettings } from "@/components/demo-settings";
 import { DemoToast } from "@/components/demo-toast";
 import { SignInOrOut } from "@/components/sign-in-or-out";
 
@@ -16,6 +17,9 @@ export default function Home() {
         <div className="flex w-full flex-wrap items-center justify-between gap-4 text-sm sm:w-auto sm:justify-end sm:self-end">
           <DemoModal />
           <DemoToast />
+          <Suspense>
+            <DemoSettings />
+          </Suspense>
           <Suspense>
             <SignInOrOut />
           </Suspense>

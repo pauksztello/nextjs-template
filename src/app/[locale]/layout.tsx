@@ -8,6 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Consent } from "@/components/consent";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { SettingsDialog } from "@/components/settings-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -16,6 +17,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
 import "@/app/globals.css";
 import { cn } from "cn";
+import { Suspense } from "react";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -70,6 +72,9 @@ export default async function RootLayout({
                     </SiteHeader>
                     {children}
                     {modal}
+                    <Suspense>
+                      <SettingsDialog />
+                    </Suspense>
                   </div>
                   <Toaster />
                 </TooltipProvider>
