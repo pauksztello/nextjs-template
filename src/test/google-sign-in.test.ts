@@ -1,12 +1,10 @@
 import { afterEach, expect, test } from "bun:test";
-import { inArray } from "drizzle-orm";
 import type { Locale } from "next-intl";
 import { GET } from "@/app/api/signed-in/route";
 import { glyphUrl } from "@/lib/glyph";
 import { auth } from "@/server/auth";
-import { db } from "@/server/db";
-import { users } from "@/server/db/auth-schema";
 import { sessionUser, signInWithGoogle } from "@/test/google";
+import { deleteUsers } from "@/test/users";
 
 // Each test signs in as its own Google account, deleted afterwards with everything that hangs off it
 const emails: string[] = [];
@@ -15,9 +13,7 @@ function newEmail() {
   emails.push(email);
   return email;
 }
-afterEach(async () => {
-  await db.delete(users).where(inArray(users.email, emails.splice(0)));
-});
+afterEach(() => deleteUsers(emails.splice(0)));
 
 /** An account as signing in with an email code leaves it: verified, with no Google */
 async function createEmailCodeUser(email: string, locale: Locale) {

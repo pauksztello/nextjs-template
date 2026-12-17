@@ -33,7 +33,7 @@ export function GoogleSignInMethod({
         <FieldTitle>
           <GoogleLogo className="size-4" />
           Google
-          {connected && <Badge variant="outline">{t("connected")}</Badge>}
+          {connected && <Badge variant="neutral">{t("connected")}</Badge>}
         </FieldTitle>
         {/* Not the pull-up shadcn gives a description followed by an input: here the error follows it */}
         <FieldDescription className="nth-last-2:mt-0">

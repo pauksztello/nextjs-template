@@ -11,6 +11,7 @@ import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/lib/handle-rules";
 import { deletePhotos } from "@/server/auth/avatar-photos";
 import { isAllowedHandle } from "@/server/auth/handle-check";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
+import { sessionLocation } from "@/server/auth/session-location";
 import { forgetGoogleSignIn } from "@/server/auth/sign-in-methods";
 import { generateUsername } from "@/server/auth/username";
 import { db } from "@/server/db";
@@ -73,6 +74,15 @@ export const auth = betterAuth({
         },
       },
     },
+    // Where each session signed in from, for the Account tab's list of sessions. Read once, at sign-in
+    session: {
+      create: {
+        // Better Auth merges `data` into the session
+        before: async (_, context) => ({
+          data: sessionLocation(context?.headers ?? context?.request?.headers),
+        }),
+      },
+    },
     // Linking and unlinking Google, from the callback, settings or a sign-up, so the Sign-in methods row shows it at once
     account: {
       create: { after: onGoogleAccountChange },
@@ -99,6 +109,13 @@ export const auth = betterAuth({
         // Better Auth doesn't check the value against `type`
         validator: { input: z.enum(routing.locales) },
       },
+    },
+  },
+  session: {
+    // Set by the `session.create` hook above, from Vercel's headers. Sessions live in Upstash only, so no columns
+    additionalFields: {
+      city: { type: "string", required: false, input: false },
+      country: { type: "string", required: false, input: false },
     },
   },
   account: {

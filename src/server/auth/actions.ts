@@ -9,6 +9,7 @@ import { type CodeError, toCodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
 import { auth } from "@/server/auth";
 import { deletePhotos, savePhoto } from "@/server/auth/avatar-photos";
+import { signOutOtherSessions, signOutSession } from "@/server/auth/sessions";
 import {
   type CodeEmailPurpose,
   sendCodeEmail,
@@ -280,4 +281,33 @@ export async function disconnectGoogleWithCode(
     return { error: "newCodeNeeded" };
   }
   return {};
+}
+
+/** Signs out another of the signed-in user's sessions, named by ID, then renders the page again without it */
+export async function endSession(id: string): Promise<{ ok: boolean }> {
+  if (typeof id !== "string") return { ok: false };
+
+  let ended: boolean;
+  try {
+    ended = await signOutSession(await headers(), id);
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return { ok: false };
+  }
+
+  refresh();
+  return { ok: ended };
+}
+
+/** Signs out every session of the signed-in user but this one, then renders the page again */
+export async function endOtherSessions(): Promise<{ ok: boolean }> {
+  try {
+    await signOutOtherSessions(await headers());
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return { ok: false };
+  }
+
+  refresh();
+  return { ok: true };
 }

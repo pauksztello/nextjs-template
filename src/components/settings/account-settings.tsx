@@ -1,13 +1,14 @@
 import { toAccount } from "@/components/auth/account-avatar";
 import { DeleteAccountSettings } from "@/components/settings/delete-account-settings";
 import { ProfileSettings } from "@/components/settings/profile-settings";
+import { SessionsSettings } from "@/components/settings/sessions-settings";
 import { SignInMethodsSettings } from "@/components/settings/sign-in-methods-settings";
 import { SignedOutSettings } from "@/components/settings/signed-out-settings";
 import { googleSignInEnabled } from "@/server/auth";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { hasGoogleSignIn } from "@/server/auth/sign-in-methods";
 
-/** The Account tab: the profile, sign-in methods and deleting the account, or a way to sign in. Reads the request, so render it inside `<Suspense>` */
+/** The Account tab: the profile, sign-in methods, sessions and deleting the account, or a way to sign in. Reads the request, so render it inside `<Suspense>` */
 export async function AccountSettings() {
   const user = await getCurrentUser();
   if (!user) return <SignedOutSettings />;
@@ -25,6 +26,7 @@ export async function AccountSettings() {
           googleSignInEnabled ? await hasGoogleSignIn(user.id) : undefined
         }
       />
+      <SessionsSettings />
       <DeleteAccountSettings email={user.email} />
     </div>
   );

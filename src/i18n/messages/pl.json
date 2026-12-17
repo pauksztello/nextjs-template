@@ -149,6 +149,31 @@
     "codeSent": "Od Twojego logowania minęło trochę czasu, więc potwierdź, że to Ty: wpisz kod wysłany na {email}.",
     "disconnected": "Odłączono Google"
   },
+  "SessionsSettings": {
+    "title": "Zalogowane urządzenia",
+    "signOutOthers": "Wyloguj z innych urządzeń",
+    "signedOutOthers": "Wylogowano z innych urządzeń",
+    "current": "Bieżące",
+    "device": "{browser} w systemie {system}",
+    "unknownDevice": "Nieznane urządzenie",
+    "unknownLocation": "Nieznana lokalizacja",
+    "options": "Opcje: {device}",
+    "signOut": "Wyloguj",
+    "signedOut": "Wylogowano: {device}",
+    "signOutFailed": "Nie udało się wylogować. Spróbuj ponownie.",
+    "cancel": "Anuluj",
+    "signOutOthersTitle": "Wylogować z innych urządzeń?",
+    "signOutOthersDescription": "Wszystkie inne przeglądarki i aplikacje zalogowane na Twoje konto zostaną wylogowane. To urządzenie pozostanie zalogowane.",
+    "signOutCurrentTitle": "Wylogować z tego urządzenia?",
+    "signOutCurrentDescription": "Aby korzystać tu z konta, trzeba będzie zalogować się ponownie.",
+    "columns": {
+      "device": "Urządzenie",
+      "location": "Lokalizacja",
+      "signedIn": "Zalogowano",
+      "lastActive": "Ostatnia aktywność",
+      "actions": "Akcje"
+    }
+  },
   "SignedOutSettings": {
     "title": "Nie zalogowano",
     "description": "Zaloguj się, aby ustawić imię i awatar oraz mieć swoje ustawienia na każdym urządzeniu.",

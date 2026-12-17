@@ -149,6 +149,31 @@
     "codeSent": "You signed in a while ago, so confirm it's you: enter the code we sent to {email}.",
     "disconnected": "Google disconnected"
   },
+  "SessionsSettings": {
+    "title": "Where you're signed in",
+    "signOutOthers": "Sign out of other devices",
+    "signedOutOthers": "Signed out of other devices",
+    "current": "Current",
+    "device": "{browser} on {system}",
+    "unknownDevice": "Unknown device",
+    "unknownLocation": "Unknown location",
+    "options": "Options for {device}",
+    "signOut": "Sign out",
+    "signedOut": "Signed out of {device}",
+    "signOutFailed": "Couldn't sign out. Try again.",
+    "cancel": "Cancel",
+    "signOutOthersTitle": "Sign out of other devices?",
+    "signOutOthersDescription": "Every other browser and app signed in to your account will be signed out. This device stays signed in.",
+    "signOutCurrentTitle": "Sign out of this device?",
+    "signOutCurrentDescription": "You'll need to sign in again to use your account here.",
+    "columns": {
+      "device": "Device",
+      "location": "Location",
+      "signedIn": "Signed in",
+      "lastActive": "Last active",
+      "actions": "Actions"
+    }
+  },
   "SignedOutSettings": {
     "title": "You're not signed in",
     "description": "Sign in to set your name and avatar, and keep your settings on every device.",
