@@ -12,10 +12,28 @@ import {
 } from "react-email";
 import { sendEmail } from "@/server/email";
 
-type Props = { to: string; code: string; locale: Locale };
+/** What the code is for, each with its own text in the messages */
+const namespaces = {
+  "sign-in": "SignInCodeEmail",
+  "delete-account": "DeleteAccountCodeEmail",
+} as const;
 
-export const sendSignInCodeEmail = async ({ to, code, locale }: Props) => {
-  const t = await getTranslations({ locale, namespace: "SignInCodeEmail" });
+type Props = {
+  to: string;
+  code: string;
+  locale: Locale;
+  purpose: keyof typeof namespaces;
+};
+
+/** An email with a one-time code: a title, what it's for, the code, and what to do if you didn't ask */
+export const sendCodeEmail = async ({ to, code, locale, purpose }: Props) => {
+  // No emails from development: the code is in the terminal running `bun dev`
+  if (process.env.NODE_ENV === "development") {
+    console.log(`${purpose} code for ${to}: ${code}`);
+    return;
+  }
+
+  const t = await getTranslations({ locale, namespace: namespaces[purpose] });
   const title = t("title", { host: process.env.NEXT_PUBLIC_HOST });
 
   await sendEmail({

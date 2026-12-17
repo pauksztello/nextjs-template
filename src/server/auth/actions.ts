@@ -4,7 +4,9 @@ import { isAPIError } from "better-auth/api";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import * as z from "zod";
+import { type CodeError, toCodeError } from "@/lib/email-code";
 import { auth } from "@/server/auth";
+import { sendCodeEmail } from "@/server/email/code-email";
 
 /** Deleting the session cookie makes Next render the current page again, now signed out */
 export async function signOut() {
@@ -72,4 +74,68 @@ export async function checkHandle(
   } catch (error) {
     return refusalFor(error);
   }
+}
+
+// Deleting the account takes two calls from its dialog: sendDeletionCode, then deleteAccountWithCode.
+// Better Auth deletes only from a fresh session, and signing in with the code makes one, so deleting needs the inbox
+// as well as the session. Both are called from the server, which Better Auth's rate limit doesn't cover
+
+/** Emails the signed-in user a code to confirm deleting their account, in their account's language */
+export async function sendDeletionCode(): Promise<{ error?: CodeError }> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { error: "error" };
+
+  const { email, locale } = session.user;
+  // A sign-in code: Better Auth has no type for deleting, and signing in with it makes the fresh session deleting needs
+  const code = await auth.api.createVerificationOTP({
+    body: { email, type: "sign-in" },
+  });
+  await sendCodeEmail({ to: email, code, locale, purpose: "delete-account" });
+  return {};
+}
+
+/**
+ * Deletes the signed-in user with the code from sendDeletionCode, in one request, so nothing deletes without a code.
+ * Their sessions go too, and our tables' rows that cascade from them. Then renders the page again, signed out
+ */
+export async function deleteAccountWithCode(
+  code: string,
+): Promise<{ error?: CodeError }> {
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
+  if (!session) return { error: "error" };
+
+  let freshCookies: string;
+  try {
+    // Uses up the code and makes a fresh session. This request still carries the old session's cookie,
+    // so the new one is handed to deleteUser below, which would otherwise refuse the old one as not fresh
+    const signIn = await auth.api.signInEmailOTP({
+      body: { email: session.user.email, otp: code },
+      headers: requestHeaders,
+      returnHeaders: true,
+    });
+    freshCookies = signIn.headers
+      .getSetCookie()
+      .map((cookie) => cookie.split(";")[0])
+      .join("; ");
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return {
+      error: toCodeError({ status: error.statusCode, code: error.body?.code }),
+    };
+  }
+
+  try {
+    await auth.api.deleteUser({
+      body: {},
+      headers: new Headers({ cookie: freshCookies }),
+    });
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    // The code is used up by now, so trying again needs a new one
+    return { error: "newCodeNeeded" };
+  }
+
+  refresh();
+  return {};
 }

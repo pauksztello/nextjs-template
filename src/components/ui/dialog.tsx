@@ -50,7 +50,8 @@ function DialogContent({
 
   return (
     <DialogPortal>
-      <DialogOverlay />
+      {/* Base UI leaves out a nested dialog's backdrop unless forced. Forced, the dialog behind blurs too */}
+      <DialogOverlay forceRender />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(

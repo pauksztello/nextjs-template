@@ -25,17 +25,22 @@
   "SignInPage": {
     "title": "Sign in"
   },
+  "EmailCode": {
+    "code": "Code",
+    "newCode": "Send a new code",
+    "newCodeIn": "Send a new code in {seconds} s",
+    "wrongCode": "That code isn't right. Check it and try again.",
+    "newCodeNeeded": "This code no longer works. Send a new one.",
+    "tooManyCodes": "Too many codes. Try again in a minute.",
+    "error": "Something went wrong. Try again."
+  },
   "SignInForm": {
     "description": "Enter your email and we'll send you a code. If you're new, this creates your account.",
     "email": "Email",
     "sendCode": "Send code",
     "codeSent": "We sent a code to {email}.",
-    "code": "Code",
     "signIn": "Sign in",
-    "newCode": "Send a new code",
-    "wrongCode": "That code isn't right. Check it and try again.",
-    "newCodeNeeded": "This code no longer works. Send a new one.",
-    "error": "Something went wrong. Try again."
+    "changeEmail": "Use a different email"
   },
   "Dialog": {
     "close": "Close"
@@ -46,6 +51,11 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "DeleteAccountCodeEmail": {
+    "title": "Your code to delete your account on {host}",
+    "description": "Enter this code to delete your account. It works once and expires in 5 minutes.",
+    "ignore": "If you didn't ask to delete your account, ignore this email and nothing will change."
   },
   "SignInCodeEmail": {
     "title": "Your sign-in code for {host}",
@@ -63,6 +73,17 @@
     "account": "Account",
     "appearance": "Appearance",
     "privacy": "Privacy"
+  },
+  "DeleteAccountSettings": {
+    "title": "Delete account",
+    "description": "Permanently delete your account and everything in it. This can't be undone.",
+    "dialogTitle": "Delete your account?",
+    "dialogDescription": "Your profile, handle and everything you've added will be deleted for good. This can't be undone.",
+    "sendCode": "Email me a code",
+    "codeSent": "To confirm, enter the code we sent to {email}.",
+    "confirm": "Delete account",
+    "cancel": "Cancel",
+    "deleted": "Your account was deleted"
   },
   "ProfileSettings": {
     "title": "Profile",
@@ -119,6 +140,9 @@
     "open": "Open modal",
     "title": "Demo modal",
     "description": "A dialog on larger screens and a drawer on mobile."
+  },
+  "InputOTP": {
+    "character": "Character {index} of {length}"
   },
   "Spinner": {
     "label": "Loading"

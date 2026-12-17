@@ -98,7 +98,7 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
           <TabsContent
             key={value}
             value={value}
-            className="overflow-y-auto overscroll-contain px-4 pb-0 md:p-4"
+            className="overflow-y-auto overscroll-contain px-4 pb-6 md:p-4"
           >
             {panels[value]}
           </TabsContent>

@@ -108,7 +108,11 @@ function DrawerContent({
   return (
     <DrawerPortal data-slot="drawer-portal">
       {modal === true && (
-        <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />
+        <DrawerOverlay
+          // Also for a drawer opened from another, so it blurs that one
+          forceRender
+          data-snap-points={hasSnapPoints ? "" : undefined}
+        />
       )}
       <DrawerPrimitive.VirtualKeyboardProvider>
         <DrawerPrimitive.Viewport

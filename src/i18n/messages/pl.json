@@ -25,17 +25,22 @@
   "SignInPage": {
     "title": "Zaloguj się"
   },
+  "EmailCode": {
+    "code": "Kod",
+    "newCode": "Wyślij nowy kod",
+    "newCodeIn": "Wyślij nowy kod za {seconds} s",
+    "wrongCode": "Ten kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+    "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
+    "tooManyCodes": "Za dużo kodów. Spróbuj ponownie za minutę.",
+    "error": "Coś poszło nie tak. Spróbuj ponownie."
+  },
   "SignInForm": {
     "description": "Podaj swój e-mail, a wyślemy Ci kod. Jeśli jesteś tu pierwszy raz, utworzymy Ci konto.",
     "email": "E-mail",
     "sendCode": "Wyślij kod",
     "codeSent": "Wysłaliśmy kod na adres {email}.",
-    "code": "Kod",
     "signIn": "Zaloguj się",
-    "newCode": "Wyślij nowy kod",
-    "wrongCode": "Ten kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
-    "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
-    "error": "Coś poszło nie tak. Spróbuj ponownie."
+    "changeEmail": "Użyj innego adresu e-mail"
   },
   "Dialog": {
     "close": "Zamknij"
@@ -46,6 +51,11 @@
     "system": "Systemowy",
     "light": "Jasny",
     "dark": "Ciemny"
+  },
+  "DeleteAccountCodeEmail": {
+    "title": "Twój kod do usunięcia konta w {host}",
+    "description": "Wpisz ten kod, aby usunąć konto. Działa tylko raz i wygasa po 5 minutach.",
+    "ignore": "Jeśli nie chcesz usuwać konta, zignoruj tę wiadomość. Nic się nie zmieni."
   },
   "SignInCodeEmail": {
     "title": "Twój kod logowania do {host}",
@@ -63,6 +73,17 @@
     "account": "Konto",
     "appearance": "Wygląd",
     "privacy": "Prywatność"
+  },
+  "DeleteAccountSettings": {
+    "title": "Usuń konto",
+    "description": "Trwale usuń konto i wszystko, co z nim związane. Tego nie da się cofnąć.",
+    "dialogTitle": "Usunąć konto?",
+    "dialogDescription": "Twój profil, nazwa użytkownika i wszystkie Twoje treści zostaną usunięte na zawsze. Tego nie da się cofnąć.",
+    "sendCode": "Wyślij mi kod",
+    "codeSent": "Aby potwierdzić, wpisz kod wysłany na {email}.",
+    "confirm": "Usuń konto",
+    "cancel": "Anuluj",
+    "deleted": "Twoje konto zostało usunięte"
   },
   "ProfileSettings": {
     "title": "Profil",
@@ -119,6 +140,9 @@
     "open": "Otwórz okno",
     "title": "Przykładowe okno",
     "description": "Okno dialogowe na większych ekranach, a na telefonie panel wysuwany od dołu."
+  },
+  "InputOTP": {
+    "character": "Znak {index} z {length}"
   },
   "Spinner": {
     "label": "Ładowanie"

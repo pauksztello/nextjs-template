@@ -12,14 +12,16 @@ import { secondaryStorage } from "@/server/auth/secondary-storage";
 import { generateUsername } from "@/server/auth/username";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/auth-schema";
-import { sendSignInCodeEmail } from "@/server/email/sign-in-code";
+import { sendCodeEmail } from "@/server/email/code-email";
 import { trustedOrigins } from "@/server/trusted-origins";
 
 export const auth = betterAuth({
   baseURL: process.env.NEXT_PUBLIC_ORIGIN,
   trustedOrigins,
-  // Signing in with a username needs a password, and accounts here have none
-  disabledPaths: ["/sign-in/username"],
+  // Signing in with a username needs a password, and accounts here have none.
+  // Deleting goes through the settings dialog's Server Actions, which ask for a code first (src/server/auth/actions.ts).
+  // These paths only close the HTTP routes: `auth.api` calls skip them
+  disabledPaths: ["/sign-in/username", "/delete-user", "/delete-user/callback"],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -45,6 +47,8 @@ export const auth = betterAuth({
     },
   },
   user: {
+    // Deletes the user, their sign-in records and sessions. Our tables with a user ID delete with it (`onDelete: "cascade"`)
+    deleteUser: { enabled: true },
     additionalFields: {
       // Better Auth's own `name` holds the first name. Empty until the person fills it in
       lastName: { type: "string", required: false },
@@ -73,14 +77,13 @@ export const auth = betterAuth({
     emailOTP({
       storeOTP: "encrypted",
       expiresIn: 5 * 60, // Also stated in the email
+      // Per IP and route, for sending codes and entering them alike, over HTTP and in production only. Up from 3,
+      // so people on a shared network don't run out as easily
+      rateLimit: { window: 60, max: 5 },
+
       sendVerificationOTP: async ({ email, otp, type }, ctx) => {
         // The plugin also has codes for passwords and email changes, which we don't use
         if (type !== "sign-in") return;
-
-        if (process.env.NODE_ENV === "development") {
-          console.log(`Sign-in code for ${email}: ${otp}`);
-          return;
-        }
 
         // Set by the sign-in form: `emailOtp.sendVerificationOtp({ email, type: "sign-in" }, { headers: { "Accept-Language": locale } })`
         const language = ctx?.headers?.get("accept-language");
@@ -88,7 +91,12 @@ export const auth = betterAuth({
           ? language
           : routing.defaultLocale;
 
-        await sendSignInCodeEmail({ to: email, code: otp, locale });
+        await sendCodeEmail({
+          to: email,
+          code: otp,
+          locale,
+          purpose: "sign-in",
+        });
       },
     }),
 

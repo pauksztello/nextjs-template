@@ -1,18 +1,23 @@
 "use client";
 
+import { cn } from "cn";
 import type { PropsWithChildren, ReactElement } from "react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -68,4 +73,28 @@ export function ResponsiveDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/**
+ * The buttons at the bottom: the dialog's footer bar, or the drawer's footer. Put the main button last:
+ * on the right in the dialog, and on top in the drawer, as the dialog's footer also stacks on small screens
+ */
+export function ResponsiveDialogFooter({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogFooter>) {
+  if (useIsMobile()) {
+    return (
+      <DrawerFooter className={cn("flex-col-reverse", className)} {...props} />
+    );
+  }
+  return <DialogFooter className={className} {...props} />;
+}
+
+/** Closes the dialog or drawer it's in, e.g. a Cancel button: `<ResponsiveDialogClose render={<Button />}>` */
+export function ResponsiveDialogClose(
+  props: React.ComponentProps<typeof DialogClose>,
+) {
+  const Close = useIsMobile() ? DrawerClose : DialogClose;
+  return <Close {...props} />;
 }
