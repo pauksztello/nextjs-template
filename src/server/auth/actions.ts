@@ -3,10 +3,12 @@
 import { isAPIError } from "better-auth/api";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import * as z from "zod";
 import { type CodeError, toCodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
 import { auth } from "@/server/auth";
+import { deletePhotos, savePhoto } from "@/server/auth/avatar-photos";
 import { sendCodeEmail } from "@/server/email/code-email";
 
 /** Deleting the session cookie makes Next render the current page again, now signed out */
@@ -63,29 +65,70 @@ export async function updateProfile(
   return { ok: true };
 }
 
-/**
- * Sets the signed-in user's avatar to the glyph with this seed, or removes the avatar with `null`, so initials show.
- * Then renders the page again with it. The Better Auth hook checks the URL too, as `/update-user` can set it directly
- */
-export async function setAvatar(
-  glyphSeed: string | null,
-): Promise<{ ok: true } | { ok: false }> {
-  if (glyphSeed !== null && !isGlyphSeed(glyphSeed)) {
-    return { ok: false };
-  }
+/** The signed-in session and the request's headers, which Better Auth's calls need back */
+async function currentSession() {
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
+  return session && { ...session, requestHeaders };
+}
 
+type CurrentSession = NonNullable<Awaited<ReturnType<typeof currentSession>>>;
+
+/**
+ * Sets the user's avatar `image`, deletes their other photos in the background, and renders the page again.
+ * Our Server Actions are the only way to change `image`: see the hooks in src/server/auth/index.ts
+ */
+async function replaceAvatar(
+  { user, requestHeaders }: CurrentSession,
+  image: string | null,
+) {
   try {
-    await auth.api.updateUser({
-      body: { image: glyphSeed === null ? null : glyphUrl(glyphSeed) },
-      headers: await headers(),
-    });
+    await auth.api.updateUser({ body: { image }, headers: requestHeaders });
   } catch (error) {
     if (!isAPIError(error)) throw error;
+    return false;
+  }
+
+  // A promise, not a callback: it starts now, and the response doesn't wait for it
+  after(deletePhotos(user.id, image));
+  refresh();
+  return true;
+}
+
+/** Sets the signed-in user's avatar to the glyph with this seed, or removes it with `null`, so initials show */
+export async function setAvatar(
+  glyphSeed: string | null,
+): Promise<{ ok: boolean }> {
+  const session = await currentSession();
+  if (!session || (glyphSeed !== null && !isGlyphSeed(glyphSeed))) {
     return { ok: false };
   }
 
-  refresh();
-  return { ok: true };
+  return { ok: await replaceAvatar(session, glyphSeed && glyphUrl(glyphSeed)) };
+}
+
+/**
+ * Sets the signed-in user's avatar to the photo in `formData`'s `photo`, cropped by the avatar menu.
+ * Next caps a Server Action's body at 1 MB, which bounds the photo's size
+ */
+export async function uploadPhoto(
+  formData: FormData,
+): Promise<{ ok: boolean }> {
+  const session = await currentSession();
+  const photo = formData.get("photo");
+  if (!session || !(photo instanceof Blob)) return { ok: false };
+
+  let url: string;
+  try {
+    url = await savePhoto(session.user.id, photo);
+  } catch {
+    // Not a JPEG, PNG or WebP, or the store failed
+    return { ok: false };
+  }
+
+  const saved = await replaceAvatar(session, url);
+  if (!saved) after(deletePhotos(session.user.id, session.user.image));
+  return { ok: saved };
 }
 
 /** Whether a handle can be had, as the handle field asks while typing. Reads only, so no refresh */

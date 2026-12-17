@@ -115,7 +115,14 @@
     "cancel": "Cancel",
     "avatarUpdated": "Avatar updated",
     "removeAvatar": "Remove avatar",
-    "avatarRemoved": "Avatar removed"
+    "avatarRemoved": "Avatar removed",
+    "uploadPhoto": "Upload photo",
+    "cropPhoto": "Crop your photo",
+    "cropPhotoDescription": "Drag to move it, and zoom to fit.",
+    "zoom": "Zoom",
+    "photoUpdated": "Photo updated",
+    "photoUnsupported": "Use a PNG, JPEG or WebP image.",
+    "photoTooLarge": "Use an image up to 10 MB."
   },
   "SignedOutSettings": {
     "title": "You're not signed in",

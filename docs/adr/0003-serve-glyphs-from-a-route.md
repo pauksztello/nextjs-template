@@ -5,4 +5,4 @@ A glyph is saved as a URL to our route, `/avatars/glyphs/<seed>.svg`, which draw
 ## Consequences
 
 - DiceBear stays on a caret range, by choice. If an update changes how Glyphs is drawn, every saved glyph changes with it.
-- A Better Auth `databaseHooks.user.update.before` hook allows `image` only if it is empty, a photo URL in our bucket, or a glyph route URL, because `/api/auth/update-user` stays open for the language switcher.
+- `/api/auth/update-user` stays open for the language switcher, so a Better Auth `databaseHooks.user.update.before` hook refuses `image` over HTTP. Only our Server Actions set it, and they accept only a glyph seed, an uploaded photo or nothing.

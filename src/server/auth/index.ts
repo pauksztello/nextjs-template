@@ -7,8 +7,8 @@ import { after } from "next/server";
 import { hasLocale } from "next-intl";
 import * as z from "zod";
 import { routing } from "@/i18n/routing";
-import { glyphSeedFrom } from "@/lib/glyph";
 import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/lib/handle-rules";
+import { deletePhotos } from "@/server/auth/avatar-photos";
 import { isAllowedHandle } from "@/server/auth/handle-check";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
 import { generateUsername } from "@/server/auth/username";
@@ -41,30 +41,31 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Runs after the username plugin's own hook, which then has nothing to check. So the handle is valid and free here
+        // Runs after the username plugin's own hook, which then has nothing to check. So the handle is valid and free here.
+        // Signing up takes an `image` too; new accounts start with none, as only our Server Actions set it
         before: async (user) => ({
-          data: { ...user, username: await generateUsername() },
+          data: { ...user, image: null, username: await generateUsername() },
         }),
       },
       update: {
-        // `/update-user` stays open for the language switcher and takes any `image`, so only no avatar or a glyph gets through.
-        // Photos in our bucket join them once uploads exist (docs/adr/0002-store-photos-in-tigris.md)
-        before: async (user) => {
-          if (
-            user.image === undefined ||
-            user.image === null ||
-            glyphSeedFrom(user.image)
-          ) {
-            return;
+        // `/update-user` stays open over HTTP for the language switcher, and would take any `image`.
+        // So only our Server Actions set it, which check what they set: their `auth.api` calls come with no request.
+        // Server code that calls `auth.api.updateUser` with an `image` must check it the same way
+        before: async (user, context) => {
+          if (user.image !== undefined && context?.request) {
+            throw new APIError("BAD_REQUEST", { message: "Invalid image" });
           }
-          throw new APIError("BAD_REQUEST", { message: "Invalid image" });
         },
       },
     },
   },
   user: {
     // Deletes the user, their sign-in records and sessions. Our tables with a user ID delete with it (`onDelete: "cascade"`)
-    deleteUser: { enabled: true },
+    deleteUser: {
+      enabled: true,
+      // Photos are files, not rows, so they go here, in the background like Better Auth's own tasks
+      afterDelete: async (user) => after(deletePhotos(user.id)),
+    },
     additionalFields: {
       // Better Auth's own `name` holds the first name. Empty until the person fills it in
       lastName: { type: "string", required: false },

@@ -2,14 +2,16 @@
 
 import {
   Delete02Icon,
+  Image01Icon,
   PencilEdit02Icon,
   ShapesIcon,
 } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
 import { Icon } from "@/components/icon";
 import { GlyphPickerDialog } from "@/components/settings/glyph-picker-dialog";
+import { PhotoCropDialog } from "@/components/settings/photo-crop-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,11 +22,15 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { glyphSeedFrom } from "@/lib/glyph";
+import { PHOTO_TYPES } from "@/lib/photo";
 import { setAvatar } from "@/server/auth/actions";
 
+/** The largest file the menu opens. Only its crop is sent, so this spares the browser, not the server */
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
 /**
- * The Profile section's avatar, with a pencil that opens a menu: choose a glyph, or remove the avatar so initials show.
- * "Upload photo" joins them once photos can be stored (docs/adr/0002-store-photos-in-tigris.md)
+ * The Profile section's avatar, with a pencil that opens a menu: upload and crop a photo, choose a glyph,
+ * or remove the avatar so initials show
  */
 export function AvatarField({
   account,
@@ -35,13 +41,26 @@ export function AvatarField({
 }) {
   const t = useTranslations("ProfileSettings");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<string>();
+  const [cropOpen, setCropOpen] = useState(false);
   const [isRemoving, startRemoving] = useTransition();
+
+  const choosePhoto = (file: File | undefined) => {
+    if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type)) {
+      toast.add({ title: t("photoUnsupported"), type: "error" });
+    } else if (file.size > MAX_FILE_BYTES) {
+      toast.add({ title: t("photoTooLarge"), type: "error" });
+    } else {
+      setPhoto(URL.createObjectURL(file));
+      setCropOpen(true);
+    }
+  };
 
   const remove = () =>
     startRemoving(async () => {
-      const result = await setAvatar(null).catch(
-        () => ({ ok: false }) as const,
-      );
+      const result = await setAvatar(null).catch(() => ({ ok: false }));
       toast.add(
         result.ok
           ? { title: t("avatarRemoved"), type: "success" }
@@ -70,6 +89,10 @@ export function AvatarField({
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-48">
+          <DropdownMenuItem onClick={() => fileInput.current?.click()}>
+            <Icon icon={Image01Icon} />
+            {t("uploadPhoto")}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setPickerOpen(true)}>
             <Icon icon={ShapesIcon} />
             {t("chooseAvatar")}
@@ -85,6 +108,26 @@ export function AvatarField({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      <input
+        ref={fileInput}
+        type="file"
+        accept={PHOTO_TYPES.join(",")}
+        hidden
+        onChange={(event) => {
+          choosePhoto(event.target.files?.[0]);
+          // So choosing the same file again still fires
+          event.target.value = "";
+        }}
+      />
+      <PhotoCropDialog
+        src={photo}
+        open={cropOpen}
+        onOpenChange={setCropOpen}
+        onClosed={() => {
+          if (photo) URL.revokeObjectURL(photo);
+          setPhoto(undefined);
+        }}
+      />
       <GlyphPickerDialog
         open={pickerOpen}
         onOpenChange={setPickerOpen}

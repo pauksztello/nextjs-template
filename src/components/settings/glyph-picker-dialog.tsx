@@ -63,9 +63,7 @@ function GlyphPicker({
 
   const save = () =>
     startSaving(async () => {
-      const result = await setAvatar(selected).catch(
-        () => ({ ok: false }) as const,
-      );
+      const result = await setAvatar(selected).catch(() => ({ ok: false }));
       if (!result.ok) {
         toast.add({ title: t("saveError"), type: "error" });
         return;

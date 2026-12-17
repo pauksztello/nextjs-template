@@ -115,7 +115,14 @@
     "cancel": "Anuluj",
     "avatarUpdated": "Zaktualizowano awatar",
     "removeAvatar": "Usuń awatar",
-    "avatarRemoved": "Usunięto awatar"
+    "avatarRemoved": "Usunięto awatar",
+    "uploadPhoto": "Prześlij zdjęcie",
+    "cropPhoto": "Przytnij zdjęcie",
+    "cropPhotoDescription": "Przeciągnij, by je przesunąć, i powiększ, by dopasować.",
+    "zoom": "Powiększenie",
+    "photoUpdated": "Zaktualizowano zdjęcie",
+    "photoUnsupported": "Użyj obrazu PNG, JPEG lub WebP.",
+    "photoTooLarge": "Użyj obrazu do 10 MB."
   },
   "SignedOutSettings": {
     "title": "Nie zalogowano",

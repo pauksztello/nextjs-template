@@ -22,11 +22,15 @@ const vercelEnvSchema = sharedEnvSchema.extend({
   VERCEL_URL: z.hostname(),
   VERCEL_PROJECT_PRODUCTION_URL: z.hostname(),
   NEXT_TELEMETRY_DISABLED: z.literal("1"),
+  /** The Vercel Blob store for photos. @vercel/blob pairs it with Vercel's own OIDC token */
+  BLOB_STORE_ID: z.string().min(1),
 });
 
 const localEnvSchema = sharedEnvSchema.extend({
   VERCEL: z.undefined().optional(),
   NGROK_URL: z.url().optional(),
+  /** The dev Vercel Blob store's read-write token, as there's no OIDC token outside Vercel */
+  BLOB_READ_WRITE_TOKEN: z.string().startsWith("vercel_blob_rw_"),
 });
 
 const envSchema = z.discriminatedUnion("VERCEL", [
