@@ -10,6 +10,7 @@ import { AccountAvatar } from "@/components/auth/account-avatar";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { Consent } from "@/components/consent/consent";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { AccountSettings } from "@/components/settings/account-settings";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
@@ -75,7 +76,7 @@ export default async function RootLayout({
                     {children}
                     {modal}
                     <Suspense>
-                      <SettingsDialog />
+                      <SettingsDialog account={<AccountSettings />} />
                     </Suspense>
                   </div>
                   <Toaster />

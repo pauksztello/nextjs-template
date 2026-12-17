@@ -3,13 +3,14 @@
 import { ArrowRight01Icon, Logout03Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
+import { useSignInHref } from "@/components/auth/use-sign-in-href";
 import { Icon } from "@/components/icon";
 import { openSettings } from "@/components/settings/settings-dialog";
 import {
   DropdownMenuItem,
   DropdownMenuLinkItem,
 } from "@/components/ui/dropdown-menu";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { signOut } from "@/server/auth/actions";
 
 const rowClassName = "gap-2.5 py-1.5";
@@ -59,15 +60,13 @@ export function AccountMenuItem({ account }: { account: Account }) {
 /** Opens sign-in, which comes back to this page afterwards */
 export function SignInMenuItem() {
   const t = useTranslations("AccountMenu");
-  const pathname = usePathname();
+  const signInHref = useSignInHref();
 
   return (
     <DropdownMenuLinkItem
       // The menu stays on screen across client-side navigation
       closeOnClick
-      render={
-        <Link href={{ pathname: "/sign-in", query: { next: pathname } }} />
-      }
+      render={<Link href={signInHref} />}
       className={rowClassName}
     >
       <AccountRow title={t("signIn")} description={t("signInDescription")} />

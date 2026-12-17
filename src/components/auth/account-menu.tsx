@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { AccountAvatar } from "@/components/auth/account-avatar";
+import { AccountAvatar, toAccount } from "@/components/auth/account-avatar";
 import {
   AccountMenuItem,
   SignInMenuItem,
@@ -23,12 +23,7 @@ export async function AccountMenu() {
     getTranslations("AccountMenu"),
     getCurrentUser(),
   ]);
-  // Only these fields reach the browser
-  const account = user && {
-    name: user.name,
-    email: user.email,
-    image: user.image,
-  };
+  const account = user && toAccount(user);
 
   return (
     <DropdownMenu>

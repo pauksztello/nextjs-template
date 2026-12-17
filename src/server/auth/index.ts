@@ -1,12 +1,15 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, username } from "better-auth/plugins";
 import { after } from "next/server";
 import { hasLocale } from "next-intl";
 import * as z from "zod";
 import { routing } from "@/i18n/routing";
+import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/lib/handle-rules";
+import { isAllowedHandle } from "@/server/auth/handle-check";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
+import { generateUsername } from "@/server/auth/username";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/auth-schema";
 import { sendSignInCodeEmail } from "@/server/email/sign-in-code";
@@ -15,6 +18,8 @@ import { trustedOrigins } from "@/server/trusted-origins";
 export const auth = betterAuth({
   baseURL: process.env.NEXT_PUBLIC_ORIGIN,
   trustedOrigins,
+  // Signing in with a username needs a password, and accounts here have none
+  disabledPaths: ["/sign-in/username"],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -29,8 +34,20 @@ export const auth = betterAuth({
       process.env.NODE_ENV === "development" ? false : undefined,
   },
   secondaryStorage,
+  databaseHooks: {
+    user: {
+      create: {
+        // Runs after the username plugin's own hook, which then has nothing to check. So the handle is valid and free here
+        before: async (user) => ({
+          data: { ...user, username: await generateUsername() },
+        }),
+      },
+    },
+  },
   user: {
     additionalFields: {
+      // Better Auth's own `name` holds the first name. Empty until the person fills it in
+      lastName: { type: "string", required: false },
       // Set by the sign-in form, and used only for new users: `signIn.emailOtp({ email, otp, locale })`.
       // After sign-in, the form opens the next page in `data.user.locale`
       locale: {
@@ -43,6 +60,16 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    // A unique handle, lowercase, to find friends by. Set at sign-up by `generateUsername`.
+    // No displayUsername: handles are lowercase, so there's no casing to keep
+    username({
+      displayUsername: false,
+      minUsernameLength: HANDLE_MIN_LENGTH,
+      maxUsernameLength: HANDLE_MAX_LENGTH,
+      // Reserved and rude handles too, on saves and availability checks. After lowercasing, so it sees what's stored
+      usernameValidator: isAllowedHandle,
+      validationOrder: { username: "post-normalization" },
+    }),
     emailOTP({
       storeOTP: "encrypted",
       expiresIn: 5 * 60, // Also stated in the email

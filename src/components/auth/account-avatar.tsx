@@ -5,6 +5,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 /** What the browser gets of the signed-in user */
 export type Account = { name: string; email: string; image?: string | null };
 
+/** The signed-in user cut down to an `Account`: only these fields reach the browser */
+export function toAccount({ name, email, image }: Account): Account {
+  return { name, email, image };
+}
+
 /** Up to two initials from the name, or the email's first letter */
 function initials({ name, email }: Account) {
   const letters = name
@@ -16,9 +21,15 @@ function initials({ name, email }: Account) {
 }
 
 /** The account's photo or initials, or a person icon when signed out */
-export function AccountAvatar({ account }: { account?: Account | null }) {
+export function AccountAvatar({
+  account,
+  className,
+}: {
+  account?: Account | null;
+  className?: string;
+}) {
   return (
-    <Avatar>
+    <Avatar className={className}>
       {account?.image && <AvatarImage src={account.image} alt="" />}
       <AvatarFallback>
         {account ? (

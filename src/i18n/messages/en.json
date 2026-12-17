@@ -64,6 +64,34 @@
     "appearance": "Appearance",
     "privacy": "Privacy"
   },
+  "ProfileSettings": {
+    "title": "Profile",
+    "photo": "Profile photo",
+    "photoHelp": "PNG, JPEG, or WebP, up to 10MB.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "handle": "Handle",
+    "handleDescription": "Friends can find you by it.",
+    "email": "Email",
+    "firstNameUpdated": "First name updated",
+    "lastNameUpdated": "Last name updated",
+    "lastNameRemoved": "Last name removed",
+    "handleUpdated": "Handle updated",
+    "saveError": "Couldn't save. Try again.",
+    "save": "Save",
+    "saveHandle": "Save handle",
+    "handleTooShort": "Use at least {min} characters.",
+    "handleTooLong": "Use at most {max} characters.",
+    "handleInvalid": "Use only a–z, 0–9, _ and .",
+    "handleTaken": "This handle is taken.",
+    "handleNotAllowed": "This handle isn't available.",
+    "handleCheckFailed": "Couldn't check this handle. Try again."
+  },
+  "SignedOutSettings": {
+    "title": "You're not signed in",
+    "description": "Sign in to set your name and photo, and keep your settings on every device.",
+    "signIn": "Sign in"
+  },
   "AppearanceSettings": {
     "title": "Appearance",
     "intro": "Choose the site's language and how it looks.",
@@ -91,6 +119,9 @@
     "open": "Open modal",
     "title": "Demo modal",
     "description": "A dialog on larger screens and a drawer on mobile."
+  },
+  "Spinner": {
+    "label": "Loading"
   },
   "Toast": {
     "close": "Close"

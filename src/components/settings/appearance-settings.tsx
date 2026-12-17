@@ -1,10 +1,8 @@
 "use client";
 
-import { Loading03Icon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { type Locale, useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
-import { Icon } from "@/components/icon";
 import {
   Field,
   FieldContent,
@@ -23,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { type Theme, useSwitchTheme } from "@/hooks/use-switch-theme";
 import { useSwitchingLanguage } from "@/hooks/use-switching-language";
 import { languages } from "@/i18n/languages";
@@ -101,9 +100,9 @@ function LanguageField() {
         disabled={switching}
         items={languages}
       >
-        <SelectTrigger id={selectId} className="md:w-48">
+        <SelectTrigger id={selectId}>
           <SelectValue />
-          {switching && <Icon icon={Loading03Icon} className="animate-spin" />}
+          {switching && <Spinner />}
         </SelectTrigger>
         {/* Below the trigger, not over it with the chosen language lined up */}
         <SelectContent alignItemWithTrigger={false}>

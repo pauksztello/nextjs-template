@@ -1,0 +1,92 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useSavedValue } from "@/components/settings/use-saved-value";
+import { Field, FieldContent, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
+import { updateProfile } from "@/server/auth/actions";
+
+// Better Auth's `name` holds the first name, and it requires one, so emptying it puts the saved one back
+const fields = {
+  name: {
+    label: "firstName",
+    updated: "firstNameUpdated",
+    autoComplete: "given-name",
+    required: true,
+  },
+  lastName: {
+    label: "lastName",
+    updated: "lastNameUpdated",
+    autoComplete: "family-name",
+    required: false,
+  },
+} as const;
+
+/**
+ * A profile row for a name, saved when the input loses focus or on Enter. Escape puts the saved name back.
+ * Saving on leave, not as you type, so half-typed names never reach the account
+ */
+export function NameField({
+  id,
+  field,
+  initialValue,
+}: {
+  id: string;
+  field: keyof typeof fields;
+  initialValue: string;
+}) {
+  const t = useTranslations("ProfileSettings");
+  const { label, updated, autoComplete, required } = fields[field];
+  const { saved, setSaved, value, setValue, revertOnEscape } =
+    useSavedValue(initialValue);
+  const [pending, setPending] = useState(false);
+
+  const save = async () => {
+    const next = value.trim();
+    if (next === saved || (required && !next)) {
+      setValue(saved);
+      return;
+    }
+
+    setPending(true);
+    const result = await updateProfile(
+      field === "name" ? { name: next } : { lastName: next },
+    );
+    setPending(false);
+
+    if (!result.ok) {
+      setValue(saved);
+      toast.add({ title: t("saveError"), type: "error" });
+      return;
+    }
+    // The action already rendered the page again, so places like the account menu show the new name
+    setSaved(next);
+    setValue(next);
+    toast.add({
+      title: t(next ? updated : "lastNameRemoved"),
+      type: "success",
+    });
+  };
+
+  return (
+    <Field variant="settings">
+      <FieldContent>
+        <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
+      </FieldContent>
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={save}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          revertOnEscape(event);
+        }}
+        disabled={pending}
+        autoComplete={autoComplete}
+      />
+    </Field>
+  );
+}

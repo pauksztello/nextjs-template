@@ -1,10 +1,11 @@
 "use client";
 
-import { LanguagesIcon, Loading03Icon } from "@hugeicons/core-free-icons";
+import { LanguagesIcon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { type Locale, useLocale } from "next-intl";
 import { Icon } from "@/components/icon";
 import { buttonVariants } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { useSwitchingLanguage } from "@/hooks/use-switching-language";
 import { languages } from "@/i18n/languages";
 import { getPathname, usePathname } from "@/i18n/navigation";
@@ -49,11 +50,11 @@ export function LanguageSwitcher() {
         "aria-disabled:pointer-events-none aria-disabled:opacity-50",
       )}
     >
-      <Icon
-        icon={switching ? Loading03Icon : LanguagesIcon}
-        data-icon="inline-start"
-        className={cn(switching && "animate-spin")}
-      />
+      {switching ? (
+        <Spinner data-icon="inline-start" />
+      ) : (
+        <Icon icon={LanguagesIcon} data-icon="inline-start" />
+      )}
       <span className="sm:hidden">{target}</span>
       <span className="hidden sm:inline">{languages[target]}</span>
     </a>

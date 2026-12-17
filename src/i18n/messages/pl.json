@@ -64,6 +64,34 @@
     "appearance": "Wygląd",
     "privacy": "Prywatność"
   },
+  "ProfileSettings": {
+    "title": "Profil",
+    "photo": "Zdjęcie profilowe",
+    "photoHelp": "PNG, JPEG lub WebP, do 10 MB.",
+    "firstName": "Imię",
+    "lastName": "Nazwisko",
+    "handle": "Nazwa użytkownika",
+    "handleDescription": "Znajomi mogą Cię po niej znaleźć.",
+    "email": "E-mail",
+    "firstNameUpdated": "Zaktualizowano imię",
+    "lastNameUpdated": "Zaktualizowano nazwisko",
+    "lastNameRemoved": "Usunięto nazwisko",
+    "handleUpdated": "Zaktualizowano nazwę użytkownika",
+    "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
+    "save": "Zapisz",
+    "saveHandle": "Zapisz nazwę użytkownika",
+    "handleTooShort": "Użyj co najmniej {min} znaków.",
+    "handleTooLong": "Użyj najwyżej {max} znaków.",
+    "handleInvalid": "Używaj tylko a–z, 0–9, _ i .",
+    "handleTaken": "Ta nazwa jest już zajęta.",
+    "handleNotAllowed": "Ta nazwa jest niedostępna.",
+    "handleCheckFailed": "Nie udało się sprawdzić tej nazwy. Spróbuj ponownie."
+  },
+  "SignedOutSettings": {
+    "title": "Nie zalogowano",
+    "description": "Zaloguj się, aby ustawić imię i zdjęcie oraz mieć swoje ustawienia na każdym urządzeniu.",
+    "signIn": "Zaloguj się"
+  },
   "AppearanceSettings": {
     "title": "Wygląd",
     "intro": "Wybierz język i wygląd strony.",
@@ -91,6 +119,9 @@
     "open": "Otwórz okno",
     "title": "Przykładowe okno",
     "description": "Okno dialogowe na większych ekranach, a na telefonie panel wysuwany od dołu."
+  },
+  "Spinner": {
+    "label": "Ładowanie"
   },
   "Toast": {
     "close": "Zamknij"

@@ -27,12 +27,6 @@ const icons = {
   privacy: SecurityLockIcon,
 };
 
-/** What each tab shows. Tabs missing here are still empty */
-const panels: Partial<Record<SettingsTab, React.ReactNode>> = {
-  appearance: <AppearanceSettings />,
-  privacy: <PrivacySettings />,
-};
-
 /** The current URL with a settings tab open */
 const urlWith = (tab: SettingsTab) =>
   serialize(window.location.href, { settings: tab });
@@ -44,11 +38,19 @@ export function openSettings(tab: SettingsTab) {
   window.history.pushState({ openedSettings: true }, "", urlWith(tab));
 }
 
-/** Opens while the URL has `?settings=<tab>`, as a drawer on mobile. Reads the URL, so render it inside `<Suspense>` */
-export function SettingsDialog() {
+/**
+ * Opens while the URL has `?settings=<tab>`, as a drawer on mobile. Reads the URL, so render it inside `<Suspense>`.
+ * `account` is the Account tab's content, rendered on the server since it needs the signed-in user
+ */
+export function SettingsDialog({ account }: { account: React.ReactNode }) {
   const t = useTranslations("SettingsDialog");
   const [tab, setTab] = useQueryState("settings", settingsTab);
   const isMobile = useIsMobile();
+  const panels: Record<SettingsTab, React.ReactNode> = {
+    account,
+    appearance: <AppearanceSettings />,
+    privacy: <PrivacySettings />,
+  };
 
   const open = tab !== null;
   const onOpenChange = (open: boolean) => {

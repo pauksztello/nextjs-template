@@ -7,7 +7,6 @@ import {
   Field,
   FieldContent,
   FieldDescription,
-  FieldGroup,
   FieldLabel,
   FieldLegend,
   FieldSeparator,
@@ -34,39 +33,37 @@ export function PrivacySettings() {
           policy: (chunks) => <Link href="/legal/privacy">{chunks}</Link>,
         })}
       </FieldDescription>
-      <FieldGroup className="gap-3">
-        {categories
-          // Only the categories the visitor's policy lets them choose
-          .filter((category) => draft.displayedCategories.includes(category))
-          .map((category, index) => (
-            <Fragment key={category}>
-              {index > 0 && <FieldSeparator />}
-              <Field variant="settings">
-                <FieldContent>
-                  <FieldLabel htmlFor={`${id}-${category}`}>
-                    {t(`${category}.title`)}
-                  </FieldLabel>
-                  <FieldDescription>
-                    {t(`${category}.description`)}
-                  </FieldDescription>
-                </FieldContent>
-                <Switch
-                  id={`${id}-${category}`}
-                  // Base UI: a native button, as the label beside it points at it by id
-                  nativeButton
-                  render={<button type="button" />}
-                  checked={draft.values[category]}
-                  onCheckedChange={(checked) => {
-                    draft.set(category, checked);
-                    draft.save();
-                  }}
-                  // The site can't work without necessary cookies, so they stay on
-                  disabled={category === "necessary"}
-                />
-              </Field>
-            </Fragment>
-          ))}
-      </FieldGroup>
+      {categories
+        // Only the categories the visitor's policy lets them choose
+        .filter((category) => draft.displayedCategories.includes(category))
+        .map((category, index) => (
+          <Fragment key={category}>
+            {index > 0 && <FieldSeparator />}
+            <Field variant="settings">
+              <FieldContent>
+                <FieldLabel htmlFor={`${id}-${category}`}>
+                  {t(`${category}.title`)}
+                </FieldLabel>
+                <FieldDescription>
+                  {t(`${category}.description`)}
+                </FieldDescription>
+              </FieldContent>
+              <Switch
+                id={`${id}-${category}`}
+                // Base UI: a native button, as the label beside it points at it by id
+                nativeButton
+                render={<button type="button" />}
+                checked={draft.values[category]}
+                onCheckedChange={(checked) => {
+                  draft.set(category, checked);
+                  draft.save();
+                }}
+                // The site can't work without necessary cookies, so they stay on
+                disabled={category === "necessary"}
+              />
+            </Field>
+          </Fragment>
+        ))}
     </FieldSet>
   );
 }

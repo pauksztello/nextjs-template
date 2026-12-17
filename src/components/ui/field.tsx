@@ -25,6 +25,10 @@ function FieldSet({
         "data-[variant=settings]:[--text-base:1.125rem] data-[variant=settings]:[--text-sm:1rem]",
         // The intro under the title, set apart from the fields below it
         "data-[variant=settings]:*:data-[slot=field-description]:mb-4",
+        // Without an intro, the same 32px under the title: the legend sits outside the fieldset's gap, so it takes all of it as margin
+        "data-[variant=settings]:[&>[data-slot=field-legend]:not(:has(+[data-slot=field-description]))]:mb-8",
+        // Rows close to the lines between them: 4px each side, what's left of the 16px gap
+        "data-[variant=settings]:*:data-[slot=field-separator]:-my-3",
         className,
       )}
       {...props}
@@ -98,8 +102,16 @@ function Field({
       data-orientation={orientation}
       data-variant={variant}
       className={cn(
-        fieldVariants({ orientation }),
-        "data-[variant=settings]:gap-3 md:data-[variant=settings]:flex-row md:data-[variant=settings]:items-center",
+        // A settings row sizes its own controls, so it skips the orientation, which stretches every child
+        fieldVariants({
+          orientation: variant === "settings" ? null : orientation,
+        }),
+        "data-[variant=settings]:flex-col data-[variant=settings]:gap-3 md:data-[variant=settings]:flex-row md:data-[variant=settings]:items-center",
+        // Text fields and selects full width in the drawer, and one width each beside the label. Anything else keeps its own size
+        "data-[variant=settings]:*:data-[slot=select-trigger]:w-full md:data-[variant=settings]:*:data-[slot=input]:w-64 md:data-[variant=settings]:*:data-[slot=input-group]:w-64 md:data-[variant=settings]:*:data-[slot=select-trigger]:w-48",
+        // An error goes last, so showing it never moves the control: under it in the drawer,
+        // and on a line of its own under the label and control beside it, close to the description
+        "data-[variant=settings]:*:data-[slot=field-error]:-mt-1.5 md:data-[variant=settings]:flex-wrap md:data-[variant=settings]:gap-y-0.5 md:data-[variant=settings]:*:data-[slot=field-error]:mt-0 md:data-[variant=settings]:*:data-[slot=field-error]:basis-full",
         className,
       )}
       {...props}

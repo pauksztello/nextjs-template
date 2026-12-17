@@ -6,14 +6,13 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Icon } from "@/components/icon";
 import {
   Cancel01Icon,
-  CheckmarkCircle02Icon,
   InformationCircleIcon,
   Alert02Icon,
-  MultiplicationSignCircleIcon,
-  Loading03Icon,
+  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 
 const toast = ToastPrimitive.createToastManager();
@@ -46,17 +45,23 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
 function Toast({
   className,
   swipeDirection = ["up", "right"],
+  variant = "default",
   ...props
-}: ToastPrimitive.Root.Props) {
+}: ToastPrimitive.Root.Props & {
+  // pill: a dark capsule only as wide as its text, centred. The site's look, which ToastList uses
+  variant?: "default" | "pill";
+}) {
   return (
     <ToastPrimitive.Root
       data-slot="toast"
+      data-variant={variant}
       swipeDirection={swipeDirection}
       className={cn(
         "group/toast pointer-events-auto absolute right-0 top-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         "after:absolute after:bottom-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
+        "data-[variant=pill]:left-0 data-[variant=pill]:mx-auto data-[variant=pill]:w-fit data-[variant=pill]:max-w-full data-[variant=pill]:rounded-full data-[variant=pill]:border-0 data-[variant=pill]:bg-foreground data-[variant=pill]:text-background data-[variant=pill]:shadow-xl",
         "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
         "data-limited:opacity-0 data-starting-style:[transform:translateY(-150%)]",
         "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(-150%)]",
@@ -81,6 +86,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
       data-slot="toast-content"
       className={cn(
         "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+        "group-data-[variant=pill]/toast:gap-2 group-data-[variant=pill]/toast:py-2.5 group-data-[variant=pill]/toast:pr-5 group-data-[variant=pill]/toast:pl-3",
         className,
       )}
       {...props}
@@ -105,7 +111,10 @@ function ToastDescription({
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn(
+        "text-sm text-muted-foreground group-data-[variant=pill]/toast:leading-snug group-data-[variant=pill]/toast:text-background/70",
+        className,
+      )}
       {...props}
     />
   );
@@ -150,64 +159,56 @@ function ToastClose({
   );
 }
 
-function ToastIcon({ type }: { type: string | undefined }) {
-  let icon: React.ReactNode = null;
+// The pill's icons: a small coloured disc with a mark in it, which reads on the pill's dark ground
+const badges: Record<
+  string,
+  { icon: React.ComponentProps<typeof Icon>["icon"]; className: string }
+> = {
+  success: { icon: Tick02Icon, className: "bg-emerald-500 text-white" },
+  error: { icon: Cancel01Icon, className: "bg-red-500 text-white" },
+  warning: { icon: Alert02Icon, className: "bg-amber-400 text-black" },
+  info: { icon: InformationCircleIcon, className: "bg-background/20" },
+};
 
-  if (type === "success") {
-    icon = <Icon icon={CheckmarkCircle02Icon} aria-hidden="true" />;
-  }
-
-  if (type === "info") {
-    icon = <Icon icon={InformationCircleIcon} aria-hidden="true" />;
-  }
-
-  if (type === "warning") {
-    icon = <Icon icon={Alert02Icon} aria-hidden="true" />;
-  }
-
-  if (type === "error") {
-    icon = (
-      <Icon
-        icon={MultiplicationSignCircleIcon}
-        className="text-destructive"
-        aria-hidden="true"
-      />
-    );
-  }
-
+function ToastBadge({ type }: { type: string | undefined }) {
   if (type === "loading") {
-    icon = (
-      <Icon icon={Loading03Icon} className="animate-spin" aria-hidden="true" />
-    );
+    return <Spinner className="size-5 shrink-0" aria-hidden="true" />;
   }
 
-  if (!icon) {
-    return null;
-  }
+  const badge = type ? badges[type] : undefined;
+  if (!badge) return null;
 
   return (
     <span
       data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      className={cn(
+        "flex size-5 shrink-0 items-center justify-center rounded-full",
+        badge.className,
+      )}
     >
-      {icon}
+      <Icon
+        icon={badge.icon}
+        className="pointer-events-none size-3"
+        strokeWidth={3}
+        aria-hidden="true"
+      />
     </span>
   );
 }
 
+/** Every toast the site shows, as a pill: no close button, as it goes by itself and swipes away */
 function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager();
 
   return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
+    <Toast key={toastItem.id} toast={toastItem} variant="pill">
       <ToastContent>
-        <ToastIcon type={toastItem.type} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <ToastTitle />
+        <ToastBadge type={toastItem.type} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <ToastTitle className="truncate" />
           <ToastDescription />
         </div>
         <ToastAction />
-        <ToastClose />
       </ToastContent>
     </Toast>
   ));
