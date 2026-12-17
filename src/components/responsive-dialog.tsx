@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement, ReactNode } from "react";
+import type { PropsWithChildren, ReactElement } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,17 +19,16 @@ import {
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-type Props = {
+type Props = PropsWithChildren<{
   title: string;
   description?: string;
   /** The button that opens it. Leave out when `open` is set from outside */
   trigger?: ReactElement;
-  children?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onOpenChangeComplete?: (open: boolean) => void;
   classNames?: { dialog?: string; dialogHeader?: string; drawer?: string };
-};
+}>;
 
 /** A dialog on larger screens and a drawer on mobile */
 export function ResponsiveDialog({

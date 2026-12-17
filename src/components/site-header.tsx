@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type PropsWithChildren, useEffect, useRef, useState } from "react";
 
 /** Pixels to scroll in one direction before the header reacts, so small jitters don't toggle it */
 const SCROLL_THRESHOLD = 8;
@@ -13,10 +13,7 @@ const SCROLL_THRESHOLD = 8;
 export function SiteHeader({
   className,
   children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
+}: PropsWithChildren<{ className?: string }>) {
   const ref = useRef<HTMLElement>(null);
   const [hidden, setHidden] = useState(false);
 
