@@ -69,7 +69,7 @@ export function SettingsDialog() {
       classNames={{
         dialog: "gap-0 overflow-hidden p-0 sm:max-w-6xl",
         dialogHeader: "border-b p-4",
-        drawer: "h-[90dvh] max-h-none",
+        drawer: "h-[80dvh] max-h-none",
       }}
     >
       <Tabs
@@ -94,7 +94,7 @@ export function SettingsDialog() {
           <TabsContent
             key={value}
             value={value}
-            className="overflow-y-auto overscroll-contain px-4 pb-4 md:p-4"
+            className="overflow-y-auto overscroll-contain px-4 pb-0 md:p-4"
           >
             {panels[value]}
           </TabsContent>
