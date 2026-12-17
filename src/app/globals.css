@@ -46,7 +46,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+/* `.light` also gives the light colors to a part of a dark page, such as the theme previews in settings */
+:root,
+.light {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -74,7 +76,6 @@
   --chart-3: oklch(0.64 0.14 75);
   --chart-4: oklch(0.58 0.19 25);
   --chart-5: oklch(0.55 0.18 305);
-  --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -83,6 +84,10 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.63 0 0);
+}
+
+:root {
+  --radius: 0.625rem;
 }
 
 /* Dark: neutral greys on #191919 (oklch 0.2134 0 0). Surfaces get lighter as they rise:
@@ -180,7 +185,7 @@
 
 /* Switching themes reveals the new one from the bottom up, over a snapshot of the old one.
    Only a clip animates, so the page isn't laid out or painted again for each frame.
-   With reduced motion, theme-switcher.tsx switches instantly instead */
+   With reduced motion, use-switch-theme.ts switches instantly instead */
 html:active-view-transition-type(theme) {
   &::view-transition-old(root) {
     animation: none;

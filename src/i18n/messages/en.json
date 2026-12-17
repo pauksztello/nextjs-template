@@ -62,6 +62,13 @@
     "appearance": "Appearance",
     "privacy": "Privacy"
   },
+  "AppearanceSettings": {
+    "title": "Appearance",
+    "intro": "Choose the site's language and how it looks.",
+    "language": "Language",
+    "languageDescription": "When you're signed in, it's also saved to your account.",
+    "themeDescription": "Saved in this browser."
+  },
   "PrivacySettings": {
     "title": "Privacy",
     "intro": "Choose which cookies this site may use. You can change this at any time. Read more in our <policy>privacy policy</policy>.",

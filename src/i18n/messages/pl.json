@@ -62,6 +62,13 @@
     "appearance": "Wygląd",
     "privacy": "Prywatność"
   },
+  "AppearanceSettings": {
+    "title": "Wygląd",
+    "intro": "Wybierz język i wygląd strony.",
+    "language": "Język",
+    "languageDescription": "Po zalogowaniu zapisujemy go też na Twoim koncie.",
+    "themeDescription": "Zapisywany w tej przeglądarce."
+  },
   "PrivacySettings": {
     "title": "Prywatność",
     "intro": "Wybierz, z jakich plików cookie może korzystać ta strona. Możesz to zmienić w każdej chwili. Więcej przeczytasz w naszej <policy>polityce prywatności</policy>.",

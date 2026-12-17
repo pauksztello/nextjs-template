@@ -12,7 +12,7 @@ function FieldSet({
   variant = "default",
   ...props
 }: React.ComponentProps<"fieldset"> & {
-  // settings: a step bigger text, to match the settings dialog's tabs
+  // settings: a step bigger text, to match the settings dialog's tabs, and room under the intro
   variant?: "default" | "settings";
 }) {
   return (
@@ -23,6 +23,8 @@ function FieldSet({
         "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
         // Tailwind's text-sm and text-base, each a step up for everything inside
         "data-[variant=settings]:[--text-base:1.125rem] data-[variant=settings]:[--text-sm:1rem]",
+        // The intro under the title, set apart from the fields below it
+        "data-[variant=settings]:*:data-[slot=field-description]:mb-4",
         className,
       )}
       {...props}
@@ -82,14 +84,24 @@ const fieldVariants = cva(
 function Field({
   className,
   orientation = "vertical",
+  variant = "default",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof fieldVariants> & {
+    // settings: a row in the settings dialog, with its control on the right. In the drawer, below
+    variant?: "default" | "settings";
+  }) {
   return (
     <div
       role="group"
       data-slot="field"
       data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
+      data-variant={variant}
+      className={cn(
+        fieldVariants({ orientation }),
+        "data-[variant=settings]:gap-3 md:data-[variant=settings]:flex-row md:data-[variant=settings]:items-center",
+        className,
+      )}
       {...props}
     />
   );
@@ -116,7 +128,7 @@ function FieldLabel({
     <Label
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
+        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled],[data-checked]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className,
       )}

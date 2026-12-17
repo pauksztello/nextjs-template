@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
 import { Icon } from "@/components/icon";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
+import { AppearanceSettings } from "@/components/settings/appearance-settings";
 import { PrivacySettings } from "@/components/settings/privacy-settings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -28,6 +29,7 @@ const icons = {
 
 /** What each tab shows. Tabs missing here are still empty */
 const panels: Partial<Record<SettingsTab, React.ReactNode>> = {
+  appearance: <AppearanceSettings />,
   privacy: <PrivacySettings />,
 };
 

@@ -5,16 +5,15 @@ import {
   Moon02Icon,
   Sun01Icon,
 } from "@hugeicons/core-free-icons";
-import { useTheme } from "@wrksz/themes/client";
+import type { ResolvedTheme } from "@wrksz/themes/client";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
-import { flushSync } from "react-dom";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
+import { type Theme, useSwitchTheme } from "@/hooks/use-switch-theme";
 
-type Theme = "system" | "light" | "dark";
-type Look = "light" | "dark";
+type Look = ResolvedTheme;
 
 // All three render, and the button's data-theme shows one, so the page can pick it before React loads
 const icons = [
@@ -61,8 +60,7 @@ function nextTheme(
 
 export function ThemeSwitcher() {
   const t = useTranslations("ThemeSwitcher");
-  const { theme, systemTheme, resolvedTheme, setTheme } = useTheme();
-  // Both are unknown until React loads in the browser
+  const { theme, systemTheme, switchTheme } = useSwitchTheme();
   const ready = theme !== undefined && systemTheme !== undefined;
   // The theme before the last click, which decides whether System comes next
   const previous = useRef<Theme>(undefined);
@@ -84,23 +82,7 @@ export function ThemeSwitcher() {
           if (!ready) return;
           const next = nextTheme(theme, previous.current, systemTheme);
           previous.current = theme;
-          const update = () => setTheme(next);
-          const nextLook = next === "system" ? systemTheme : next;
-          // Instant when the page keeps its look, where the browser can't animate it,
-          // or the visitor asked for less motion. The reveal goes bottom up, so with
-          // nothing else changing the icon would update last
-          if (
-            nextLook === resolvedTheme ||
-            !document.startViewTransition ||
-            matchMedia("(prefers-reduced-motion: reduce)").matches
-          )
-            return update();
-          // The browser snapshots the old theme, then the CSS in globals.css reveals the new one.
-          // The theme has to be on the page by the end of the callback, hence flushSync
-          document.startViewTransition({
-            update: () => flushSync(update),
-            types: ["theme"],
-          });
+          switchTheme(next);
         }}
       >
         {icons.map(({ theme: option, icon, className }) => (
