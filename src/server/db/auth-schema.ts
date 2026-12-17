@@ -20,6 +20,7 @@ export const users = pgTable("users", {
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
   username: text("username").unique(),
+  emailCanonical: text("email_canonical").unique(),
   lastName: text("last_name"),
   locale: text("locale", { enum: ["en", "pl"] })
     .default("en")

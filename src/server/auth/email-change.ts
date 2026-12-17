@@ -2,6 +2,7 @@ import { after } from "next/server";
 import type { Locale } from "next-intl";
 import type { CodeError } from "@/lib/email-code";
 import { auth } from "@/server/auth";
+import { mailboxTaken } from "@/server/auth/mailbox-taken";
 import { codeErrorFor, emailUserCode } from "@/server/auth/user-code";
 import { sendEmailChangedEmail } from "@/server/email/email-changed-email";
 
@@ -37,11 +38,12 @@ export async function requestEmailChange(
   }
 
   // Better Auth sends no code to an address that has an account, and says nothing, so it can't be asked who has one.
-  // We say so, but only here, after a right code: each answer costs a code from the person's own inbox
-  const { internalAdapter } = await auth.$context;
-  if (await internalAdapter.findUserByEmail(pendingEmail.toLowerCase())) {
+  // We say so, but only here, after a right code: each answer costs a code from the person's own inbox.
+  // Taken also when another account has the same mailbox, spelled another way, like a Gmail address with other dots.
+  // The person's own mailbox is theirs to respell
+  const current = await auth.api.getSession({ headers: requestHeaders });
+  if (await mailboxTaken(pendingEmail, current?.user.id))
     return { error: "taken" };
-  }
   return {};
 }
 

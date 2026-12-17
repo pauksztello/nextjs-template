@@ -21,8 +21,12 @@ The letters shown as the avatar when the account has no photo or glyph.
 _Avoid_: Placeholder, default avatar
 
 **Email address**:
-The one address an account signs in with and gets the app's emails at. Every account has exactly one, and no two accounts share it.
+The one address an account signs in with and gets the app's emails at, lowercased but otherwise as the person typed it. Every account has exactly one, and no two accounts share it, or its mailbox.
 _Avoid_: Login, contact email, username
+
+**Mailbox**:
+The inbox an email address delivers to. Several spellings can reach one: Gmail ignores dots and a `+tag`, and treats googlemail.com as gmail.com. Elsewhere each spelling is its own mailbox (docs/adr/0006-gmail-addresses-compared-canonically.md).
+_Avoid_: Inbox owner, canonical email
 
 **Pending email address**:
 The address someone asked to change their email address to, before they've entered the code sent to it. It isn't the account's email address until then.

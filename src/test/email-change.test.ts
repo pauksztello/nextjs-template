@@ -104,6 +104,34 @@ test("once the current address's code is right, an address that already has an a
   expect(sentCodes.filter((sent) => sent.to === taken)).toHaveLength(0);
 });
 
+test("another spelling of a Gmail address that has an account is taken too, with no code sent to it", async () => {
+  const name = `email.change.${crypto.randomUUID().slice(0, 8)}`;
+  const taken = `${name}@gmail.com`;
+  const respelled = `${name.replaceAll(".", "")}@googlemail.com`;
+  emails.push(taken, respelled);
+  const current = newEmail();
+  await signIn(taken);
+  const session = await signIn(current);
+
+  await sendCurrentCode(session);
+
+  expect(
+    await requestEmailChange(session, respelled, lastCodeTo(current)),
+  ).toEqual({ error: "taken" });
+  expect(sentCodes.filter((sent) => sent.to === respelled)).toHaveLength(0);
+});
+
+test("a Gmail address can be changed to another spelling of itself", async () => {
+  const name = `email.change.${crypto.randomUUID().slice(0, 8)}`;
+  const current = `${name}@gmail.com`;
+  const respelled = `${name.replaceAll(".", "")}@gmail.com`;
+  emails.push(current, respelled);
+  const session = await signIn(current);
+
+  expect(await changeEmail(session, current, respelled)).toEqual({});
+  expect(await sessionEmail(session)).toBe(respelled);
+});
+
 test("whether an address has an account stays hidden behind a wrong code", async () => {
   const current = newEmail();
   const taken = newEmail();

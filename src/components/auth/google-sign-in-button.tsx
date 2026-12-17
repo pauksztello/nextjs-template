@@ -8,6 +8,7 @@ import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { useRedirectError } from "@/hooks/use-redirect-error";
 import { authClient } from "@/lib/auth-client";
+import { EMAIL_SPELLING_TAKEN } from "@/lib/canonical-email";
 import { googleSignInOptions } from "@/lib/google-sign-in";
 import { currentNextPath } from "@/lib/next-path";
 
@@ -59,16 +60,20 @@ export function GoogleSignInButton({ disabled }: { disabled?: boolean }) {
   );
 }
 
+/**
+ * Our message for each `?error=` the person can act on: Google's when they back out, ours when the Gmail address has
+ * an account spelled another way. Anything else is ours or Google's to fix, not theirs
+ */
+const googleErrors: Record<string, "cancelled" | "spellingTaken"> = {
+  access_denied: "cancelled",
+  [EMAIL_SPELLING_TAKEN]: "spellingTaken",
+};
+
 /** Why the last Google sign-in failed, from the `?error=` Better Auth adds when sending the browser back here */
 function GoogleSignInError() {
   const t = useTranslations("GoogleSignIn");
   const error = useRedirectError();
   if (!error) return null;
 
-  // Google's answer when the person backs out. Anything else is ours or Google's to fix, not theirs
-  return (
-    <FieldError>
-      {t(error === "access_denied" ? "cancelled" : "failed")}
-    </FieldError>
-  );
+  return <FieldError>{t(googleErrors[error] ?? "failed")}</FieldError>;
 }

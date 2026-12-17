@@ -6,9 +6,11 @@ import { emailOTP, username } from "better-auth/plugins";
 import { after } from "next/server";
 import * as z from "zod";
 import { localeOrDefault, routing } from "@/i18n/routing";
+import { canonicalEmail, EMAIL_SPELLING_TAKEN } from "@/lib/canonical-email";
 import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/lib/handle-rules";
 import { deletePhotos } from "@/server/auth/avatar-photos";
 import { isAllowedHandle } from "@/server/auth/handle-check";
+import { mailboxTaken } from "@/server/auth/mailbox-taken";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
 import { sessionLocation } from "@/server/auth/session-location";
 import { forgetGoogleSignIn } from "@/server/auth/sign-in-methods";
@@ -78,7 +80,12 @@ export const auth = betterAuth({
         // Runs after the username plugin's own hook, which then has nothing to check. So the handle is valid and free here.
         // Signing up takes an `image` too, like Google's picture; new accounts start with none, as only our Server Actions set it
         before: async (user) => ({
-          data: { ...user, image: null, username: await generateUsername() },
+          data: {
+            ...user,
+            image: null,
+            username: await generateUsername(),
+            emailCanonical: canonicalEmail(user.email),
+          },
         }),
       },
       update: {
@@ -88,6 +95,12 @@ export const auth = betterAuth({
         before: async (user, context) => {
           if (user.image !== undefined && context?.request) {
             throw new APIError("BAD_REQUEST", { message: "Invalid image" });
+          }
+          // A changed email address, from src/server/auth/email-change.ts, which checked its mailbox is free
+          if (typeof user.email === "string") {
+            return {
+              data: { ...user, emailCanonical: canonicalEmail(user.email) },
+            };
           }
         },
       },
@@ -108,6 +121,16 @@ export const auth = betterAuth({
     },
   },
   user: {
+    // One account per mailbox: a new account whose address reaches the same mailbox as one that has an account,
+    // like a Gmail address with other dots, is refused, from an email code or Google alike.
+    // We don't sign them in to the other account: see docs/adr/0006-gmail-addresses-compared-canonically.md
+    validateUserInfo: async ({ user, source }) => {
+      if (source.action !== "create-user" || typeof user.email !== "string") {
+        return;
+      }
+      if (await mailboxTaken(user.email))
+        return { error: EMAIL_SPELLING_TAKEN };
+    },
     // Deletes the user, their sign-in records and sessions. Our tables with a user ID delete with it (`onDelete: "cascade"`)
     deleteUser: {
       enabled: true,
@@ -115,6 +138,15 @@ export const auth = betterAuth({
       afterDelete: async (user) => after(deletePhotos(user.id)),
     },
     additionalFields: {
+      // The mailbox the email address reaches, for telling apart accounts only: see src/lib/canonical-email.ts.
+      // Set by the hooks above, never from input
+      emailCanonical: {
+        type: "string",
+        required: false,
+        input: false,
+        unique: true,
+        returned: false,
+      },
       // Better Auth's own `name` holds the first name. Empty until the person fills it in
       lastName: { type: "string", required: false },
       // The language of the page the sign-up started on, for new users only: the sign-in form sends it with
@@ -196,6 +228,9 @@ export const auth = betterAuth({
       sendVerificationOTP: async ({ email, otp, type }, ctx) => {
         // A code to the pending email address, in the account's language: the session's user is the one changing it
         if (type === "change-email") {
+          // Better Auth skips addresses with an account, but not another spelling of one, like a Gmail address with
+          // other dots: that inbox is someone else's. requestEmailChange then says it's taken
+          if (await mailboxTaken(email, ctx?.context.session?.user.id)) return;
           await sendCodeEmail({
             to: email,
             code: otp,

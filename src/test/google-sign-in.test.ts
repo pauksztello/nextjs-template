@@ -1,9 +1,11 @@
 import { afterEach, expect, test } from "bun:test";
 import type { Locale } from "next-intl";
 import { GET } from "@/app/api/signed-in/route";
+import { EMAIL_SPELLING_TAKEN } from "@/lib/canonical-email";
 import { glyphUrl } from "@/lib/glyph";
 import { auth } from "@/server/auth";
 import { sessionUser, signInWithGoogle } from "@/test/google";
+import { signIn } from "@/test/sign-in";
 import { deleteUsers } from "@/test/users";
 
 // Each test signs in as its own Google account, deleted afterwards with everything that hangs off it
@@ -15,13 +17,13 @@ function newEmail() {
 }
 afterEach(() => deleteUsers(emails.splice(0)));
 
-/** An account as signing in with an email code leaves it: verified, with no Google */
+/** An account made by signing in with an email code: verified, with no Google */
 async function createEmailCodeUser(email: string, locale: Locale) {
-  const { internalAdapter } = await auth.$context;
-  return internalAdapter.createUser(
-    { email, name: "", emailVerified: true, locale },
-    { method: "email-otp" },
+  const user = await sessionUser(
+    (await signIn(email, { locale })).get("cookie") ?? "",
   );
+  if (!user) throw new Error(`No account for ${email}`);
+  return user;
 }
 
 test("a new Google user gets an account named from Google, in the page's language", async () => {
@@ -73,6 +75,24 @@ test("Google with the email of an email-code account signs in to that account, k
     id: existing.id,
     image: glyphUrl("abc"),
   });
+});
+
+test("Google with another spelling of an email-code account's Gmail address is refused, making no account", async () => {
+  const name = `google.test.${crypto.randomUUID().slice(0, 8)}`;
+  const email = `${name}@gmail.com`;
+  const respelled = `${name.replaceAll(".", "")}@gmail.com`;
+  emails.push(email, respelled);
+  await createEmailCodeUser(email, "en");
+
+  const { location, cookie } = await signInWithGoogle(
+    { sub: crypto.randomUUID(), email: respelled },
+    { locale: "en" },
+  );
+
+  expect(location).toContain(`error=${EMAIL_SPELLING_TAKEN}`);
+  expect(await sessionUser(cookie)).toBeNull();
+  const { internalAdapter } = await auth.$context;
+  expect(await internalAdapter.findUserByEmail(respelled)).toBeNull();
 });
 
 test("after Google, the next page opens in the account's language, not the page's", async () => {

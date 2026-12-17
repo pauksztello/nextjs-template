@@ -32,6 +32,7 @@
     "wrongCode": "Ten kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
     "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
     "tooManyCodes": "Za dużo kodów. Spróbuj ponownie za minutę.",
+    "spellingTaken": "Ta skrzynka ma już konto pod inną pisownią adresu, na przykład z kropkami albo bez. Zaloguj się adresem, którego używasz na tym koncie.",
     "error": "Coś poszło nie tak. Spróbuj ponownie."
   },
   "SignInForm": {
@@ -46,7 +47,8 @@
   "GoogleSignIn": {
     "continue": "Kontynuuj z Google",
     "cancelled": "Anulowano logowanie przez Google.",
-    "failed": "Nie udało się zalogować przez Google. Spróbuj ponownie albo użyj kodu z e-maila."
+    "failed": "Nie udało się zalogować przez Google. Spróbuj ponownie albo użyj kodu z e-maila.",
+    "spellingTaken": "Ta skrzynka Gmail ma już konto pod inną pisownią adresu, na przykład z kropkami albo bez. Zaloguj się kodem wysłanym na adres, którego używasz na tym koncie."
   },
   "Dialog": {
     "close": "Zamknij",
