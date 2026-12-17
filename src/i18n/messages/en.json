@@ -32,8 +32,7 @@
     "wrongCode": "That code isn't right. Check it and try again.",
     "newCodeNeeded": "This code no longer works. Send a new one.",
     "tooManyCodes": "Too many codes. Try again in a minute.",
-    "error": "Something went wrong. Try again.",
-    "cancel": "Cancel"
+    "error": "Something went wrong. Try again."
   },
   "SignInForm": {
     "description": "Enter your email and we'll send you a code. If you're new, this creates your account.",
@@ -50,7 +49,8 @@
     "failed": "Couldn't sign in with Google. Try again, or use a code by email."
   },
   "Dialog": {
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "ThemeSwitcher": {
     "label": "Theme",
@@ -143,7 +143,6 @@
     "glyphLabel": "Glyph {number}",
     "shuffle": "Shuffle",
     "glyphsCredit": "Remix of <workLink>{work}</workLink> by {author}, <licenseLink>{license}</licenseLink>",
-    "cancel": "Cancel",
     "avatarUpdated": "Avatar updated",
     "removeAvatar": "Remove avatar",
     "avatarRemoved": "Avatar removed",
@@ -191,7 +190,6 @@
     "signOut": "Sign out",
     "signedOut": "Signed out of {device}",
     "signOutFailed": "Couldn't sign out. Try again.",
-    "cancel": "Cancel",
     "signOutOthersTitle": "Sign out of other devices?",
     "signOutOthersDescription": "Every other browser and app signed in to your account will be signed out. This device stays signed in.",
     "signOutCurrentTitle": "Sign out of this device?",

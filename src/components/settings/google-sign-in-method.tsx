@@ -72,7 +72,8 @@ function ConnectGoogleButton() {
     });
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    // Full width in the drawer, like the other rows' buttons
+    <div className="flex flex-col gap-2 md:items-end">
       <Button variant="outline" disabled={isPending} onClick={connect}>
         {isPending && <Spinner data-icon="inline-start" />}
         {t("connect")}

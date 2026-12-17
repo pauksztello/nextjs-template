@@ -74,7 +74,7 @@ export function AvatarField({
         <DropdownMenuTrigger
           aria-label={t("editAvatar")}
           disabled={isRemoving}
-          className="group relative flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="group relative flex w-fit rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <AccountAvatar
             account={account}

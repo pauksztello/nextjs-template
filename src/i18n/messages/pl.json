@@ -32,8 +32,7 @@
     "wrongCode": "Ten kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
     "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
     "tooManyCodes": "Za dużo kodów. Spróbuj ponownie za minutę.",
-    "error": "Coś poszło nie tak. Spróbuj ponownie.",
-    "cancel": "Anuluj"
+    "error": "Coś poszło nie tak. Spróbuj ponownie."
   },
   "SignInForm": {
     "description": "Podaj swój e-mail, a wyślemy Ci kod. Jeśli jesteś tu pierwszy raz, utworzymy Ci konto.",
@@ -50,7 +49,8 @@
     "failed": "Nie udało się zalogować przez Google. Spróbuj ponownie albo użyj kodu z e-maila."
   },
   "Dialog": {
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "cancel": "Anuluj"
   },
   "ThemeSwitcher": {
     "label": "Motyw",
@@ -143,7 +143,6 @@
     "glyphLabel": "Glif {number}",
     "shuffle": "Losuj",
     "glyphsCredit": "Remiks <workLink>{work}</workLink> autorstwa {author}, <licenseLink>{license}</licenseLink>",
-    "cancel": "Anuluj",
     "avatarUpdated": "Zaktualizowano awatar",
     "removeAvatar": "Usuń awatar",
     "avatarRemoved": "Usunięto awatar",
@@ -191,7 +190,6 @@
     "signOut": "Wyloguj",
     "signedOut": "Wylogowano: {device}",
     "signOutFailed": "Nie udało się wylogować. Spróbuj ponownie.",
-    "cancel": "Anuluj",
     "signOutOthersTitle": "Wylogować z innych urządzeń?",
     "signOutOthersDescription": "Wszystkie inne przeglądarki i aplikacje zalogowane na Twoje konto zostaną wylogowane. To urządzenie pozostanie zalogowane.",
     "signOutCurrentTitle": "Wylogować z tego urządzenia?",

@@ -17,8 +17,6 @@ export function DeleteAccountDialog({ email }: { email: string }) {
     <ResponsiveDialog
       title={t("dialogTitle")}
       description={t("dialogDescription")}
-      // As high as the settings drawer it opens from
-      classNames={{ drawer: "h-[80dvh] max-h-none" }}
       trigger={
         <Button variant="destructive">
           <Icon icon={Delete02Icon} data-icon="inline-start" />

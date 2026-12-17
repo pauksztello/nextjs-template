@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { headers } from "next/headers";
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 import { SessionRow } from "@/components/settings/session-row";
 import { SignOutOtherSessionsButton } from "@/components/settings/sign-out-other-sessions-button";
 import { FieldSet } from "@/components/ui/field";
@@ -28,17 +29,14 @@ const columns = ["device", "location", "signedIn", "lastActive"] as const;
 
 function SessionsTable({ sessions }: { sessions: ListedSession[] }) {
   const t = useTranslations("SessionsSettings");
+  const titleId = useId();
 
   return (
     // Not a legend: the header holds a button, which would join the fieldset's name.
     // min-w-0: a fieldset is as wide as its content by default, so the table would widen it instead of scrolling
-    <FieldSet
-      variant="settings"
-      aria-labelledby="sessions-title"
-      className="min-w-0"
-    >
+    <FieldSet variant="settings" aria-labelledby={titleId} className="min-w-0">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h3 id="sessions-title" className="font-medium text-base">
+        <h3 id={titleId} className="font-medium text-base">
           {t("title")}
         </h3>
         {sessions.length > 1 && <SignOutOtherSessionsButton />}

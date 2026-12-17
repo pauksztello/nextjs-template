@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import {
   ResponsiveDialog,
-  ResponsiveDialogClose,
+  ResponsiveDialogBody,
   ResponsiveDialogFooter,
 } from "@/components/responsive-dialog";
 import { Button } from "@/components/ui/button";
@@ -73,9 +73,8 @@ function PhotoCropper({ src, onSaved }: { src: string; onSaved: () => void }) {
     });
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* The dialog has padding of its own, the drawer doesn't */}
-      <div className="flex flex-col gap-4 max-md:px-4 max-md:pt-4">
+    <>
+      <ResponsiveDialogBody>
         <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
           <Cropper
             image={src}
@@ -100,17 +99,14 @@ function PhotoCropper({ src, onSaved }: { src: string; onSaved: () => void }) {
           step={0.01}
           onValueChange={setZoom}
         />
-      </div>
+      </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
-        <ResponsiveDialogClose render={<Button variant="outline" />}>
-          {t("cancel")}
-        </ResponsiveDialogClose>
         <Button type="button" onClick={save} disabled={isSaving || !area}>
           {isSaving && <Spinner data-icon="inline-start" />}
           {t("save")}
         </Button>
       </ResponsiveDialogFooter>
-    </div>
+    </>
   );
 }
 

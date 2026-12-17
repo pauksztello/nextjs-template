@@ -8,7 +8,7 @@ import {
   NewCodeButton,
 } from "@/components/auth/new-code-button";
 import {
-  ResponsiveDialogClose,
+  ResponsiveDialogBody,
   ResponsiveDialogFooter,
 } from "@/components/responsive-dialog";
 import { Button } from "@/components/ui/button";
@@ -88,11 +88,10 @@ export function CodeConfirmForm({
   );
 
   return (
-    // Fills the drawer, so its footer sits at the bottom
-    <form action={formAction} className="flex flex-1 flex-col gap-4">
-      {/* The dialog has padding of its own, the drawer doesn't */}
+    // Lays out its body and footer as the dialog's own
+    <form action={formAction} className="contents">
       {(state.codeSent || state.error) && (
-        <div className="grid gap-4 max-md:px-4 max-md:pt-4">
+        <ResponsiveDialogBody>
           {state.codeSent && (
             <>
               <FieldDescription>{codeSentText}</FieldDescription>
@@ -116,12 +115,9 @@ export function CodeConfirmForm({
             </>
           )}
           <FieldError>{state.error && t(state.error)}</FieldError>
-        </div>
+        </ResponsiveDialogBody>
       )}
       <ResponsiveDialogFooter>
-        <ResponsiveDialogClose render={<Button variant="outline" />}>
-          {t("cancel")}
-        </ResponsiveDialogClose>
         <Button
           type="submit"
           variant={destructive && state.codeSent ? "destructive" : "default"}

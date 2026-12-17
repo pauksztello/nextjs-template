@@ -13,7 +13,6 @@ export function DemoModal() {
       title={t("title")}
       description={t("description")}
       trigger={<Button variant="outline">{t("open")}</Button>}
-      classNames={{ drawer: "[--drawer-content-height:80dvh]" }}
     />
   );
 }

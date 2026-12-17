@@ -1,7 +1,9 @@
 "use client";
 
 import { cn } from "cn";
+import { useTranslations } from "next-intl";
 import type { PropsWithChildren, ReactElement } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -32,10 +34,13 @@ type Props = PropsWithChildren<{
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onOpenChangeComplete?: (open: boolean) => void;
-  classNames?: { dialog?: string; dialogHeader?: string; drawer?: string };
+  classNames?: { dialog?: string; dialogHeader?: string };
 }>;
 
-/** A dialog on larger screens and a drawer on mobile */
+/**
+ * A dialog on larger screens and a drawer on mobile. Every drawer is one height, so one opened from another covers it
+ * exactly, and a form that grows a step doesn't resize it. The footer sits at its bottom
+ */
 export function ResponsiveDialog({
   title,
   description,
@@ -48,7 +53,7 @@ export function ResponsiveDialog({
     return (
       <Drawer {...root}>
         {trigger && <DrawerTrigger render={trigger} />}
-        <DrawerContent className={classNames?.drawer}>
+        <DrawerContent className="h-[80dvh]">
           <DrawerHeader>
             <DrawerTitle>{title}</DrawerTitle>
             {description && (
@@ -75,26 +80,40 @@ export function ResponsiveDialog({
   );
 }
 
+/** What goes between the header and the footer. The dialog has padding of its own, the drawer doesn't */
+export function ResponsiveDialogBody({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("flex flex-col gap-4 max-md:p-4", className)}
+      {...props}
+    />
+  );
+}
+
 /**
- * The buttons at the bottom: the dialog's footer bar, or the drawer's footer. Put the main button last:
- * on the right in the dialog, and on top in the drawer, as the dialog's footer also stacks on small screens
+ * The buttons at the bottom, after a Cancel button: the dialog's footer bar, or the drawer's footer. The main button
+ * goes last: on the right in the dialog, and on top in the drawer, as the dialog's footer also stacks on small screens
  */
 export function ResponsiveDialogFooter({
   className,
+  children,
   ...props
-}: React.ComponentProps<typeof DialogFooter>) {
-  if (useIsMobile()) {
-    return (
-      <DrawerFooter className={cn("flex-col-reverse", className)} {...props} />
-    );
-  }
-  return <DialogFooter className={className} {...props} />;
-}
+}: React.ComponentProps<"div">) {
+  const t = useTranslations("Dialog");
+  const isMobile = useIsMobile();
+  const Footer = isMobile ? DrawerFooter : DialogFooter;
+  const Close = isMobile ? DrawerClose : DialogClose;
 
-/** Closes the dialog or drawer it's in, e.g. a Cancel button: `<ResponsiveDialogClose render={<Button />}>` */
-export function ResponsiveDialogClose(
-  props: React.ComponentProps<typeof DialogClose>,
-) {
-  const Close = useIsMobile() ? DrawerClose : DialogClose;
-  return <Close {...props} />;
+  return (
+    <Footer
+      className={cn(isMobile && "flex-col-reverse", className)}
+      {...props}
+    >
+      <Close render={<Button variant="outline" />}>{t("cancel")}</Close>
+      {children}
+    </Footer>
+  );
 }

@@ -61,7 +61,7 @@ export function HandleField({
   initialValue: string;
 }) {
   const t = useTranslations("ProfileSettings");
-  const { saved, setSaved, value, setValue, changed, revertOnEscape } =
+  const { saved, setSaved, value, setValue, changed, onKeyDown } =
     useSavedValue(initialValue);
   // The server's last answer, kept with the handle it's about
   const [checked, setChecked] = useState<{
@@ -153,10 +153,7 @@ export function HandleField({
             setValue(event.target.value.toLowerCase().replace(/^@/, ""));
           }}
           onBlur={save}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur();
-            revertOnEscape(event);
-          }}
+          onKeyDown={onKeyDown}
           aria-invalid={!!message}
           readOnly={pending}
           autoComplete="username"

@@ -9,7 +9,7 @@ import {
 } from "@/components/auth/new-code-button";
 import {
   ResponsiveDialog,
-  ResponsiveDialogClose,
+  ResponsiveDialogBody,
   ResponsiveDialogFooter,
 } from "@/components/responsive-dialog";
 import { Button } from "@/components/ui/button";
@@ -142,17 +142,10 @@ export function ChangeEmailDialog({
       title={t("changeEmailTitle")}
       open={open}
       onOpenChange={(open) => !open && onClose()}
-      // As high as the settings drawer it opens from
-      classNames={{ drawer: "h-[80dvh] max-h-none" }}
     >
-      {/* Fills the drawer, so its footer sits at the bottom. A new step is a new form, with an empty code field */}
-      <form
-        key={step}
-        action={formAction}
-        className="flex flex-1 flex-col gap-4"
-      >
-        {/* The dialog has padding of its own, the drawer doesn't */}
-        <div className="grid gap-4 max-md:px-4 max-md:pt-4">
+      {/* Lays out its body and footer as the dialog's own. A new step is a new form, with an empty code field */}
+      <form key={step} action={formAction} className="contents">
+        <ResponsiveDialogBody>
           {step === "address" ? (
             <Field>
               <FieldLabel htmlFor={inputId}>{t("changeEmailNew")}</FieldLabel>
@@ -206,11 +199,8 @@ export function ChangeEmailDialog({
             />
           )}
           <FieldError>{errorText}</FieldError>
-        </div>
+        </ResponsiveDialogBody>
         <ResponsiveDialogFooter>
-          <ResponsiveDialogClose render={<Button variant="outline" />}>
-            {codeText("cancel")}
-          </ResponsiveDialogClose>
           <Button type="submit" disabled={isPending}>
             {isPending && !isSendingNewCode && (
               <Spinner data-icon="inline-start" />

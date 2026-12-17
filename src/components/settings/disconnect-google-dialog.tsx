@@ -21,8 +21,6 @@ export function DisconnectGoogleDialog({ email }: { email: string }) {
     <ResponsiveDialog
       title={t("disconnectTitle")}
       description={t("disconnectDescription", { email })}
-      // As high as the settings drawer it opens from
-      classNames={{ drawer: "h-[80dvh] max-h-none" }}
       trigger={<Button variant="outline">{t("disconnect")}</Button>}
     >
       <CodeConfirmForm

@@ -6,7 +6,7 @@ import { type PropsWithChildren, useState, useTransition } from "react";
 import { Icon } from "@/components/icon";
 import {
   ResponsiveDialog,
-  ResponsiveDialogClose,
+  ResponsiveDialogBody,
   ResponsiveDialogFooter,
 } from "@/components/responsive-dialog";
 import { Button } from "@/components/ui/button";
@@ -73,9 +73,8 @@ function GlyphPicker({
     });
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* The dialog has padding of its own, the drawer doesn't */}
-      <div className="flex flex-col gap-3 max-md:px-4 max-md:pt-4">
+    <>
+      <ResponsiveDialogBody>
         <RadioGroup
           aria-label={t("chooseAvatar")}
           value={selected}
@@ -125,11 +124,8 @@ function GlyphPicker({
             {t("shuffle")}
           </Button>
         </div>
-      </div>
+      </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
-        <ResponsiveDialogClose render={<Button variant="outline" />}>
-          {t("cancel")}
-        </ResponsiveDialogClose>
         <Button
           type="button"
           onClick={save}
@@ -139,7 +135,7 @@ function GlyphPicker({
           {t("save")}
         </Button>
       </ResponsiveDialogFooter>
-    </div>
+    </>
   );
 }
 

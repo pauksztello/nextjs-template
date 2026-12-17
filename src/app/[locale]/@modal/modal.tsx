@@ -1,7 +1,10 @@
 "use client";
 
 import { type PropsWithChildren, useLayoutEffect, useState } from "react";
-import { ResponsiveDialog } from "@/components/responsive-dialog";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+} from "@/components/responsive-dialog";
 import { useRouter } from "@/i18n/navigation";
 
 /**
@@ -27,7 +30,7 @@ export default function Modal({
         if (!open) router.back();
       }}
     >
-      <div className="max-md:p-4">{children}</div>
+      <ResponsiveDialogBody>{children}</ResponsiveDialogBody>
     </ResponsiveDialog>
   );
 }

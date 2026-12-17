@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { type ReactElement, useTransition } from "react";
 import {
   ResponsiveDialog,
-  ResponsiveDialogClose,
   ResponsiveDialogFooter,
 } from "@/components/responsive-dialog";
 import { Button } from "@/components/ui/button";
@@ -47,9 +46,6 @@ export function SignOutConfirmDialog({
       onOpenChange={onOpenChange}
     >
       <ResponsiveDialogFooter>
-        <ResponsiveDialogClose render={<Button variant="outline" />}>
-          {t("cancel")}
-        </ResponsiveDialogClose>
         <Button disabled={isPending} onClick={confirm}>
           {isPending && <Spinner data-icon="inline-start" />}
           {t("signOut")}

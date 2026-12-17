@@ -39,7 +39,7 @@ export function NameField({
 }) {
   const t = useTranslations("ProfileSettings");
   const { label, updated, autoComplete, required } = fields[field];
-  const { saved, setSaved, value, setValue, revertOnEscape } =
+  const { saved, setSaved, value, setValue, onKeyDown } =
     useSavedValue(initialValue);
   const [pending, setPending] = useState(false);
 
@@ -80,11 +80,8 @@ export function NameField({
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onBlur={save}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.currentTarget.blur();
-          revertOnEscape(event);
-        }}
-        disabled={pending}
+        onKeyDown={onKeyDown}
+        readOnly={pending}
         autoComplete={autoComplete}
       />
     </Field>
