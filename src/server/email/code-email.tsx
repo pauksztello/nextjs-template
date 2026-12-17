@@ -1,21 +1,15 @@
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Tailwind,
-  Text,
-} from "react-email";
+import { Text } from "react-email";
 import { sendEmail } from "@/server/email";
+import { EmailLayout } from "@/server/email/email-layout";
 
 /** What the code is for, each with its own text in the messages */
 const namespaces = {
   "sign-in": "SignInCodeEmail",
   "delete-account": "DeleteAccountCodeEmail",
+  "confirm-email-change": "ConfirmEmailChangeCodeEmail",
+  "pending-email-address": "PendingEmailAddressCodeEmail",
 } as const;
 
 /** What a code email is for */
@@ -43,22 +37,12 @@ export const sendCodeEmail = async ({ to, code, locale, purpose }: Props) => {
     to,
     subject: title,
     react: (
-      <Html lang={locale}>
-        <Head />
-        <Preview>{t("description")}</Preview>
-        <Tailwind>
-          <Body className="bg-white font-sans text-zinc-900">
-            <Container className="px-4 py-8">
-              <Heading className="text-2xl">{title}</Heading>
-              <Text className="text-base">{t("description")}</Text>
-              <Text className="font-bold font-mono text-3xl tracking-widest">
-                {code}
-              </Text>
-              <Text className="text-sm text-zinc-500">{t("ignore")}</Text>
-            </Container>
-          </Body>
-        </Tailwind>
-      </Html>
+      <EmailLayout locale={locale} title={title} description={t("description")}>
+        <Text className="font-bold font-mono text-3xl tracking-widest">
+          {code}
+        </Text>
+        <Text className="text-sm text-zinc-500">{t("ignore")}</Text>
+      </EmailLayout>
     ),
   });
 };

@@ -13,7 +13,6 @@ import {
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group";
@@ -45,9 +44,14 @@ const refusalMessages = {
   failed: "handleCheckFailed",
 } as const satisfies Record<HandleRefusal, string>;
 
+type Reason =
+  | NonNullable<ReturnType<typeof problemWith>>
+  | (typeof refusalMessages)[HandleRefusal];
+
 /**
- * The handle row: Better Auth's `username` after a muted @. A change can be refused, so it saves only
- * from the Save button, or Enter, once the server says it's free. Escape puts the saved one back
+ * The handle row: Better Auth's `username` after a muted @. Says whether a handle is free as you type, and saves it
+ * like the names, on leaving the input or Enter. One that can't be had puts the saved one back and says why.
+ * Escape puts the saved one back too
  */
 export function HandleField({
   id,
@@ -57,12 +61,17 @@ export function HandleField({
   initialValue: string;
 }) {
   const t = useTranslations("ProfileSettings");
-  const { setSaved, value, setValue, changed, revertOnEscape } =
+  const { saved, setSaved, value, setValue, changed, revertOnEscape } =
     useSavedValue(initialValue);
   // The server's last answer, kept with the handle it's about
   const [checked, setChecked] = useState<{
     handle: string;
     answer: "available" | HandleRefusal;
+  } | null>(null);
+  // A handle that was left but not saved, and why
+  const [notSaved, setNotSaved] = useState<{
+    handle: string;
+    reason: Reason;
   } | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -81,19 +90,32 @@ export function HandleField({
   // Until the answer is about what's in the input
   const checking = changed && !problem && checked?.handle !== value;
   const answer = changed && !checking ? checked?.answer : undefined;
-  const canSave = !problem && answer === "available";
+  const refusal =
+    answer && answer !== "available" ? refusalMessages[answer] : null;
+
+  const keepSaved = (reason: Reason) => {
+    setNotSaved({ handle: value, reason });
+    setValue(saved);
+  };
 
   const save = async () => {
-    if (!canSave || pending) return;
+    if (!changed || pending) return;
+    if (problem) return keepSaved(problem);
+    // A failed check doesn't stop the save: the server decides then
+    if (refusal && refusal !== "handleCheckFailed") return keepSaved(refusal);
+
     setPending(true);
     const result = await updateProfile({ username: value });
     setPending(false);
 
     if (!result.ok) {
-      // Taken, or refused, between the check and the save
-      if (result.error === "failed")
+      if (result.error === "failed") {
+        setValue(saved);
         toast.add({ title: t("saveError"), type: "error" });
-      else setChecked({ handle: value, answer: result.error });
+      } else {
+        // Taken, or refused, before the check could say so
+        keepSaved(refusalMessages[result.error]);
+      }
       return;
     }
     // The action already rendered the page again
@@ -103,9 +125,17 @@ export function HandleField({
 
   const message = problem
     ? t(problem, { min: HANDLE_MIN_LENGTH, max: HANDLE_MAX_LENGTH })
-    : answer && answer !== "available"
-      ? t(refusalMessages[answer])
-      : null;
+    : refusal
+      ? t(refusal)
+      : notSaved
+        ? t("handleNotSaved", {
+            handle: notSaved.handle,
+            reason: t(notSaved.reason, {
+              min: HANDLE_MIN_LENGTH,
+              max: HANDLE_MAX_LENGTH,
+            }),
+          })
+        : null;
 
   return (
     <Field variant="settings" data-invalid={!!message}>
@@ -118,11 +148,13 @@ export function HandleField({
           id={id}
           value={value}
           // The plugin stores handles in lowercase. A pasted @ is the addon's
-          onChange={(event) =>
-            setValue(event.target.value.toLowerCase().replace(/^@/, ""))
-          }
+          onChange={(event) => {
+            setNotSaved(null);
+            setValue(event.target.value.toLowerCase().replace(/^@/, ""));
+          }}
+          onBlur={save}
           onKeyDown={(event) => {
-            if (event.key === "Enter") save();
+            if (event.key === "Enter") event.currentTarget.blur();
             revertOnEscape(event);
           }}
           aria-invalid={!!message}
@@ -134,26 +166,11 @@ export function HandleField({
         <InputGroupAddon>
           <InputGroupText>@</InputGroupText>
         </InputGroupAddon>
-        {/* Never a disabled button: the group dims itself, input and all, when anything in it is :disabled */}
-        {checking && (
+        {(checking || pending) && (
           <InputGroupAddon align="inline-end">
             <InputGroupText>
               <Spinner />
             </InputGroupText>
-          </InputGroupAddon>
-        )}
-        {canSave && (
-          <InputGroupAddon align="inline-end">
-            {/* A word, not a ✓, which reads as already saved. save() ignores clicks while saving */}
-            <InputGroupButton
-              variant="default"
-              size="xs"
-              onClick={save}
-              aria-label={t("saveHandle")}
-            >
-              {pending && <Spinner />}
-              {t("save")}
-            </InputGroupButton>
           </InputGroupAddon>
         )}
       </InputGroup>

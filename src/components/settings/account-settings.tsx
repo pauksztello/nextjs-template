@@ -12,6 +12,10 @@ import { hasGoogleSignIn } from "@/server/auth/sign-in-methods";
 export async function AccountSettings() {
   const user = await getCurrentUser();
   if (!user) return <SignedOutSettings />;
+  // Undefined without Google sign-in on this server
+  const google = googleSignInEnabled
+    ? await hasGoogleSignIn(user.id)
+    : undefined;
 
   return (
     <div className="flex flex-col gap-12">
@@ -19,13 +23,9 @@ export async function AccountSettings() {
         account={toAccount(user)}
         lastName={user.lastName ?? ""}
         handle={user.username ?? ""}
+        google={google ?? false}
       />
-      <SignInMethodsSettings
-        email={user.email}
-        google={
-          googleSignInEnabled ? await hasGoogleSignIn(user.id) : undefined
-        }
-      />
+      <SignInMethodsSettings email={user.email} google={google} />
       <SessionsSettings />
       <DeleteAccountSettings email={user.email} />
     </div>

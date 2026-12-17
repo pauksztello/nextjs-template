@@ -5,15 +5,20 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import * as z from "zod";
-import { type CodeError, toCodeError } from "@/lib/email-code";
+import { emailAddress } from "@/lib/email-address";
+import type { CodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
 import { auth } from "@/server/auth";
 import { deletePhotos, savePhoto } from "@/server/auth/avatar-photos";
-import { signOutOtherSessions, signOutSession } from "@/server/auth/sessions";
 import {
-  type CodeEmailPurpose,
-  sendCodeEmail,
-} from "@/server/email/code-email";
+  confirmEmailChange,
+  type EmailChangeError,
+  requestEmailChange,
+  sendCurrentEmailCode,
+} from "@/server/auth/email-change";
+import { signOutOtherSessions, signOutSession } from "@/server/auth/sessions";
+import { codeErrorFor, emailUserCode } from "@/server/auth/user-code";
+import type { CodeEmailPurpose } from "@/server/email/code-email";
 
 /** Deleting the session cookie makes Next render the current page again, now signed out */
 export async function signOut() {
@@ -164,10 +169,7 @@ async function emailCode(
   { user }: CurrentSession,
   purpose: CodeEmailPurpose,
 ): Promise<CodeStart> {
-  const code = await auth.api.createVerificationOTP({
-    body: { email: user.email, type: "sign-in" },
-  });
-  await sendCodeEmail({ to: user.email, code, locale: user.locale, purpose });
+  await emailUserCode(user, "sign-in", purpose);
   return { codeSent: true };
 }
 
@@ -199,10 +201,7 @@ async function signInAgain(
       .join("; ");
     return { headers: new Headers({ cookie }) };
   } catch (error) {
-    if (!isAPIError(error)) throw error;
-    return {
-      error: toCodeError({ status: error.statusCode, code: error.body?.code }),
-    };
+    return { error: codeErrorFor(error) };
   }
 }
 
@@ -310,4 +309,45 @@ export async function endOtherSessions(): Promise<{ ok: boolean }> {
 
   refresh();
   return { ok: true };
+}
+
+// Changing the email address takes three calls from its dialog: sendEmailChangeCode, sendPendingEmailCode with the
+// code from the current address, then changeEmailWithCode with the code from the pending email address
+// (src/server/auth/email-change.ts)
+
+/** The pending email address and a code, as the dialog sends them, or null when they aren't */
+function parseChange(pendingEmail: string, code: string) {
+  const parsed = emailAddress.safeParse(pendingEmail);
+  return parsed.success && typeof code === "string" ? parsed.data : null;
+}
+
+/** Emails the signed-in user a code to their current address, to start changing it */
+export async function sendEmailChangeCode(): Promise<CodeStart> {
+  const session = await currentSession();
+  if (!session) return { error: "error" };
+  await sendCurrentEmailCode(session.user);
+  return { codeSent: true };
+}
+
+/** Checks the code from the current address, then emails one to `pendingEmail`, or says it already has an account */
+export async function sendPendingEmailCode(
+  pendingEmail: string,
+  currentCode: string,
+): Promise<{ error?: EmailChangeError }> {
+  const email = parseChange(pendingEmail, currentCode);
+  if (!email) return { error: "error" };
+  return requestEmailChange(await headers(), email, currentCode);
+}
+
+/** Changes the email address with the code from the pending email address, then renders the page again with it */
+export async function changeEmailWithCode(
+  pendingEmail: string,
+  code: string,
+): Promise<{ error?: CodeError }> {
+  const email = parseChange(pendingEmail, code);
+  if (!email) return { error: "error" };
+
+  const result = await confirmEmailChange(await headers(), email, code);
+  if (!result.error) refresh();
+  return result;
 }

@@ -13,6 +13,15 @@ process.env.GOOGLE_CLIENT_SECRET = "test";
 const nextCache = await import("next/cache");
 mock.module("next/cache", () => ({ ...nextCache, revalidateTag: () => {} }));
 
+// `after()` needs a request Next is serving too. Here background work just runs
+const nextServer = await import("next/server");
+mock.module("next/server", () => ({
+  ...nextServer,
+  after: (task: Promise<unknown> | (() => unknown)) => {
+    if (typeof task === "function") task();
+  },
+}));
+
 /** Files "stored" in the fake Vercel Blob, by URL */
 const blobs = new Map<string, Blob>();
 

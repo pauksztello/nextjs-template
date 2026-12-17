@@ -69,6 +69,21 @@
     "description": "Enter this code to sign in. It works once and expires in 5 minutes.",
     "ignore": "If you didn't ask for this email, you can ignore it."
   },
+  "ConfirmEmailChangeCodeEmail": {
+    "title": "Your code to change your email address on {host}",
+    "description": "Enter this code to confirm changing your email address. It works once and expires in 5 minutes.",
+    "ignore": "If you didn't ask to change your email address, ignore this email and nothing will change."
+  },
+  "PendingEmailAddressCodeEmail": {
+    "title": "Your code to confirm your new email address on {host}",
+    "description": "Enter this code to make this your email address. It works once and expires in 5 minutes.",
+    "ignore": "If you didn't ask for this email, you can ignore it."
+  },
+  "EmailChangedEmail": {
+    "title": "Your email address on {host} changed",
+    "description": "Your account's email address is now {email}. Sign in with that address from now on.",
+    "notYou": "If you didn't make this change, someone else may have access to your account."
+  },
   "Consent": {
     "description": "We use cookies to keep the site working and, if you allow it, to remember your preferences and see how the site is used.",
     "accept": "Accept",
@@ -99,13 +114,23 @@
     "handle": "Handle",
     "handleDescription": "Friends can find you by it.",
     "email": "Email",
+    "changeEmail": "Change",
+    "changeEmailLabel": "Change email address",
+    "changeEmailTitle": "Change your email address",
+    "changeEmailStart": "We'll send a code to {current} first, then one to the new address.",
+    "changeEmailGoogle": "You can still continue with Google. Disconnect it under Sign-in methods if you no longer use it.",
+    "changeEmailSendCode": "Email me a code",
+    "changeEmailCurrentCodeSent": "Enter the code we sent to {email}.",
+    "changeEmailContinue": "Continue",
+    "changeEmailPendingCodeSent": "Now enter the code we sent to {email}. Your email address changes once you do.",
+    "changeEmailConfirm": "Change email address",
+    "emailTaken": "That address already has an account.",
+    "emailUpdated": "Email address changed",
     "firstNameUpdated": "First name updated",
     "lastNameUpdated": "Last name updated",
     "lastNameRemoved": "Last name removed",
     "handleUpdated": "Handle updated",
     "saveError": "Couldn't save. Try again.",
-    "save": "Save",
-    "saveHandle": "Save handle",
     "handleTooShort": "Use at least {min} characters.",
     "handleTooLong": "Use at most {max} characters.",
     "handleInvalid": "Use only a–z, 0–9, _ and .",
@@ -128,7 +153,12 @@
     "zoom": "Zoom",
     "photoUpdated": "Photo updated",
     "photoUnsupported": "Use a PNG, JPEG or WebP image.",
-    "photoTooLarge": "Use an image up to 10 MB."
+    "photoTooLarge": "Use an image up to 10 MB.",
+    "handleNotSaved": "@{handle} wasn't saved. {reason}",
+    "changeEmailNew": "New email address",
+    "emailSame": "That's already your email address.",
+    "emailInvalid": "Enter a valid email address.",
+    "save": "Save"
   },
   "SignInMethodsSettings": {
     "title": "Sign-in methods",

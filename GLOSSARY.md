@@ -20,6 +20,14 @@ _Avoid_: DiceBear avatar, generated avatar, default avatar
 The letters shown as the avatar when the account has no photo or glyph.
 _Avoid_: Placeholder, default avatar
 
+**Email address**:
+The one address an account signs in with and gets the app's emails at. Every account has exactly one, and no two accounts share it.
+_Avoid_: Login, contact email, username
+
+**Pending email address**:
+The address someone asked to change their email address to, before they've entered the code sent to it. It isn't the account's email address until then.
+_Avoid_: New email, unverified email
+
 **Sign-in method**:
 A way to sign in to an account: an email code, which every account has, or Google, which an account can connect and disconnect.
 _Avoid_: Connected account, linked account, provider, login method

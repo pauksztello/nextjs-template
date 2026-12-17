@@ -69,6 +69,21 @@
     "description": "Wpisz ten kod, aby się zalogować. Działa tylko raz i wygasa po 5 minutach.",
     "ignore": "Jeśli to nie Ty prosisz o logowanie, zignoruj tę wiadomość."
   },
+  "ConfirmEmailChangeCodeEmail": {
+    "title": "Twój kod do zmiany adresu e-mail w {host}",
+    "description": "Wpisz ten kod, aby potwierdzić zmianę adresu e-mail. Działa tylko raz i wygasa po 5 minutach.",
+    "ignore": "Jeśli nie chcesz zmieniać adresu e-mail, zignoruj tę wiadomość. Nic się nie zmieni."
+  },
+  "PendingEmailAddressCodeEmail": {
+    "title": "Twój kod do potwierdzenia nowego adresu e-mail w {host}",
+    "description": "Wpisz ten kod, aby ten adres stał się Twoim adresem e-mail. Działa tylko raz i wygasa po 5 minutach.",
+    "ignore": "Jeśli to nie Ty prosisz o tę wiadomość, możesz ją zignorować."
+  },
+  "EmailChangedEmail": {
+    "title": "Zmieniono Twój adres e-mail w {host}",
+    "description": "Adres e-mail Twojego konta to teraz {email}. Od teraz loguj się tym adresem.",
+    "notYou": "Jeśli to nie była Twoja zmiana, ktoś inny może mieć dostęp do Twojego konta."
+  },
   "Consent": {
     "description": "Używamy plików cookie, aby strona działała, a jeśli się zgodzisz, także aby zapamiętać Twoje preferencje i sprawdzać, jak korzystasz ze strony.",
     "accept": "Akceptuj",
@@ -99,13 +114,23 @@
     "handle": "Nazwa użytkownika",
     "handleDescription": "Znajomi mogą Cię po niej znaleźć.",
     "email": "E-mail",
+    "changeEmail": "Zmień",
+    "changeEmailLabel": "Zmień adres e-mail",
+    "changeEmailTitle": "Zmień adres e-mail",
+    "changeEmailStart": "Najpierw wyślemy kod na {current}, a potem na nowy adres.",
+    "changeEmailGoogle": "Nadal możesz kontynuować z Google. Jeśli już go nie używasz, odłącz je w sekcji Metody logowania.",
+    "changeEmailSendCode": "Wyślij mi kod",
+    "changeEmailCurrentCodeSent": "Wpisz kod wysłany na {email}.",
+    "changeEmailContinue": "Dalej",
+    "changeEmailPendingCodeSent": "Teraz wpisz kod wysłany na {email}. Adres e-mail zmieni się, gdy to zrobisz.",
+    "changeEmailConfirm": "Zmień adres e-mail",
+    "emailTaken": "Ten adres ma już konto.",
+    "emailUpdated": "Zmieniono adres e-mail",
     "firstNameUpdated": "Zaktualizowano imię",
     "lastNameUpdated": "Zaktualizowano nazwisko",
     "lastNameRemoved": "Usunięto nazwisko",
     "handleUpdated": "Zaktualizowano nazwę użytkownika",
     "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
-    "save": "Zapisz",
-    "saveHandle": "Zapisz nazwę użytkownika",
     "handleTooShort": "Użyj co najmniej {min} znaków.",
     "handleTooLong": "Użyj najwyżej {max} znaków.",
     "handleInvalid": "Używaj tylko a–z, 0–9, _ i .",
@@ -128,7 +153,12 @@
     "zoom": "Powiększenie",
     "photoUpdated": "Zaktualizowano zdjęcie",
     "photoUnsupported": "Użyj obrazu PNG, JPEG lub WebP.",
-    "photoTooLarge": "Użyj obrazu do 10 MB."
+    "photoTooLarge": "Użyj obrazu do 10 MB.",
+    "handleNotSaved": "Nie zapisano @{handle}. {reason}",
+    "changeEmailNew": "Nowy adres e-mail",
+    "emailSame": "To już jest Twój adres e-mail.",
+    "emailInvalid": "Wpisz poprawny adres e-mail.",
+    "save": "Zapisz"
   },
   "SignInMethodsSettings": {
     "title": "Metody logowania",

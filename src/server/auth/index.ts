@@ -1,12 +1,11 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
-import { APIError, getOAuthState } from "better-auth/api";
+import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP, username } from "better-auth/plugins";
 import { after } from "next/server";
-import { hasLocale } from "next-intl";
 import * as z from "zod";
-import { routing } from "@/i18n/routing";
+import { localeOrDefault, routing } from "@/i18n/routing";
 import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/lib/handle-rules";
 import { deletePhotos } from "@/server/auth/avatar-photos";
 import { isAllowedHandle } from "@/server/auth/handle-check";
@@ -38,8 +37,15 @@ export const auth = betterAuth({
   trustedOrigins,
   // Signing in with a username needs a password, and accounts here have none.
   // Deleting goes through the settings dialog's Server Actions, which ask for a code first (src/server/auth/actions.ts).
-  // These paths only close the HTTP routes: `auth.api` calls skip them
-  disabledPaths: ["/sign-in/username", "/delete-user", "/delete-user/callback"],
+  // So does changing the email address, whose actions also say when the new address is taken
+  // (src/server/auth/email-change.ts). These paths only close the HTTP routes: `auth.api` calls skip them
+  disabledPaths: [
+    "/sign-in/username",
+    "/delete-user",
+    "/delete-user/callback",
+    "/email-otp/request-email-change",
+    "/email-otp/change-email",
+  ],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -54,6 +60,18 @@ export const auth = betterAuth({
       process.env.NODE_ENV === "development" ? false : undefined,
   },
   secondaryStorage,
+  hooks: {
+    // The sign-in form asks for sign-in codes only. Any other type, like the current address's code for changing
+    // the email address, our Server Actions make themselves: asked for here, it would replace one already sent
+    before: createAuthMiddleware(async (ctx) => {
+      if (
+        ctx.path === "/email-otp/send-verification-otp" &&
+        ctx.body?.type !== "sign-in"
+      ) {
+        throw new APIError("BAD_REQUEST", { message: "Invalid OTP type" });
+      }
+    }),
+  },
   databaseHooks: {
     user: {
       create: {
@@ -171,20 +189,29 @@ export const auth = betterAuth({
       // so people on a shared network don't run out as easily
       rateLimit: { window: 60, max: 5 },
 
+      // Changing the email address takes a code from the current address, then one from the pending email address.
+      // Started only by our Server Actions (src/server/auth/email-change.ts): the HTTP paths are disabled above
+      changeEmail: { enabled: true, verifyCurrentEmail: true },
+
       sendVerificationOTP: async ({ email, otp, type }, ctx) => {
-        // The plugin also has codes for passwords and email changes, which we don't use
+        // A code to the pending email address, in the account's language: the session's user is the one changing it
+        if (type === "change-email") {
+          await sendCodeEmail({
+            to: email,
+            code: otp,
+            locale: localeOrDefault(ctx?.context.session?.user.locale),
+            purpose: "pending-email-address",
+          });
+          return;
+        }
+        // The plugin also has codes for passwords and verifying emails, which we don't send from here
         if (type !== "sign-in") return;
 
         // Set by the sign-in form: `emailOtp.sendVerificationOtp({ email, type: "sign-in" }, { headers: { "Accept-Language": locale } })`
-        const language = ctx?.headers?.get("accept-language");
-        const locale = hasLocale(routing.locales, language)
-          ? language
-          : routing.defaultLocale;
-
         await sendCodeEmail({
           to: email,
           code: otp,
-          locale,
+          locale: localeOrDefault(ctx?.headers?.get("accept-language")),
           purpose: "sign-in",
         });
       },

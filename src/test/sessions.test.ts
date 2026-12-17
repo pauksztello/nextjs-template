@@ -1,13 +1,12 @@
 import { afterEach, expect, setSystemTime, test } from "bun:test";
-import { auth } from "@/server/auth";
 import {
   listSessions,
   signOutOtherSessions,
   signOutSession,
 } from "@/server/auth/sessions";
+import { signIn as signInWithEmailCode } from "@/test/sign-in";
 import { deleteUsers } from "@/test/users";
 
-const ORIGIN = "http://localhost:3000";
 const MAC_CHROME =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
@@ -20,30 +19,11 @@ function newEmail() {
 }
 afterEach(() => deleteUsers(emails.splice(0)));
 
-/** Signs in with an email code the way the sign-in form does, from a browser sending `headers`. Returns its cookie */
-async function signIn(email: string, headers: Record<string, string> = {}) {
-  const otp = await auth.api.createVerificationOTP({
-    body: { email, type: "sign-in" },
+/** Signs in from Chrome on a Mac, plus `headers` */
+const signIn = (email: string, headers: Record<string, string> = {}) =>
+  signInWithEmailCode(email, {
+    headers: { "User-Agent": MAC_CHROME, ...headers },
   });
-  const response = await auth.handler(
-    new Request(`${ORIGIN}/api/auth/sign-in/email-otp`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Origin: ORIGIN,
-        "User-Agent": MAC_CHROME,
-        ...headers,
-      },
-      body: JSON.stringify({ email, otp }),
-    }),
-  );
-  if (!response.ok) throw new Error(`Sign-in failed: ${response.status}`);
-  const cookie = response.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ");
-  return new Headers({ cookie });
-}
 
 test("a session remembers the city and country it signed in from, by Vercel's headers", async () => {
   const session = await signIn(newEmail(), {
