@@ -1,9 +1,11 @@
 import { c15tInstance } from "@c15t/backend";
 import { resolveConsent } from "c15t/next/server";
 import config from "@/server/consent/config";
+import { trustedOrigins } from "@/server/trusted-origins";
 
 export const consentBackend = c15tInstance({
   ...config,
+  trustedOrigins,
   basePath: "/api/c15t",
 });
 

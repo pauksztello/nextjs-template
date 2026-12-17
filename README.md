@@ -48,6 +48,14 @@ The sign-in page at `/sign-in` also creates accounts. Links to it open the same 
 
 In development, sign-in codes are printed in the terminal instead of emailed.
 
+### Open it from other devices
+
+[ngrok](https://ngrok.com) gives the local site a public `https` address, for a phone or a webhook. Anyone with the address can open the site while the tunnel runs.
+
+1. Once per computer, [install ngrok](https://ngrok.com/download) (`brew install ngrok` on a Mac) and save your [authtoken](https://dashboard.ngrok.com/get-started/your-authtoken) with `ngrok config add-authtoken <token>`.
+2. Set `NGROK_URL` in `.env.local` to your [ngrok domain](https://dashboard.ngrok.com/domains), and restart `bun dev`.
+3. Run `bun ngrok` in a second terminal. `localhost:3000` keeps working too.
+
 ### Local databases
 
 `compose.yaml` runs stand-ins for the production services:
@@ -72,6 +80,7 @@ Their data lives in `.data/`, which git ignores. The local setup doesn't use Neo
 | Command               | What it does                                                 |
 | --------------------- | ------------------------------------------------------------ |
 | `bun dev`             | Start the databases, apply migrations, start the dev server  |
+| `bun ngrok`           | Open the running dev server at `NGROK_URL`, over the web     |
 | `bun db:up`           | Start the databases and apply every migration                |
 | `bun db:down`         | Stop the databases, keeping their data                       |
 | `bun db:reset`        | Delete the local data and start again from empty             |

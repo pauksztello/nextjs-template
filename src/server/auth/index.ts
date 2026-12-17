@@ -10,9 +10,11 @@ import { secondaryStorage } from "@/server/auth/secondary-storage";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/auth-schema";
 import { sendSignInCodeEmail } from "@/server/email/sign-in-code";
+import { trustedOrigins } from "@/server/trusted-origins";
 
 export const auth = betterAuth({
   baseURL: process.env.NEXT_PUBLIC_ORIGIN,
+  trustedOrigins,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -22,6 +24,9 @@ export const auth = betterAuth({
   advanced: {
     backgroundTasks: { handler: after },
     database: { generateId: "uuid", joins: true },
+    // By default an https `baseURL` (ngrok) makes cookies `Secure`, which Safari refuses on http://localhost
+    useSecureCookies:
+      process.env.NODE_ENV === "development" ? false : undefined,
   },
   secondaryStorage,
   user: {

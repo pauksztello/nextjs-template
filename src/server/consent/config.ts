@@ -1,7 +1,7 @@
 import { defineConfig, policyRulePresets } from "@c15t/backend";
 import { recommendedPolicyRules } from "c15t";
 
-// Also read by the c15t CLI, see `consent:migrate` in package.json
+// Also read by the c15t CLI, see `consent:migrate` in package.json. The CLI can't resolve `@/` imports, so what needs them is in ./index.ts
 export default defineConfig({
   database: {
     dialect: "postgres",
@@ -9,7 +9,6 @@ export default defineConfig({
     url: process.env.DATABASE_URL_UNPOOLED,
     schema: "c15t",
   },
-  trustedOrigins: [process.env.NEXT_PUBLIC_ORIGIN],
   manifest: {
     branding: "none",
     policyRules: [
