@@ -1,11 +1,13 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP, username } from "better-auth/plugins";
 import { after } from "next/server";
 import { hasLocale } from "next-intl";
 import * as z from "zod";
 import { routing } from "@/i18n/routing";
+import { glyphSeedFrom } from "@/lib/glyph";
 import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/lib/handle-rules";
 import { isAllowedHandle } from "@/server/auth/handle-check";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
@@ -43,6 +45,20 @@ export const auth = betterAuth({
         before: async (user) => ({
           data: { ...user, username: await generateUsername() },
         }),
+      },
+      update: {
+        // `/update-user` stays open for the language switcher and takes any `image`, so only no avatar or a glyph gets through.
+        // Photos in our bucket join them once uploads exist (docs/adr/0002-store-photos-in-tigris.md)
+        before: async (user) => {
+          if (
+            user.image === undefined ||
+            user.image === null ||
+            glyphSeedFrom(user.image)
+          ) {
+            return;
+          }
+          throw new APIError("BAD_REQUEST", { message: "Invalid image" });
+        },
       },
     },
   },

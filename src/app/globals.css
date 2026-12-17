@@ -169,9 +169,11 @@
     scroll-padding-top: var(--header-height);
   }
   /* Tailwind 4 gives buttons the default cursor. Base UI marks disabled buttons with
-     `data-disabled`, and focusable disabled ones with `aria-disabled` instead of `disabled` */
+     `data-disabled`, and focusable disabled ones with `aria-disabled` instead of `disabled`.
+     Base UI's radios are spans with `role="radio"`, so they need it too */
   button:not(:disabled, [aria-disabled="true"], [data-disabled]),
-  [role="button"]:not([aria-disabled="true"], [data-disabled]) {
+  [role="button"]:not([aria-disabled="true"], [data-disabled]),
+  [role="radio"]:not([aria-disabled="true"], [data-disabled]) {
     cursor: pointer;
   }
 }

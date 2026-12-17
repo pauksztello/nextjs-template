@@ -1,8 +1,7 @@
-import { HelpCircleIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
-import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
-import { Icon } from "@/components/icon";
+import type { Account } from "@/components/auth/account-avatar";
+import { AvatarField } from "@/components/settings/avatar-field";
 import { HandleField } from "@/components/settings/handle-field";
 import { NameField } from "@/components/settings/name-field";
 import {
@@ -15,13 +14,8 @@ import {
   FieldTitle,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
-/** The Account tab's Profile section: photo, first and last name, handle and email. Names and handle save; the photo and email don't yet */
+/** The Account tab's Profile section: avatar, first and last name, handle and email. Names, handle and avatar save; the email doesn't yet */
 export function ProfileSettings({
   account,
   lastName,
@@ -41,23 +35,9 @@ export function ProfileSettings({
       <FieldLegend>{t("title")}</FieldLegend>
       <Field variant="settings">
         <FieldContent>
-          <FieldTitle>
-            {t("photo")}
-            <Tooltip>
-              <TooltipTrigger
-                aria-label={t("photoHelp")}
-                className="flex rounded-full text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <Icon icon={HelpCircleIcon} className="size-4" />
-              </TooltipTrigger>
-              <TooltipContent>{t("photoHelp")}</TooltipContent>
-            </Tooltip>
-          </FieldTitle>
+          <FieldTitle>{t("avatar")}</FieldTitle>
         </FieldContent>
-        <AccountAvatar
-          account={account}
-          className="size-12 *:data-[slot=avatar-fallback]:text-lg"
-        />
+        <AvatarField account={account} handle={handle} />
       </Field>
       <FieldSeparator />
       <NameField

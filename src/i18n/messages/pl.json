@@ -87,8 +87,7 @@
   },
   "ProfileSettings": {
     "title": "Profil",
-    "photo": "Zdjęcie profilowe",
-    "photoHelp": "PNG, JPEG lub WebP, do 10 MB.",
+    "avatar": "Awatar",
     "firstName": "Imię",
     "lastName": "Nazwisko",
     "handle": "Nazwa użytkownika",
@@ -106,11 +105,21 @@
     "handleInvalid": "Używaj tylko a–z, 0–9, _ i .",
     "handleTaken": "Ta nazwa jest już zajęta.",
     "handleNotAllowed": "Ta nazwa jest niedostępna.",
-    "handleCheckFailed": "Nie udało się sprawdzić tej nazwy. Spróbuj ponownie."
+    "handleCheckFailed": "Nie udało się sprawdzić tej nazwy. Spróbuj ponownie.",
+    "editAvatar": "Zmień awatar",
+    "chooseAvatar": "Wybierz awatar",
+    "chooseAvatarDescription": "Wybierz glif albo wylosuj nowe.",
+    "glyphLabel": "Glif {number}",
+    "shuffle": "Losuj",
+    "glyphsCredit": "Remiks <workLink>{work}</workLink> autorstwa {author}, <licenseLink>{license}</licenseLink>",
+    "cancel": "Anuluj",
+    "avatarUpdated": "Zaktualizowano awatar",
+    "removeAvatar": "Usuń awatar",
+    "avatarRemoved": "Usunięto awatar"
   },
   "SignedOutSettings": {
     "title": "Nie zalogowano",
-    "description": "Zaloguj się, aby ustawić imię i zdjęcie oraz mieć swoje ustawienia na każdym urządzeniu.",
+    "description": "Zaloguj się, aby ustawić imię i awatar oraz mieć swoje ustawienia na każdym urządzeniu.",
     "signIn": "Zaloguj się"
   },
   "AppearanceSettings": {

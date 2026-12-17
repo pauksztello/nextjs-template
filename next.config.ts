@@ -36,6 +36,18 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Glyphs are SVG, which opened on its own is a page: nothing in it may run or load.
+        // Here, not in the route, because for the same key the last matching entry wins
+        source: "/avatars/glyphs/:file",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+          },
+        ],
+      },
     ];
   },
   cacheComponents: true,

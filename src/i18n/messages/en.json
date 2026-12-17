@@ -87,8 +87,7 @@
   },
   "ProfileSettings": {
     "title": "Profile",
-    "photo": "Profile photo",
-    "photoHelp": "PNG, JPEG, or WebP, up to 10MB.",
+    "avatar": "Avatar",
     "firstName": "First name",
     "lastName": "Last name",
     "handle": "Handle",
@@ -106,11 +105,21 @@
     "handleInvalid": "Use only a–z, 0–9, _ and .",
     "handleTaken": "This handle is taken.",
     "handleNotAllowed": "This handle isn't available.",
-    "handleCheckFailed": "Couldn't check this handle. Try again."
+    "handleCheckFailed": "Couldn't check this handle. Try again.",
+    "editAvatar": "Change avatar",
+    "chooseAvatar": "Choose an avatar",
+    "chooseAvatarDescription": "Pick a glyph, or shuffle for new ones.",
+    "glyphLabel": "Glyph {number}",
+    "shuffle": "Shuffle",
+    "glyphsCredit": "Remix of <workLink>{work}</workLink> by {author}, <licenseLink>{license}</licenseLink>",
+    "cancel": "Cancel",
+    "avatarUpdated": "Avatar updated",
+    "removeAvatar": "Remove avatar",
+    "avatarRemoved": "Avatar removed"
   },
   "SignedOutSettings": {
     "title": "You're not signed in",
-    "description": "Sign in to set your name and photo, and keep your settings on every device.",
+    "description": "Sign in to set your name and avatar, and keep your settings on every device.",
     "signIn": "Sign in"
   },
   "AppearanceSettings": {

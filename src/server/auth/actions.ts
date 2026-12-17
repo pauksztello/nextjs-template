@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import * as z from "zod";
 import { type CodeError, toCodeError } from "@/lib/email-code";
+import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
 import { auth } from "@/server/auth";
 import { sendCodeEmail } from "@/server/email/code-email";
 
@@ -56,6 +57,31 @@ export async function updateProfile(
     await auth.api.updateUser({ body: parsed.data, headers: await headers() });
   } catch (error) {
     return { ok: false, error: refusalFor(error) };
+  }
+
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Sets the signed-in user's avatar to the glyph with this seed, or removes the avatar with `null`, so initials show.
+ * Then renders the page again with it. The Better Auth hook checks the URL too, as `/update-user` can set it directly
+ */
+export async function setAvatar(
+  glyphSeed: string | null,
+): Promise<{ ok: true } | { ok: false }> {
+  if (glyphSeed !== null && !isGlyphSeed(glyphSeed)) {
+    return { ok: false };
+  }
+
+  try {
+    await auth.api.updateUser({
+      body: { image: glyphSeed === null ? null : glyphUrl(glyphSeed) },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return { ok: false };
   }
 
   refresh();
