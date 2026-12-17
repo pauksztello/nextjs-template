@@ -9,8 +9,10 @@
     "deploy": "Deploy Now",
     "documentation": "Documentation"
   },
-  "SignInOrOut": {
+  "AccountMenu": {
+    "label": "Account menu",
     "signIn": "Sign in",
+    "signInDescription": "Keep your settings on every device",
     "signOut": "Sign out"
   },
   "NotFoundPage": {
@@ -84,9 +86,6 @@
       "title": "Measurement",
       "description": "Help us understand how the site is used, so we can improve it."
     }
-  },
-  "DemoSettings": {
-    "open": "Open settings"
   },
   "DemoModal": {
     "open": "Open modal",

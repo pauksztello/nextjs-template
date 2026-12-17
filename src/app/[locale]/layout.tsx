@@ -6,12 +6,13 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { AccountAvatar } from "@/components/auth/account-avatar";
+import { AccountMenu } from "@/components/auth/account-menu";
 import { Consent } from "@/components/consent/consent";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
@@ -64,10 +65,11 @@ export default async function RootLayout({
                       <div className="flex items-center">
                         <LanguageSwitcher />
                         <ThemeSwitcher />
-
-                        <Avatar className="ml-2">
-                          <AvatarFallback>JD</AvatarFallback>
-                        </Avatar>
+                        <div className="ml-2 flex">
+                          <Suspense fallback={<AccountAvatar />}>
+                            <AccountMenu />
+                          </Suspense>
+                        </div>
                       </div>
                     </SiteHeader>
                     {children}

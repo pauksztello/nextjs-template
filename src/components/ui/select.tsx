@@ -144,14 +144,22 @@ function SelectItem({
   );
 }
 
+/** Inset by default: AGENTS.md, Project looks */
 function SelectSeparator({
   className,
+  variant = "inset",
   ...props
-}: SelectPrimitive.Separator.Props) {
+}: SelectPrimitive.Separator.Props & {
+  variant?: "inset" | "flush";
+}) {
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
+      data-variant={variant}
+      className={cn(
+        "pointer-events-none my-1 h-px bg-border data-[variant=flush]:-mx-1 data-[variant=inset]:mx-1.5",
+        className,
+      )}
       {...props}
     />
   );

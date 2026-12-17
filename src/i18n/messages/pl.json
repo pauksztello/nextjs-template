@@ -9,8 +9,10 @@
     "deploy": "Wdróż teraz",
     "documentation": "Dokumentacja"
   },
-  "SignInOrOut": {
+  "AccountMenu": {
+    "label": "Menu konta",
     "signIn": "Zaloguj się",
+    "signInDescription": "Zachowaj ustawienia na każdym urządzeniu",
     "signOut": "Wyloguj się"
   },
   "NotFoundPage": {
@@ -84,9 +86,6 @@
       "title": "Statystyki",
       "description": "Pomagają nam zrozumieć, jak korzystasz ze strony, żebyśmy mogli ją ulepszać."
     }
-  },
-  "DemoSettings": {
-    "open": "Otwórz ustawienia"
   },
   "DemoModal": {
     "open": "Otwórz okno",

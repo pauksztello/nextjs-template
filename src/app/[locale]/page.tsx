@@ -1,10 +1,7 @@
 import { ConsentDialogLink } from "c15t/next";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Suspense } from "react";
-import { SignInOrOut } from "@/components/auth/sign-in-or-out";
 import { DemoModal } from "@/components/demo/demo-modal";
-import { DemoSettings } from "@/components/demo/demo-settings";
 import { DemoToast } from "@/components/demo/demo-toast";
 
 export default function Home() {
@@ -17,10 +14,6 @@ export default function Home() {
         <div className="flex w-full flex-wrap items-center justify-between gap-4 text-sm sm:w-auto sm:justify-end sm:self-end">
           <DemoModal />
           <DemoToast />
-          <DemoSettings />
-          <Suspense>
-            <SignInOrOut />
-          </Suspense>
         </div>
         <Image
           className="dark:invert h-5 w-[100px]"
