@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { googleSignInEnabled } from "@/server/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("SignInPage");
@@ -16,7 +17,7 @@ export default function SignInPage() {
   return (
     <main>
       <h1>{t("title")}</h1>
-      <SignInForm />
+      <SignInForm google={googleSignInEnabled} />
     </main>
   );
 }

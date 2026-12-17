@@ -12,3 +12,11 @@ export function nextPath(searchParams: URLSearchParams, origin: string) {
     return "/";
   }
 }
+
+/** nextPath for the page the browser is on. In the browser only, like in an event handler */
+export function currentNextPath() {
+  return nextPath(
+    new URLSearchParams(window.location.search),
+    window.location.origin,
+  );
+}

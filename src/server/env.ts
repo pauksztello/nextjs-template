@@ -9,6 +9,12 @@ const sharedEnvSchema = z.object({
   UPSTASH_REDIS_REST_URL: z.url(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),
+  /** Google sign-in's OAuth client, one per Google project (scripts/google-sign-in-wizard.sh). Without both, there's no Google button */
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .endsWith(".apps.googleusercontent.com")
+    .optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   RESEND_API_KEY: z.string().startsWith("re_"),
   /** Sender of all emails, e.g. `My Site <hello@my-site.com>` */
   EMAIL_FROM: z.string().min(1),
@@ -33,10 +39,13 @@ const localEnvSchema = sharedEnvSchema.extend({
   BLOB_READ_WRITE_TOKEN: z.string().startsWith("vercel_blob_rw_"),
 });
 
-const envSchema = z.discriminatedUnion("VERCEL", [
-  vercelEnvSchema,
-  localEnvSchema,
-]);
+const envSchema = z
+  .discriminatedUnion("VERCEL", [vercelEnvSchema, localEnvSchema])
+  // One without the other would turn Google sign-in off without a word
+  .refine((env) => !env.GOOGLE_CLIENT_ID === !env.GOOGLE_CLIENT_SECRET, {
+    message: "Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither",
+    path: ["GOOGLE_CLIENT_SECRET"],
+  });
 
 type Env = z.infer<typeof envSchema>;
 

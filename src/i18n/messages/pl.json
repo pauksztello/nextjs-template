@@ -32,7 +32,8 @@
     "wrongCode": "Ten kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
     "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
     "tooManyCodes": "Za dużo kodów. Spróbuj ponownie za minutę.",
-    "error": "Coś poszło nie tak. Spróbuj ponownie."
+    "error": "Coś poszło nie tak. Spróbuj ponownie.",
+    "cancel": "Anuluj"
   },
   "SignInForm": {
     "description": "Podaj swój e-mail, a wyślemy Ci kod. Jeśli jesteś tu pierwszy raz, utworzymy Ci konto.",
@@ -40,7 +41,13 @@
     "sendCode": "Wyślij kod",
     "codeSent": "Wysłaliśmy kod na adres {email}.",
     "signIn": "Zaloguj się",
-    "changeEmail": "Użyj innego adresu e-mail"
+    "changeEmail": "Użyj innego adresu e-mail",
+    "or": "lub"
+  },
+  "GoogleSignIn": {
+    "continue": "Kontynuuj z Google",
+    "cancelled": "Anulowano logowanie przez Google.",
+    "failed": "Nie udało się zalogować przez Google. Spróbuj ponownie albo użyj kodu z e-maila."
   },
   "Dialog": {
     "close": "Zamknij"
@@ -82,7 +89,6 @@
     "sendCode": "Wyślij mi kod",
     "codeSent": "Aby potwierdzić, wpisz kod wysłany na {email}.",
     "confirm": "Usuń konto",
-    "cancel": "Anuluj",
     "deleted": "Twoje konto zostało usunięte"
   },
   "ProfileSettings": {
@@ -123,6 +129,25 @@
     "photoUpdated": "Zaktualizowano zdjęcie",
     "photoUnsupported": "Użyj obrazu PNG, JPEG lub WebP.",
     "photoTooLarge": "Użyj obrazu do 10 MB."
+  },
+  "SignInMethodsSettings": {
+    "title": "Metody logowania",
+    "emailCode": "E-mail",
+    "emailCodeDescription": "Loguj się kodem wysłanym na Twoją skrzynkę.",
+    "alwaysOn": "Zawsze włączone",
+    "googleConnected": "Loguj się kontem Google.",
+    "googleNotConnected": "Loguj się kontem Google z tym samym adresem e-mail.",
+    "connected": "Połączono",
+    "connect": "Połącz",
+    "connectCancelled": "Anulowano łączenie z Google.",
+    "connectOtherEmail": "Wybierz konto Google dla adresu {email}.",
+    "connectTaken": "To konto Google jest już połączone z innym kontem.",
+    "connectFailed": "Nie udało się połączyć z Google. Spróbuj ponownie.",
+    "disconnect": "Odłącz",
+    "disconnectTitle": "Odłączyć Google?",
+    "disconnectDescription": "Będziesz logować się kodem wysyłanym na {email}. Google możesz połączyć ponownie w każdej chwili.",
+    "codeSent": "Od Twojego logowania minęło trochę czasu, więc potwierdź, że to Ty: wpisz kod wysłany na {email}.",
+    "disconnected": "Odłączono Google"
   },
   "SignedOutSettings": {
     "title": "Nie zalogowano",

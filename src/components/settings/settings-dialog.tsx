@@ -71,7 +71,9 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
       open={open}
       onOpenChange={onOpenChange}
       classNames={{
-        dialog: "gap-0 overflow-hidden p-0 sm:max-w-6xl",
+        // One height for every tab, so switching doesn't resize it: the header, then the tabs, whose panels scroll
+        dialog:
+          "h-[min(48rem,85dvh)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-6xl",
         dialogHeader: "border-b p-4",
         drawer: "h-[80dvh] max-h-none",
       }}
@@ -80,7 +82,7 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
         value={tab}
         onValueChange={onTabChange}
         orientation={isMobile ? "horizontal" : "vertical"}
-        className="min-h-0 flex-1 px-2 pt-2 md:min-h-[60vh] md:gap-0 md:p-0"
+        className="min-h-0 flex-1 px-2 pt-2 md:gap-0 md:p-0"
       >
         <TabsList
           variant="sidebar"

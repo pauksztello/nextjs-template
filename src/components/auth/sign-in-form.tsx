@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useActionState, useId, useTransition } from "react";
 import { CodeInput } from "@/components/auth/code-input";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import {
   NEW_CODE_INTENT,
   NewCodeButton,
@@ -14,13 +15,14 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getPathname } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { type CodeError, nextResendAt, toCodeError } from "@/lib/email-code";
-import { nextPath } from "@/lib/next-path";
+import { currentNextPath } from "@/lib/next-path";
 
 type State = {
   email: string;
@@ -36,9 +38,10 @@ changeEmail.set("intent", "change-email");
 
 /**
  * Sends a code by email, then signs in with it. A new email gets an account, so this is also sign-up.
- * Opens `?next=` afterwards, e.g. `/sign-in?next=/about`, or the home page
+ * Opens `?next=` afterwards, e.g. `/sign-in?next=/about`, or the home page.
+ * With `google`, "Continue with Google" comes first: pass `googleSignInEnabled` from src/server/auth
  */
-export function SignInForm() {
+export function SignInForm({ google = false }: { google?: boolean }) {
   const t = useTranslations("SignInForm");
   const tCode = useTranslations("EmailCode");
   const locale = useLocale();
@@ -82,10 +85,7 @@ export function SignInForm() {
       window.location.replace(
         getPathname({
           locale: data.user.locale,
-          href: nextPath(
-            new URLSearchParams(window.location.search),
-            window.location.origin,
-          ),
+          href: currentNextPath(),
         }),
       );
       return state;
@@ -136,6 +136,12 @@ export function SignInForm() {
           </>
         ) : (
           <>
+            {google && (
+              <>
+                <GoogleSignInButton disabled={isPending} />
+                <FieldSeparator>{t("or")}</FieldSeparator>
+              </>
+            )}
             <FieldDescription>{t("description")}</FieldDescription>
             <Field>
               <FieldLabel htmlFor={inputId}>{t("email")}</FieldLabel>

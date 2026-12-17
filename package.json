@@ -17,7 +17,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "consent:migrate": "bun --env-file=.env.local c15t self-host migrate --config src/server/consent/config.ts --apply",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "test": "bun --env-file=.env.local test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -58,6 +59,7 @@
     "@biomejs/biome": "^2.6.11",
     "@c15t/cli": "^3.3.0",
     "@tailwindcss/turbopack": "^4.3.5",
+    "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",

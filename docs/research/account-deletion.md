@@ -103,14 +103,14 @@ End to end: the dialog calls `deleteUser({ callbackURL })`. We email the `url`. 
 
 ### Our tables (Source, `src/server/db/auth-schema.ts`, `schema.ts`, `drizzle/*/migration.sql`)
 
-| Table                     | Link to `users`                                  | Removed by                                     |
-| ------------------------- | ------------------------------------------------ | ---------------------------------------------- |
-| `users`                   | –                                                | Better Auth (`deleteMany`)                     |
-| `accounts`                | `user_id` FK, `ON DELETE CASCADE`                | Better Auth first (`deleteManyWithHooks`), FK as backup |
-| `posts` (example table)   | `author_id` FK, `ON DELETE CASCADE`              | **Postgres cascade only**                      |
-| sessions                  | no table: Redis only                             | Better Auth, after commit                      |
-| verifications             | no table: Redis only                             | not touched (TTL)                              |
-| `c15t.*`                  | none                                             | not touched                                    |
+| Table                   | Link to `users`                     | Removed by                                              |
+| ----------------------- | ----------------------------------- | ------------------------------------------------------- |
+| `users`                 | –                                   | Better Auth (`deleteMany`)                              |
+| `accounts`              | `user_id` FK, `ON DELETE CASCADE`   | Better Auth first (`deleteManyWithHooks`), FK as backup |
+| `posts` (example table) | `author_id` FK, `ON DELETE CASCADE` | **Postgres cascade only**                               |
+| sessions                | no table: Redis only                | Better Auth, after commit                               |
+| verifications           | no table: Redis only                | not touched (TTL)                                       |
+| `c15t.*`                | none                                | not touched                                             |
 
 - **There is no `sessions` or `verifications` table.** With `secondaryStorage` and no `storeSessionInDatabase` or `verification.storeInDatabase`, both live only in Redis (Docs: "the session will be stored in the secondary storage", [session management](https://www.better-auth.com/docs/concepts/session-management.md). Source: `internal-adapter.mjs:297`, `781-796`).
 - **Our users have no `accounts` rows.** `signInEmailOTP` creates new users with `createUser` and links no account (Source, `ba/plugins/email-otp/routes.mjs:384-390`). The account delete is a no-op for them (Inferred).
@@ -275,7 +275,11 @@ export async function sendDeletionCode(): Promise<{ ok: boolean }> {
   const code = await auth.api.createVerificationOTP({
     body: { email: session.user.email, type: "sign-in" },
   });
-  await sendDeleteAccountCodeEmail({ to: session.user.email, code, locale: session.user.locale });
+  await sendDeleteAccountCodeEmail({
+    to: session.user.email,
+    code,
+    locale: session.user.locale,
+  });
   return { ok: true };
 }
 
@@ -284,7 +288,10 @@ export async function confirmDeletionCode(otp: string) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { ok: false, error: "signed-out" } as const;
   try {
-    await auth.api.signInEmailOTP({ body: { email: session.user.email, otp }, headers: await headers() });
+    await auth.api.signInEmailOTP({
+      body: { email: session.user.email, otp },
+      headers: await headers(),
+    });
     return { ok: true } as const;
   } catch (error) {
     // INVALID_OTP, OTP_EXPIRED, TOO_MANY_ATTEMPTS

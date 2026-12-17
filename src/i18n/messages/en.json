@@ -32,7 +32,8 @@
     "wrongCode": "That code isn't right. Check it and try again.",
     "newCodeNeeded": "This code no longer works. Send a new one.",
     "tooManyCodes": "Too many codes. Try again in a minute.",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "cancel": "Cancel"
   },
   "SignInForm": {
     "description": "Enter your email and we'll send you a code. If you're new, this creates your account.",
@@ -40,7 +41,13 @@
     "sendCode": "Send code",
     "codeSent": "We sent a code to {email}.",
     "signIn": "Sign in",
-    "changeEmail": "Use a different email"
+    "changeEmail": "Use a different email",
+    "or": "or"
+  },
+  "GoogleSignIn": {
+    "continue": "Continue with Google",
+    "cancelled": "Signing in with Google was cancelled.",
+    "failed": "Couldn't sign in with Google. Try again, or use a code by email."
   },
   "Dialog": {
     "close": "Close"
@@ -82,7 +89,6 @@
     "sendCode": "Email me a code",
     "codeSent": "To confirm, enter the code we sent to {email}.",
     "confirm": "Delete account",
-    "cancel": "Cancel",
     "deleted": "Your account was deleted"
   },
   "ProfileSettings": {
@@ -123,6 +129,25 @@
     "photoUpdated": "Photo updated",
     "photoUnsupported": "Use a PNG, JPEG or WebP image.",
     "photoTooLarge": "Use an image up to 10 MB."
+  },
+  "SignInMethodsSettings": {
+    "title": "Sign-in methods",
+    "emailCode": "Email",
+    "emailCodeDescription": "Sign in with a code sent to your inbox.",
+    "alwaysOn": "Always on",
+    "googleConnected": "Sign in with your Google account.",
+    "googleNotConnected": "Sign in with the Google account for your email.",
+    "connected": "Connected",
+    "connect": "Connect",
+    "connectCancelled": "Connecting Google was cancelled.",
+    "connectOtherEmail": "Choose the Google account for {email}.",
+    "connectTaken": "That Google account already signs in to another account.",
+    "connectFailed": "Couldn't connect Google. Try again.",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect Google?",
+    "disconnectDescription": "You'll sign in with a code sent to {email}. You can connect Google again at any time.",
+    "codeSent": "You signed in a while ago, so confirm it's you: enter the code we sent to {email}.",
+    "disconnected": "Google disconnected"
   },
   "SignedOutSettings": {
     "title": "You're not signed in",

@@ -1,0 +1,7 @@
+{
+  // Bun's types for the tests only: in the app they'd replace the DOM's `fetch` type, for one
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["bun"] },
+  "include": ["**/*.ts", "../../env.d.ts", "../i18n/types.ts"],
+  "exclude": []
+}

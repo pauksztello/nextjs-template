@@ -1,0 +1,3 @@
+[test]
+# Fakes the outside world the tests can't reach: see the file
+preload = ["./src/test/preload.ts"]

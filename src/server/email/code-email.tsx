@@ -18,11 +18,14 @@ const namespaces = {
   "delete-account": "DeleteAccountCodeEmail",
 } as const;
 
+/** What a code email is for */
+export type CodeEmailPurpose = keyof typeof namespaces;
+
 type Props = {
   to: string;
   code: string;
   locale: Locale;
-  purpose: keyof typeof namespaces;
+  purpose: CodeEmailPurpose;
 };
 
 /** An email with a one-time code: a title, what it's for, the code, and what to do if you didn't ask */
