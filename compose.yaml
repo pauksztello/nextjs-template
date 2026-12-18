@@ -11,7 +11,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: app
+      POSTGRES_DB: cathoclesia
     # Faster writes for development: a crash may lose the last commits, never corrupts data
     command: ["postgres", "-c", "synchronous_commit=off"]
     shm_size: 256mb
@@ -19,7 +19,7 @@ services:
       # Postgres 18 images keep data under /var/lib/postgresql, not .../data
       - ./.data/postgres:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cathoclesia"]
       interval: 1s
       timeout: 3s
       retries: 30
