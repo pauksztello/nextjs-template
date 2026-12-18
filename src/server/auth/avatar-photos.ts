@@ -33,15 +33,31 @@ export async function savePhoto(userId: string, photo: Blob) {
 }
 
 /**
- * Deletes every photo in the user's folder except `keep`, their current `image`. Clearing the whole folder
- * also catches photos a failed or overlapping save left behind. Never throws: a file left behind is only logged
+ * Deletes a photo of the user's, by its URL: the avatar a change just replaced. Does nothing for a glyph, no avatar,
+ * or a URL outside their folder. Only this one file: clearing the folder here could delete the photo a save from
+ * another tab stored a moment ago. Never throws: a file left behind is only logged, and goes with the account
  */
-export async function deletePhotos(userId: string, keep?: string | null) {
+export async function deletePhoto(
+  userId: string,
+  url: string | null | undefined,
+) {
+  if (!url?.includes(`/${folderOf(userId)}`)) return;
+  try {
+    await del(url);
+  } catch (error) {
+    console.error("Couldn't delete the old photo", userId, error);
+  }
+}
+
+/**
+ * Deletes every photo in the user's folder, when their account is deleted. That also catches photos a failed or
+ * overlapping save left behind. Never throws: a file left behind is only logged
+ */
+export async function deletePhotos(userId: string) {
   try {
     const { blobs } = await list({ prefix: folderOf(userId) });
-    const old = blobs.map((blob) => blob.url).filter((url) => url !== keep);
-    if (old.length) await del(old);
+    if (blobs.length) await del(blobs.map((blob) => blob.url));
   } catch (error) {
-    console.error("Couldn't delete old photos", userId, error);
+    console.error("Couldn't delete photos", userId, error);
   }
 }

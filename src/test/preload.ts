@@ -37,7 +37,7 @@ mock.module("@vercel/blob", () => ({
       .filter((url) => url.startsWith(`https://blob.test/${prefix}`))
       .map((url) => ({ url })),
   }),
-  del: async (urls: string[]) => {
-    for (const url of urls) blobs.delete(url);
+  del: async (urls: string | string[]) => {
+    for (const url of [urls].flat()) blobs.delete(url);
   },
 }));

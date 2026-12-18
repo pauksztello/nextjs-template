@@ -9,7 +9,7 @@ import { emailAddress } from "@/lib/email-address";
 import type { CodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
 import { auth } from "@/server/auth";
-import { deletePhotos, savePhoto } from "@/server/auth/avatar-photos";
+import { deletePhoto, savePhoto } from "@/server/auth/avatar-photos";
 import {
   confirmEmailChange,
   type EmailChangeError,
@@ -82,8 +82,8 @@ async function currentSession() {
 type CurrentSession = NonNullable<Awaited<ReturnType<typeof currentSession>>>;
 
 /**
- * Sets the user's avatar `image`, deletes their other photos in the background, and renders the page again.
- * Our Server Actions are the only way to change `image`: see the hooks in src/server/auth/index.ts
+ * Sets the user's avatar `image`, deletes the photo it replaces in the background, and renders the page again.
+ * Our Server Actions are the only way to change `image`: see `httpBodyKeys` in src/server/auth/index.ts
  */
 async function replaceAvatar(
   { user, requestHeaders }: CurrentSession,
@@ -97,7 +97,7 @@ async function replaceAvatar(
   }
 
   // A promise, not a callback: it starts now, and the response doesn't wait for it
-  after(deletePhotos(user.id, image));
+  after(deletePhoto(user.id, user.image));
   refresh();
   return true;
 }
@@ -134,7 +134,8 @@ export async function uploadPhoto(
   }
 
   const saved = await replaceAvatar(session, url);
-  if (!saved) after(deletePhotos(session.user.id, session.user.image));
+  // The photo just stored is no one's avatar
+  if (!saved) after(deletePhoto(session.user.id, url));
   return { ok: saved };
 }
 
