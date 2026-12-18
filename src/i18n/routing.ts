@@ -10,6 +10,6 @@ export const routing = defineRouting({
 });
 
 /** `value` when it's one of our languages, else the default one */
-export function localeOrDefault(value: string | null | undefined): Locale {
+export function localeOrDefault(value: unknown): Locale {
   return hasLocale(routing.locales, value) ? value : routing.defaultLocale;
 }

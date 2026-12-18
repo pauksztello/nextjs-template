@@ -1,4 +1,5 @@
 import { afterEach } from "bun:test";
+import { applySetCookies } from "better-auth/cookies";
 import type { Locale } from "next-intl";
 import { googleSignInOptions } from "@/lib/google-sign-in";
 import { auth } from "@/server/auth";
@@ -51,22 +52,6 @@ function fakeGoogle(profile: GoogleProfile) {
   }) as typeof fetch;
 }
 
-/** `name=value` pairs from a response's cookies, merged into `cookie` */
-function withCookies(cookie: string, response: Response) {
-  const jar = new Map(
-    cookie
-      .split("; ")
-      .filter(Boolean)
-      .map((pair) => pair.split("=", 2) as [string, string]),
-  );
-  for (const header of response.headers.getSetCookie()) {
-    const [pair] = header.split(";");
-    const [name, value] = pair.split("=", 2);
-    jar.set(name, value);
-  }
-  return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
-}
-
 /**
  * Signs in with Google the way the "Continue with Google" button does, with Google faked, from a page in `locale`.
  * `cancel` answers like Google does when the person backs out. Returns where the browser is sent and its cookies
@@ -96,18 +81,23 @@ export async function signInWithGoogle(
   const { url } = (await start.json()) as { url: string };
   const state = new URL(url).searchParams.get("state") ?? "";
 
+  // The browser's cookies, as each response sets them
+  const browser = new Headers();
+  applySetCookies(browser, start.headers.getSetCookie());
+
   const answer = new URLSearchParams(
     cancel ? { error: "access_denied", state } : { code: "fake-code", state },
   );
   const callback = await auth.handler(
     new Request(`${ORIGIN}/api/auth/callback/google?${answer}`, {
-      headers: { Cookie: withCookies("", start) },
+      headers: browser,
     }),
   );
+  applySetCookies(browser, callback.headers.getSetCookie());
 
   return {
     location: callback.headers.get("Location"),
-    cookie: withCookies(withCookies("", start), callback),
+    cookie: browser.get("cookie") ?? "",
   };
 }
 

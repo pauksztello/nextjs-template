@@ -1,3 +1,4 @@
+import { applySetCookies } from "better-auth/cookies";
 import { auth } from "@/server/auth";
 
 const ORIGIN = "http://localhost:3000";
@@ -32,9 +33,7 @@ export async function signInResponse(
 export async function signIn(email: string, options?: SignInOptions) {
   const response = await signInResponse(email, options);
   if (!response.ok) throw new Error(`Sign-in failed: ${response.status}`);
-  const cookie = response.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ");
-  return new Headers({ cookie });
+  const session = new Headers();
+  applySetCookies(session, response.headers.getSetCookie());
+  return session;
 }

@@ -203,10 +203,7 @@ export const auth = betterAuth({
             lastName: profile.family_name ?? null,
             // The page's language, which the button sends as `additionalData`, not Google's own `locale` (like `pl-PL`).
             // The browser sent it, so it's checked
-            locale: z
-              .enum(routing.locales)
-              .catch(routing.defaultLocale)
-              .parse((await getOAuthState())?.locale),
+            locale: localeOrDefault((await getOAuthState())?.locale),
           }),
         },
       }

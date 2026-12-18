@@ -212,20 +212,13 @@ function draw() {
   }
 }
 
-async function isTaken(username: string) {
-  const [user] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.username, username))
-    .limit(1);
-  return user !== undefined;
-}
-
 /** A random handle no one has yet, for a new account */
 export async function generateUsername() {
   for (let attempt = 0; attempt < 4; attempt++) {
     const username = draw();
-    if (!(await isTaken(username))) return username;
+    if ((await db.$count(users, eq(users.username, username))) === 0) {
+      return username;
+    }
   }
   // Four taken in a row is next to impossible. Unchecked, so the column's unique index has the last word
   return draw();

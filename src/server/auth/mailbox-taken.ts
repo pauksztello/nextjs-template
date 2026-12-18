@@ -5,15 +5,10 @@ import { users } from "@/server/db/auth-schema";
 
 /** Whether an account other than `exceptUserId` has `email`'s mailbox, however the address is spelled */
 export async function mailboxTaken(email: string, exceptUserId?: string) {
-  const [owner] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(
-      and(
-        eq(users.emailCanonical, canonicalEmail(email)),
-        exceptUserId ? ne(users.id, exceptUserId) : undefined,
-      ),
-    )
-    .limit(1);
-  return owner !== undefined;
+  const mailbox = eq(users.emailCanonical, canonicalEmail(email));
+  const owners = await db.$count(
+    users,
+    and(mailbox, exceptUserId ? ne(users.id, exceptUserId) : undefined),
+  );
+  return owners > 0;
 }

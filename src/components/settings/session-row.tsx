@@ -1,8 +1,9 @@
 "use client";
 
 import { Logout03Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { useHydrated } from "@wrksz/themes/client";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Icon } from "@/components/icon";
 import { SignOutConfirmDialog } from "@/components/settings/sign-out-confirm-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -18,16 +19,6 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { endSession, signOut } from "@/server/auth/actions";
 import type { ListedSession } from "@/server/auth/sessions";
-
-const subscribe = () => () => {};
-
-/** `false` on the server and while hydrating, then `true`: days need the browser's time zone, which the server doesn't know */
-const useInBrowser = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
 
 /** The year, only when it isn't this one */
 const yearUnlessThis = (date: Date, now: Date) =>
@@ -68,7 +59,8 @@ function momentOf(date: Date, locale: string, now = new Date()) {
 export function SessionRow({ session }: { session: ListedSession }) {
   const t = useTranslations("SessionsSettings");
   const locale = useLocale();
-  const inBrowser = useInBrowser();
+  // `false` on the server and while hydrating: days need the browser's time zone, which the server doesn't know
+  const inBrowser = useHydrated();
   const [isPending, startTransition] = useTransition();
 
   const { browser, system } = session;
