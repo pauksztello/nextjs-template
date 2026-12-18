@@ -1,7 +1,7 @@
 "use server";
 
 import { isAPIError } from "better-auth/api";
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import * as z from "zod";
@@ -10,6 +10,7 @@ import type { CodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
 import { auth } from "@/server/auth";
 import { deletePhoto, savePhoto } from "@/server/auth/avatar-photos";
+import { CURRENT_USER_TAG } from "@/server/auth/current-user";
 import {
   confirmEmailChange,
   type EmailChangeError,
@@ -71,7 +72,8 @@ export async function updateProfile(
     return { ok: false, error: refusalFor(error) };
   }
 
-  refresh();
+  // Renders the page again, like refresh(), and keeps the next load from showing the user from before
+  updateTag(CURRENT_USER_TAG);
   return { ok: true };
 }
 
@@ -101,7 +103,7 @@ async function replaceAvatar(
 
   // A promise, not a callback: it starts now, and the response doesn't wait for it
   after(deletePhoto(user.id, user.image));
-  refresh();
+  updateTag(CURRENT_USER_TAG);
   return true;
 }
 
@@ -308,6 +310,6 @@ export async function changeEmailWithCode(
   if (!email.success) return { error: "error" };
 
   const result = await confirmEmailChange(await headers(), email.data, code);
-  if (!result.error) refresh();
+  if (!result.error) updateTag(CURRENT_USER_TAG);
   return result;
 }

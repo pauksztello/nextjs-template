@@ -8,9 +8,13 @@ mock.module("next/headers", () => ({
   cookies: async () => ({ set: () => {} }),
 }));
 
-// `refresh()` needs a request Next is serving too
+// `refresh()` and `updateTag()` need a request Next is serving too
 const nextCache = await import("next/cache");
-mock.module("next/cache", () => ({ ...nextCache, refresh: () => {} }));
+mock.module("next/cache", () => ({
+  ...nextCache,
+  refresh: () => {},
+  updateTag: () => {},
+}));
 
 // Imported after the fakes, so they see them. Vercel Blob is faked for every test (src/test/preload.ts)
 const { list } = await import("@vercel/blob");
