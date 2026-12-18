@@ -13,7 +13,8 @@
     "label": "Menu konta",
     "signIn": "Zaloguj się",
     "signInDescription": "Zachowaj ustawienia na każdym urządzeniu",
-    "signOut": "Wyloguj się"
+    "signOut": "Wyloguj się",
+    "signOutFailed": "Nie udało się wylogować. Spróbuj ponownie."
   },
   "NotFoundPage": {
     "title": "Nie znaleziono strony",

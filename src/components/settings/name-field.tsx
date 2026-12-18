@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useTransition } from "react";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import { Field, FieldContent, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -41,32 +41,34 @@ export function NameField({
   const { label, updated, autoComplete, required } = fields[field];
   const { saved, setSaved, value, setValue, onKeyDown } =
     useSavedValue(initialValue);
-  const [pending, setPending] = useState(false);
+  const [pending, startSaving] = useTransition();
 
-  const save = async () => {
+  const save = () => {
+    if (pending) return;
     const next = value.trim();
     if (next === saved || (required && !next)) {
       setValue(saved);
       return;
     }
 
-    setPending(true);
-    const result = await updateProfile(
-      field === "name" ? { name: next } : { lastName: next },
-    );
-    setPending(false);
+    // A dropped connection rejects the call, and is a failed save like any other
+    startSaving(async () => {
+      const result = await updateProfile(
+        field === "name" ? { name: next } : { lastName: next },
+      ).catch(() => ({ ok: false }));
 
-    if (!result.ok) {
-      setValue(saved);
-      toast.add({ title: t("saveError"), type: "error" });
-      return;
-    }
-    // The action already rendered the page again, so places like the account menu show the new name
-    setSaved(next);
-    setValue(next);
-    toast.add({
-      title: t(next ? updated : "lastNameRemoved"),
-      type: "success",
+      if (!result.ok) {
+        setValue(saved);
+        toast.add({ title: t("saveError"), type: "error" });
+        return;
+      }
+      // The action already rendered the page again, so places like the account menu show the new name
+      setSaved(next);
+      setValue(next);
+      toast.add({
+        title: t(next ? updated : "lastNameRemoved"),
+        type: "success",
+      });
     });
   };
 

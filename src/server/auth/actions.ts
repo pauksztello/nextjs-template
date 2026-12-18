@@ -54,7 +54,10 @@ function refusalFor(error: unknown): HandleRefusal {
 
 /**
  * Saves one profile field for the signed-in user, then renders the page again with it, in the same response.
- * Better Auth reads the session from the request's cookies, so a signed-out call fails
+ * Better Auth reads the session from the request's cookies, so a signed-out call fails.
+ *
+ * The actions here resolve with what Better Auth refuses, and reject for anything else, as any call over
+ * the network can. Callers catch, and treat a rejection as a failure of their own
  */
 export async function updateProfile(
   update: z.input<typeof profileUpdate>,

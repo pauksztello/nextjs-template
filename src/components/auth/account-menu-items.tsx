@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLinkItem,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
 import { Link } from "@/i18n/navigation";
 import { signOut } from "@/server/auth/actions";
 
@@ -74,12 +75,17 @@ export function SignInMenuItem() {
   );
 }
 
-/** Signs out, after which Next renders the page again, signed out */
+/** Signs out, after which Next renders the page again, signed out. A dropped connection leaves the page and says so */
 export function SignOutMenuItem() {
   const t = useTranslations("AccountMenu");
 
+  const signOutOrSayWhy = () =>
+    signOut().catch(() =>
+      toast.add({ title: t("signOutFailed"), type: "error" }),
+    );
+
   return (
-    <DropdownMenuItem onClick={() => signOut()}>
+    <DropdownMenuItem onClick={signOutOrSayWhy}>
       <Icon icon={Logout03Icon} />
       {t("signOut")}
     </DropdownMenuItem>

@@ -87,7 +87,7 @@ export function SessionRow({ session }: { session: ListedSession }) {
   const signOutSession = () => {
     if (session.current) return setConfirmOpen(true);
     startTransition(async () => {
-      const { ok } = await endSession(session.id);
+      const { ok } = await endSession(session.id).catch(() => ({ ok: false }));
       toast.add(
         ok
           ? { title: t("signedOut", { device }), type: "success" }

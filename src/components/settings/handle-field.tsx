@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import {
   Field,
@@ -73,7 +73,7 @@ export function HandleField({
     handle: string;
     reason: Reason;
   } | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, startSaving] = useTransition();
 
   const problem = changed ? problemWith(value) : null;
 
@@ -98,29 +98,32 @@ export function HandleField({
     setValue(saved);
   };
 
-  const save = async () => {
+  const save = () => {
     if (!changed || pending) return;
     if (problem) return keepSaved(problem);
     // A failed check doesn't stop the save: the server decides then
     if (refusal && refusal !== "handleCheckFailed") return keepSaved(refusal);
 
-    setPending(true);
-    const result = await updateProfile({ username: value });
-    setPending(false);
+    // A dropped connection rejects the call, and is a failed save like any other
+    startSaving(async () => {
+      const result = await updateProfile({ username: value }).catch(
+        () => ({ ok: false, error: "failed" }) as const,
+      );
 
-    if (!result.ok) {
-      if (result.error === "failed") {
-        setValue(saved);
-        toast.add({ title: t("saveError"), type: "error" });
-      } else {
-        // Taken, or refused, before the check could say so
-        keepSaved(refusalMessages[result.error]);
+      if (!result.ok) {
+        if (result.error === "failed") {
+          setValue(saved);
+          toast.add({ title: t("saveError"), type: "error" });
+        } else {
+          // Taken, or refused, before the check could say so
+          keepSaved(refusalMessages[result.error]);
+        }
+        return;
       }
-      return;
-    }
-    // The action already rendered the page again
-    setSaved(value);
-    toast.add({ title: t("handleUpdated"), type: "success" });
+      // The action already rendered the page again
+      setSaved(value);
+      toast.add({ title: t("handleUpdated"), type: "success" });
+    });
   };
 
   const message = problem

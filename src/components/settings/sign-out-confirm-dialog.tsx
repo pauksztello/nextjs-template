@@ -8,10 +8,12 @@ import {
 } from "@/components/responsive-dialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 
 /**
  * Asks before signing out, in a dialog or, on mobile, a drawer. Closes once `onConfirm` is done; signing out this
- * session renders the page again, signed out, which closes it anyway. Opened by `trigger`, or from outside with `open`
+ * session renders the page again, signed out, which closes it anyway. A rejected `onConfirm`, as when the connection
+ * drops, says signing out failed. Opened by `trigger`, or from outside with `open`
  */
 export function SignOutConfirmDialog({
   title,
@@ -33,7 +35,9 @@ export function SignOutConfirmDialog({
 
   const confirm = () =>
     startTransition(async () => {
-      await onConfirm();
+      await onConfirm().catch(() =>
+        toast.add({ title: t("signOutFailed"), type: "error" }),
+      );
       onOpenChange?.(false);
     });
 
