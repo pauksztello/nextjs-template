@@ -1,6 +1,6 @@
 # A dialog keeps the look it opened with until it closes
 
-Status: resolved
+Status: wontfix
 
 Report: B9, S7. Spec: `../spec.md`, "Settings dialog".
 
@@ -28,3 +28,5 @@ Checked in a browser:
 ## Comments
 
 Resolved on `settings-code-send-limit` in d3c5475.
+
+Reverted afterwards at the user's request: the look follows the width again, live, as it did before. Switching while open closes a dialog opened from a button and clears unsaved text inside, which they accept over a dialog that looks wrong after a resize.

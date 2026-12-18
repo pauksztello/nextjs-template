@@ -49,7 +49,7 @@ An **avatar** change deletes only the **photo** it replaced. The folder is swept
 
 - Back, and Android's back gesture, still closes settings. "Did this page open it" lives in a module variable, reset on `popstate` (K4 with the verifier's fix). Check in a browser.
 - nuqs stays and does every write except the open. `useRedirectError` uses it too (R6).
-- A dialog keeps the look it opened with (dialog or drawer) until it closes, so rotating a phone no longer resets forms (B9, option a).
+- A dialog follows the width while open, switching between dialog and drawer, as before (B9: keeping the look was built, then reverted, see issue 09).
 - A Server Action call that rejects shows the error toast and unlocks the field (B6).
 
 ## Small fixes taken as the report writes them

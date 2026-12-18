@@ -5,15 +5,15 @@ import {
   SecurityLockIcon,
   UserIcon,
 } from "@hugeicons/core-free-icons";
-import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect } from "react";
 import { Icon } from "@/components/icon";
-import { ResponsiveDialog, useIsDrawer } from "@/components/responsive-dialog";
+import { ResponsiveDialog } from "@/components/responsive-dialog";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
 import { PrivacySettings } from "@/components/settings/privacy-settings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 /** Tabs `?settings=` can open. Any other value leaves the dialog closed */
 const settingsTabs = ["account", "appearance", "privacy"] as const;
@@ -53,6 +53,12 @@ export function openSettings(tab: SettingsTab) {
 export function SettingsDialog({ account }: { account: React.ReactNode }) {
   const t = useTranslations("SettingsDialog");
   const [tab, setTab] = useQueryState("settings", settingsTab);
+  const isMobile = useIsMobile();
+  const panels: Record<SettingsTab, React.ReactNode> = {
+    account,
+    appearance: <AppearanceSettings />,
+    privacy: <PrivacySettings />,
+  };
 
   useEffect(() => {
     const forget = () => {
@@ -83,67 +89,35 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
         dialogHeader: "border-b p-4",
       }}
     >
-      <SettingsTabs tab={tab} setTab={setTab} account={account} />
-    </ResponsiveDialog>
-  );
-}
-
-/**
- * The tabs and their panels, laid out for the look the dialog kept, a drawer's row or a dialog's sidebar, rather than
- * for the window's width: the dialog keeps its look until it closes (src/components/responsive-dialog.tsx)
- */
-function SettingsTabs({
-  tab,
-  setTab,
-  account,
-}: {
-  tab: SettingsTab | null;
-  setTab: (tab: SettingsTab) => void;
-  account: React.ReactNode;
-}) {
-  const t = useTranslations("SettingsDialog");
-  const isDrawer = useIsDrawer();
-  const panels: Record<SettingsTab, React.ReactNode> = {
-    account,
-    appearance: <AppearanceSettings />,
-    privacy: <PrivacySettings />,
-  };
-
-  return (
-    <Tabs
-      value={tab}
-      // Not onValueChange={setTab}: Base UI's second argument would reach nuqs as options
-      onValueChange={(tab) => setTab(tab)}
-      orientation={isDrawer ? "horizontal" : "vertical"}
-      className={cn("min-h-0 flex-1", isDrawer ? "px-2 pt-2" : "gap-0")}
-    >
-      <TabsList
-        variant="sidebar"
-        // With the tabs' own pl-2, their icons line up with the px-4 content below
-        className={cn(
-          "pl-2",
-          !isDrawer && "w-64 border-r bg-black/5 p-4 dark:bg-black/10",
-        )}
+      <Tabs
+        value={tab}
+        // Not onValueChange={setTab}: Base UI's second argument would reach nuqs as options
+        onValueChange={(tab) => setTab(tab)}
+        orientation={isMobile ? "horizontal" : "vertical"}
+        className="min-h-0 flex-1 px-2 pt-2 md:gap-0 md:p-0"
       >
-        {settingsTabs.map((value) => (
-          <TabsTrigger key={value} value={value}>
-            <Icon icon={icons[value]} />
-            {t(value)}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {settingsTabs.map((value) => (
-        <TabsContent
-          key={value}
-          value={value}
-          className={cn(
-            "overflow-y-auto overscroll-contain",
-            isDrawer ? "px-4 pb-6" : "p-4",
-          )}
+        <TabsList
+          variant="sidebar"
+          // With the tabs' own pl-2, their icons line up with the px-4 content below
+          className="pl-2 md:w-64 md:border-r md:bg-black/5 md:dark:bg-black/10 md:p-4"
         >
-          {panels[value]}
-        </TabsContent>
-      ))}
-    </Tabs>
+          {settingsTabs.map((value) => (
+            <TabsTrigger key={value} value={value}>
+              <Icon icon={icons[value]} />
+              {t(value)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {settingsTabs.map((value) => (
+          <TabsContent
+            key={value}
+            value={value}
+            className="overflow-y-auto overscroll-contain px-4 pb-6 md:p-4"
+          >
+            {panels[value]}
+          </TabsContent>
+        ))}
+      </Tabs>
+    </ResponsiveDialog>
   );
 }
