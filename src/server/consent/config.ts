@@ -14,7 +14,9 @@ export default defineConfig({
     policyRules: [
       // The recommended rules don't ask Swiss visitors first
       policyRulePresets.switzerlandOptIn(),
-      ...recommendedPolicyRules(),
+      // Without its last rule, `world_none`, under which c15t saves no choice at all
+      ...recommendedPolicyRules().filter((rule) => rule.id !== "world_none"),
+      policyRulePresets.worldOptOutNoPrompt(),
     ],
   },
 });
