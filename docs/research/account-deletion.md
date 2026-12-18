@@ -21,7 +21,7 @@ How to read it:
   4. If `sendDeleteAccountVerification` is configured, an email is sent and nothing is deleted.
   5. Otherwise, a **fresh session**: created less than `session.freshAge` ago. The default is 1 day and we don't set it. A stale session gets `SESSION_EXPIRED`.
 - **For us:** with no password and no verification email, deletion works only if the person **signed in within the last 24 hours**. Sessions last 7 days and refreshing them doesn't reset `createdAt`. So many people would hit "Session expired" (Source).
-- **What gets deleted:** the `users` row and its `accounts` rows, inside a transaction. After the commit, the session tokens are removed from Redis and the session cookies expire. `posts` go by our own `ON DELETE CASCADE`. Better Auth doesn't touch them (Source, migration).
+- **What gets deleted:** the `users` row and its `accounts` rows, inside a transaction. After the commit, the session tokens are removed from Redis and the session cookies expire.
 - **Left behind**, all short-lived or anonymous:
   - A Redis key `revoked-sessions-before-<userId>`, kept for 7 days.
   - Any unused sign-in code, keyed by email, for up to 5 minutes.
@@ -103,14 +103,13 @@ End to end: the dialog calls `deleteUser({ callbackURL })`. We email the `url`. 
 
 ### Our tables (Source, `src/server/db/auth-schema.ts`, `schema.ts`, `drizzle/*/migration.sql`)
 
-| Table                   | Link to `users`                     | Removed by                                              |
-| ----------------------- | ----------------------------------- | ------------------------------------------------------- |
-| `users`                 | –                                   | Better Auth (`deleteMany`)                              |
-| `accounts`              | `user_id` FK, `ON DELETE CASCADE`   | Better Auth first (`deleteManyWithHooks`), FK as backup |
-| `posts` (example table) | `author_id` FK, `ON DELETE CASCADE` | **Postgres cascade only**                               |
-| sessions                | no table: Redis only                | Better Auth, after commit                               |
-| verifications           | no table: Redis only                | not touched (TTL)                                       |
-| `c15t.*`                | none                                | not touched                                             |
+| Table         | Link to `users`                   | Removed by                                              |
+| ------------- | --------------------------------- | ------------------------------------------------------- |
+| `users`       | –                                 | Better Auth (`deleteMany`)                              |
+| `accounts`    | `user_id` FK, `ON DELETE CASCADE` | Better Auth first (`deleteManyWithHooks`), FK as backup |
+| sessions      | no table: Redis only              | Better Auth, after commit                               |
+| verifications | no table: Redis only              | not touched (TTL)                                       |
+| `c15t.*`      | none                              | not touched                                             |
 
 - **There is no `sessions` or `verifications` table.** With `secondaryStorage` and no `storeSessionInDatabase` or `verification.storeInDatabase`, both live only in Redis (Docs: "the session will be stored in the secondary storage", [session management](https://www.better-auth.com/docs/concepts/session-management.md). Source: `internal-adapter.mjs:297`, `781-796`).
 - **Our users have no `accounts` rows.** `signInEmailOTP` creates new users with `createUser` and links no account (Source, `ba/plugins/email-otp/routes.mjs:384-390`). The account delete is a no-op for them (Inferred).

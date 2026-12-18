@@ -1,8 +1,6 @@
 import { ConsentDialogLink } from "c15t/next";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { DemoModal } from "@/components/demo/demo-modal";
-import { DemoToast } from "@/components/demo/demo-toast";
 
 export default function Home() {
   const t = useTranslations("HomePage");
@@ -11,10 +9,6 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1 h-[200vh] items-center justify-center">
       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-6 sm:px-16 sm:items-start">
-        <div className="flex w-full flex-wrap items-center justify-between gap-4 text-sm sm:w-auto sm:justify-end sm:self-end">
-          <DemoModal />
-          <DemoToast />
-        </div>
         <Image
           className="dark:invert h-5 w-[100px]"
           src="/next.svg"

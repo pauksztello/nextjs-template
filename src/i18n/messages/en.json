@@ -235,11 +235,6 @@
       "description": "Help us understand how the site is used, so we can improve it."
     }
   },
-  "DemoModal": {
-    "open": "Open modal",
-    "title": "Demo modal",
-    "description": "A dialog on larger screens and a drawer on mobile."
-  },
   "InputOTP": {
     "character": "Character {index} of {length}"
   },
@@ -248,11 +243,5 @@
   },
   "Toast": {
     "close": "Close"
-  },
-  "DemoToast": {
-    "show": "Show toast",
-    "tooltip": "Shows a toast at the top of the screen",
-    "title": "Saved",
-    "description": "This is a demo toast."
   }
 }

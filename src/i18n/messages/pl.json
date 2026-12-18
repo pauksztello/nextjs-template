@@ -235,11 +235,6 @@
       "description": "Pomagają nam zrozumieć, jak korzystasz ze strony, żebyśmy mogli ją ulepszać."
     }
   },
-  "DemoModal": {
-    "open": "Otwórz okno",
-    "title": "Przykładowe okno",
-    "description": "Okno dialogowe na większych ekranach, a na telefonie panel wysuwany od dołu."
-  },
   "InputOTP": {
     "character": "Znak {index} z {length}"
   },
@@ -248,11 +243,5 @@
   },
   "Toast": {
     "close": "Zamknij"
-  },
-  "DemoToast": {
-    "show": "Pokaż powiadomienie",
-    "tooltip": "Pokazuje powiadomienie u góry ekranu",
-    "title": "Zapisano",
-    "description": "To jest przykładowe powiadomienie."
   }
 }
