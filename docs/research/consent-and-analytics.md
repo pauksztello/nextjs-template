@@ -8,6 +8,8 @@ How to read it:
 - **Docs** and **source** claims link to where they come from.
 - **Inferred** and **not confirmed** are marked as such.
 
+**What was built** differs from the research below in places. The banner and the visitor's consent are streamed from the server: `getConsent` in `src/server/consent/index.ts` calls the backend in the same process instead of sending a request to ourselves, so the browser-loaded layout recommended below isn't used. Withdrawing Measurement does not reload the page: `c15t.config.ts` sets `reloadOnConsentRevoked: false` and turns on Google's `ga-disable-<id>` flag instead, which stops a loaded tag from sending anything. A script added later must be able to stop itself the same way, or the reload has to come back. The world default is `worldOptOutNoPrompt()`, in place of the `world_none` rule that ends c15t's recommended pack, under which c15t saves no choice (`src/server/consent/config.ts`). The categories are Necessary and Measurement; c15t finds Measurement from the Google tag's script, so no `consentCategories` list is set.
+
 ## Summary
 
 - c15t can run inside this app, on our own Postgres, as one catch-all route. Tested: banner in English and Polish, saving, withdrawal, and recovery after a database outage.

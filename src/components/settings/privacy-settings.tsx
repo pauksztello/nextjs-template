@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Link } from "@/i18n/navigation";
 
 /** c15t's consent categories this tab has texts for, in the order it shows them */
-const categories = ["necessary", "functionality", "measurement"] as const;
+const categories = ["necessary", "measurement"] as const;
 
 /** The Privacy tab: a switch per cookie category, each saved to c15t as it changes */
 export function PrivacySettings() {

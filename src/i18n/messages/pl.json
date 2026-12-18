@@ -93,7 +93,7 @@
     "notYou": "Jeśli to nie była Twoja zmiana, ktoś inny może mieć dostęp do Twojego konta."
   },
   "Consent": {
-    "description": "Używamy plików cookie, aby strona działała, a jeśli się zgodzisz, także aby zapamiętać Twoje preferencje i sprawdzać, jak korzystasz ze strony.",
+    "description": "Używamy plików cookie, aby strona działała, a jeśli się zgodzisz, także aby sprawdzać, jak korzystasz ze strony.",
     "accept": "Akceptuj",
     "reject": "Odrzuć",
     "settings": "Ustawienia prywatności"
@@ -229,10 +229,6 @@
     "necessary": {
       "title": "Niezbędne",
       "description": "Zapewniają działanie strony, na przykład logowanie i zapisanie Twoich wyborów dotyczących plików cookie. Zawsze włączone."
-    },
-    "functionality": {
-      "title": "Funkcjonalne",
-      "description": "Zapamiętują Twoje wybory i preferencje, żeby korzystanie ze strony było wygodniejsze."
     },
     "measurement": {
       "title": "Statystyki",

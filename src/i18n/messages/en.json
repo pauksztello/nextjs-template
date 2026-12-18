@@ -93,7 +93,7 @@
     "notYou": "If you didn't make this change, someone else may have access to your account."
   },
   "Consent": {
-    "description": "We use cookies to keep the site working and, if you allow it, to remember your preferences and see how the site is used.",
+    "description": "We use cookies to keep the site working and, if you allow it, to see how the site is used.",
     "accept": "Accept",
     "reject": "Reject",
     "settings": "Privacy settings"
@@ -229,10 +229,6 @@
     "necessary": {
       "title": "Necessary",
       "description": "Keep the site working, such as signing in and saving your cookie choices. Always on."
-    },
-    "functionality": {
-      "title": "Functionality",
-      "description": "Remember your choices and preferences, to make the site easier to use."
     },
     "measurement": {
       "title": "Measurement",

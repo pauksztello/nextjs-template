@@ -10,7 +10,7 @@ My starting point for new Next.js projects.
 - **Database**: Postgres on [Neon](https://neon.com) with [Drizzle](https://orm.drizzle.team)
 - **Sign-in codes by email** with [Better Auth](https://www.better-auth.com), with sessions in [Upstash Redis](https://upstash.com)
 - **Emails** with [Resend](https://resend.com) and [React Email](https://react.email)
-- **Cookie consent** with [c15t](https://c15t.com), which loads Google Analytics only after a visitor accepts
+- **Cookie consent** with [c15t](https://c15t.com), which loads Google Analytics only once the visitor's region allows it: after they accept in Europe, Switzerland, Québec and where the location is unknown
 - **Visits and page speed** with [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights), which don't wait for consent. Enable both in the Vercel dashboard
 - **URL state** with [nuqs](https://nuqs.dev)
 - Sitemap, robots.txt and security headers

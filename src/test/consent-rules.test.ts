@@ -6,12 +6,8 @@ import config from "@/server/consent/config";
 // Our policy rules, resolved by c15t's own kernel as the browser would resolve them. The offline transport
 // stands in for the backend, so where a visitor comes from is set directly and nothing is saved to the database
 
-// The categories <ConsentRoot> gets in src/components/consent/consent.tsx
-const consentCategories = [
-  "necessary",
-  "functionality",
-  "measurement",
-] as const;
+// The categories the site has: Necessary, and Measurement, which c15t finds from the Google tag in c15t.config.ts
+const consentCategories = ["necessary", "measurement"] as const;
 
 /** c15t's kernel for a visitor from `country`, and `region` within it when given */
 async function visitorFrom(country?: string, region?: string) {
