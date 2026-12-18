@@ -1,26 +1,16 @@
 import { after } from "next/server";
-import type { Locale } from "next-intl";
 import type { CodeError } from "@/lib/email-code";
 import { auth } from "@/server/auth";
 import { mailboxTaken } from "@/server/auth/mailbox-taken";
-import { codeErrorFor, emailUserCode } from "@/server/auth/user-code";
+import { codeErrorFor } from "@/server/auth/user-code";
 import { sendEmailChangedEmail } from "@/server/email/email-changed-email";
 
-// Changing the email address takes three steps: sendCurrentEmailCode, then requestEmailChange with that code,
-// then confirmEmailChange with the code sent to the pending email address.
+// Changing the email address takes three steps: a code to the current address (sendEmailChangeCode in actions.ts),
+// then requestEmailChange with that code, then confirmEmailChange with the code sent to the pending email address.
 // Server-only: our Server Actions call these, and Better Auth's HTTP paths for it are disabled
 
 /** Why a step of the change didn't work: a code's error, or the pending email address already has an account */
 export type EmailChangeError = CodeError | "taken";
-
-/** Emails the signed-in user a code to their current address, confirming they want to change it */
-export async function sendCurrentEmailCode(user: {
-  email: string;
-  locale: Locale;
-}) {
-  // The type Better Auth checks the current address's code under, with `verifyCurrentEmail`
-  await emailUserCode(user, "email-verification", "confirm-email-change");
-}
 
 /** Checks the current address's code, then emails a code to `pendingEmail`, or says it already has an account */
 export async function requestEmailChange(

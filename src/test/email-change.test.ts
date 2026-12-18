@@ -19,8 +19,10 @@ mock.module("@/server/email/email-changed-email", () => ({
 
 // Imported after the fakes, so they see them
 const { auth } = await import("@/server/auth");
-const { confirmEmailChange, requestEmailChange, sendCurrentEmailCode } =
-  await import("@/server/auth/email-change");
+const { confirmEmailChange, requestEmailChange } = await import(
+  "@/server/auth/email-change"
+);
+const { emailUserCode } = await import("@/server/auth/user-code");
 const { signIn } = await import("@/test/sign-in");
 const { deleteUsers } = await import("@/test/users");
 
@@ -43,7 +45,11 @@ afterEach(() => {
 async function sendCurrentCode(session: Headers) {
   const current = await auth.api.getSession({ headers: session });
   if (!current) throw new Error("Not signed in");
-  await sendCurrentEmailCode(current.user);
+  return emailUserCode(
+    current.user,
+    "email-verification",
+    "confirm-email-change",
+  );
 }
 
 /** The code in the last email sent to `to` */
@@ -213,4 +219,17 @@ test("asking over HTTP for another code for the current address doesn't replace 
   expect(
     await requestEmailChange(session, pending, lastCodeTo(current)),
   ).toEqual({});
+});
+
+test("an account is emailed at most 10 codes an hour, so a session alone can't keep asking and guessing", async () => {
+  const current = newEmail();
+  const session = await signIn(current);
+
+  for (let sent = 1; sent <= 10; sent++) {
+    expect(await sendCurrentCode(session)).toEqual({ codeSent: true });
+  }
+  const emailed = sentCodes.length;
+
+  expect(await sendCurrentCode(session)).toEqual({ error: "tooManyCodes" });
+  expect(sentCodes).toHaveLength(emailed);
 });

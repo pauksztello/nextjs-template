@@ -31,7 +31,7 @@
     "newCodeIn": "Send a new code in {seconds} s",
     "wrongCode": "That code isn't right. Check it and try again.",
     "newCodeNeeded": "This code no longer works. Send a new one.",
-    "tooManyCodes": "Too many codes. Try again in a minute.",
+    "tooManyCodes": "Too many codes. Try again later.",
     "spellingTaken": "This inbox already has an account under another spelling of the address, like with or without dots. Sign in with the address you used for it.",
     "error": "Something went wrong. Try again."
   },

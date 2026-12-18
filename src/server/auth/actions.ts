@@ -14,11 +14,9 @@ import {
   confirmEmailChange,
   type EmailChangeError,
   requestEmailChange,
-  sendCurrentEmailCode,
 } from "@/server/auth/email-change";
 import { signOutOtherSessions, signOutSession } from "@/server/auth/sessions";
 import { codeErrorFor, emailUserCode } from "@/server/auth/user-code";
-import type { CodeEmailPurpose } from "@/server/email/code-email";
 
 /** Deleting the session cookie makes Next render the current page again, now signed out */
 export async function signOut() {
@@ -156,28 +154,18 @@ export async function checkHandle(
 
 // Deleting the account takes two calls from its dialog: sendDeletionCode, then deleteAccountWithCode.
 // Better Auth deletes only from a fresh session, and signing in with the code makes one, so deleting needs the inbox
-// as well as the session. Both are called from the server, which Better Auth's rate limit doesn't cover
+// as well as the session. Both are called from the server, which Better Auth's rate limit doesn't cover,
+// so emailUserCode counts the codes it sends. The code is a sign-in code: Better Auth has no type for deleting
+// or unlinking, and signing in with it (signInAgain) makes the fresh session they need
 
 /** What starting an action that may need a code returns: `codeSent` when it emailed one, nothing when it's done */
 type CodeStart = { codeSent?: true; error?: CodeError };
-
-/**
- * Emails the signed-in user a code, in their account's language. A sign-in code: Better Auth has no type for deleting
- * or unlinking, and signing in with it (signInAgain) makes the fresh session they need
- */
-async function emailCode(
-  { user }: CurrentSession,
-  purpose: CodeEmailPurpose,
-): Promise<CodeStart> {
-  await emailUserCode(user, "sign-in", purpose);
-  return { codeSent: true };
-}
 
 /** Emails the signed-in user a code to confirm deleting their account */
 export async function sendDeletionCode(): Promise<CodeStart> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  return emailCode(session, "delete-account");
+  return emailUserCode(session.user, "sign-in", "delete-account");
 }
 
 /**
@@ -264,7 +252,7 @@ export async function disconnectGoogle(): Promise<CodeStart> {
   const session = await currentSession();
   if (!session) return { error: "error" };
   if ((await unlinkGoogle(session.requestHeaders)) === "done") return {};
-  return emailCode(session, "sign-in");
+  return emailUserCode(session.user, "sign-in", "sign-in");
 }
 
 /** Disconnects Google with the code disconnectGoogle sent, which signs in again to make the fresh session it needs */
@@ -325,8 +313,12 @@ function parseChange(pendingEmail: string, code: string) {
 export async function sendEmailChangeCode(): Promise<CodeStart> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  await sendCurrentEmailCode(session.user);
-  return { codeSent: true };
+  // The type Better Auth checks the current address's code under, with `verifyCurrentEmail`
+  return emailUserCode(
+    session.user,
+    "email-verification",
+    "confirm-email-change",
+  );
 }
 
 /** Checks the code from the current address, then emails one to `pendingEmail`, or says it already has an account */

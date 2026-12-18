@@ -31,7 +31,7 @@
     "newCodeIn": "Wyślij nowy kod za {seconds} s",
     "wrongCode": "Ten kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
     "newCodeNeeded": "Ten kod już nie działa. Wyślij nowy.",
-    "tooManyCodes": "Za dużo kodów. Spróbuj ponownie za minutę.",
+    "tooManyCodes": "Za dużo kodów. Spróbuj ponownie później.",
     "spellingTaken": "Ta skrzynka ma już konto pod inną pisownią adresu, na przykład z kropkami albo bez. Zaloguj się adresem, którego używasz na tym koncie.",
     "error": "Coś poszło nie tak. Spróbuj ponownie."
   },
