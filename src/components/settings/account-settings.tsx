@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { toAccount } from "@/components/auth/account-avatar";
 import { DeleteAccountSettings } from "@/components/settings/delete-account-settings";
 import { ProfileSettings } from "@/components/settings/profile-settings";
@@ -12,6 +13,9 @@ import { hasGoogleSignIn } from "@/server/auth/sign-in-methods";
 export async function AccountSettings() {
   const user = await getCurrentUser();
   if (!user) return <SignedOutSettings />;
+  // A new database connection draws random bytes for its login, which Next allows only at request time, not in a prefetch.
+  // DOCS: node_modules/next/dist/docs/messages/blocking-prerender-crypto.md
+  await io();
   // Undefined without Google sign-in on this server
   const google = googleSignInEnabled
     ? await hasGoogleSignIn(user.id)
