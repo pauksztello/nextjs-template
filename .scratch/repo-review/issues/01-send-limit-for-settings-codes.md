@@ -1,6 +1,6 @@
 # Limit how many codes a signed-in person can be sent
 
-Status: ready-for-agent
+Status: resolved
 
 Report: B1 (first step of K1). Spec: `../spec.md`, "A code, not the session's age".
 
@@ -22,3 +22,7 @@ Report: B1 (first step of K1). Spec: `../spec.md`, "A code, not the session's ag
 - A test sends 11 codes for one account within the hour and the 11th answers `tooManyCodes`, with no email sent.
 - The report's PROBE 1 (90 wrong guesses, pasted under B1) no longer gets 90 `wrongCode` answers.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 3fcf6fb.

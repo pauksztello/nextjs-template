@@ -1,6 +1,6 @@
 # Confirm deleting the account and disconnecting Google with a code checked in place
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 02
 
 Report: K1 step 3, B3, O5 (dialog text). Spec: `../spec.md`, "A code, not the session's age".
@@ -41,3 +41,7 @@ Tests, none of which exist today for delete and disconnect:
 - Disconnecting with a code leaves exactly one session listed for this browser (the report's leftover-session test under B3, pasted there, passes).
 - A code from a delete or disconnect email posted to `/sign-in/email-otp` does not sign in.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in d1aa6d2.

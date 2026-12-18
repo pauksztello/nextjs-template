@@ -1,6 +1,6 @@
 # Settings dialog: Back closes it after a save too
 
-Status: ready-for-agent
+Status: resolved
 
 Report: B8, K4, R6. Spec: `../spec.md`, "Settings dialog".
 
@@ -45,3 +45,7 @@ Checked in a browser, on a desktop width and a phone width:
 - The verifier's sequence under K4 (hard load, soft link, open, Back, Back, close) stays on the site.
 - A redirect with `?error=` shows the message and clears both keys from the address.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 92d6606.

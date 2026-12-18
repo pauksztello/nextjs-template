@@ -1,6 +1,6 @@
 # A dialog keeps the look it opened with until it closes
 
-Status: ready-for-agent
+Status: resolved
 
 Report: B9, S7. Spec: `../spec.md`, "Settings dialog".
 
@@ -24,3 +24,7 @@ Checked in a browser:
 - A typed but unsaved name survives the resize.
 - A dialog opened after the resize has the look for the new width.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in d3c5475.

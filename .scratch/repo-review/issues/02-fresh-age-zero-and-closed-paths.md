@@ -1,6 +1,6 @@
 # Turn off Better Auth's freshness check and close the HTTP paths it guarded
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01
 
 Report: K1 step 2, W1. Spec: `../spec.md`, "A code, not the session's age".
@@ -33,3 +33,7 @@ If the hook cannot see `body.type` on that path, stop and report instead of work
 ## Done when
 
 Those tests pass, along with `bun run test`, `bun lint` and `bun run build`.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 77f990d.

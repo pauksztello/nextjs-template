@@ -1,6 +1,6 @@
 # Remove the template scaffolding: this repo is Cathoclesia
 
-Status: ready-for-agent
+Status: resolved
 
 Report: W10, D1 (in part), D2, D3, O1, O2, O8, O9, O10. Spec: `../spec.md`, "The repo is Cathoclesia".
 
@@ -33,3 +33,7 @@ Running the DROP TABLE migration against anything but the local database. Genera
 - `grep -ri "acme\|nextjs-template" --exclude-dir=node_modules --exclude-dir=.scratch .` finds nothing.
 - The i18n files still have the same keys in both languages.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 778bd5b, 82b40a8, bd3c155.

@@ -1,6 +1,6 @@
 # Say in each research file what was built
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 03, 07
 
 Report: O5, O6, O7, O13, O14. Docs only. The research files say they are research, not decision records, so the fix is a short note on the outcome, not a rewrite.
@@ -25,3 +25,7 @@ Stale blocks:
 ## Done when
 
 Every line reference into `src/` in the added notes points at the right line after issues 01 to 03 have landed.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 6489a95.

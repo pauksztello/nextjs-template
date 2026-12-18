@@ -1,6 +1,6 @@
 # Delete only the photo an avatar change replaced
 
-Status: ready-for-agent
+Status: resolved
 
 Report: K3, B7, W9. Spec: `../spec.md`, "Photos".
 
@@ -26,3 +26,7 @@ Every **avatar** change lists the account's folder in Vercel Blob and deletes ev
 - The report's test under B7 (pasted there) passes: an earlier save's cleanup leaves a later save's photo in place.
 - A test shows picking a **glyph** after a photo deletes that photo, and deleting the account empties the folder.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 9487c50.

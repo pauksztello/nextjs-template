@@ -1,6 +1,6 @@
 # Read "has Google sign-in" with a plain query
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 03
 
 Report: W2. Spec: `../spec.md`, "Other auth items".
@@ -20,3 +20,7 @@ Report: W2. Spec: `../spec.md`, "Other auth items".
 
 - In a browser: connecting Google shows the row as connected on return; disconnecting updates the row without a reload.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 2d25acd.

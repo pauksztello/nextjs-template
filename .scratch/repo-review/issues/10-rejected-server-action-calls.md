@@ -1,6 +1,6 @@
 # A Server Action call that rejects shows the toast and unlocks the field
 
-Status: ready-for-agent
+Status: resolved
 
 Report: B6. Spec: `../spec.md`, "Settings dialog".
 
@@ -26,3 +26,7 @@ In a browser with the network set to Offline:
 - Changing the first name or the handle shows the error toast, restores the saved value and leaves the input editable.
 - Signing out a session, the other sessions, and from the account menu each show a toast and leave the page in place.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 1f393c3.

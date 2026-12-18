@@ -1,6 +1,6 @@
 # Small fixes with no visible change
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 03
 
 Each item's sketch and the verifier's corrections are under its id in `../report.md`. Where the corrections disagree with the sketch, the corrections win. Blocked by 03 only because several items touch `actions.ts` and `email-change.ts`.
@@ -45,3 +45,7 @@ S4 and R5 are in issue 07. S7 is in issue 09. R6 is in issue 08. S8, S9, X1, X2,
 
 - The B5 and B10 tests are in `src/test` and pass.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 1a19662, b98ecfe, 8f96eb6.

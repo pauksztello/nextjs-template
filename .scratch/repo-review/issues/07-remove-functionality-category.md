@@ -1,6 +1,6 @@
 # Remove the Functionality consent category and record the consent choices
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 06
 
 Report: W6, R5, S4, O3. Spec: `../spec.md`, "Consent".
@@ -24,3 +24,7 @@ Docs:
 
 - In a browser, the Privacy tab shows exactly Necessary and Measurement, and the banner shows the shortened texts in both languages.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 39996b7.

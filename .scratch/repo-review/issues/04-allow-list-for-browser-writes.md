@@ -1,6 +1,6 @@
 # One allow-list for what the browser may write over Better Auth's HTTP endpoints
 
-Status: ready-for-agent
+Status: resolved
 
 Report: K2, B2. Spec: `../spec.md`, "One rule for what the browser may write".
 
@@ -36,3 +36,7 @@ Tests in `src/test`, over HTTP with a session cookie:
 - `auth.api.updateUser({ name, image })` from server code still works.
 - The report's PROBE 2 and 2b (pasted under B2) pass.
 - `bun run test`, `bun lint` and `bun run build` pass.
+
+## Comments
+
+Resolved on `settings-code-send-limit` in 44c1de3.
