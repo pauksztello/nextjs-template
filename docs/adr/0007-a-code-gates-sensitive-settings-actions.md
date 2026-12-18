@@ -1,0 +1,17 @@
+# A code, not the session's age, gates sensitive settings actions
+
+Better Auth lets a session delete its account, unlink a sign-in method or list its account's sessions only if it signed in less than `session.freshAge` ago, one day by default. We set `freshAge: 0`, which turns that check off. What deleting the account, disconnecting Google and changing the email address ask for instead is a code from the account's inbox, emailed and checked by our Server Actions (`src/server/auth/user-code.ts`), on top of the session. A session is a day old or older most of the time, so the age check alone would refuse most people; the code proves the inbox whenever they ask.
+
+Better Auth's types call `freshAge: 0` "not recommended", and its docs advise against it unless deletion is verified another way. Here it is: nothing sensitive runs without a code, and the paths that relied on the age check are closed over HTTP.
+
+## Considered options
+
+- **Keep the default and sign in again with the code.** What was built first: the dialog emailed a sign-in code, and the action signed in a second time to get a fresh session. It left the earlier session alive and listed beside the new one, the email to confirm a deletion carried a code that also signed in, and listing sessions had to read Better Auth's internal adapter, because its own endpoint refused sessions older than a day.
+- **A short `freshAge`, such as 10 minutes.** Keeps the second sign-in and all it brings, and listing sessions would work for ten minutes after signing in.
+
+## Consequences
+
+- `/list-sessions`, `/unlink-account` and `/email-otp/verify-email` are in `disabledPaths`, and must stay there. Over HTTP the first two would answer any session, however old, and the third would let anyone who knows an email address use up a code sent to it. Server code calls them through `auth.api`, which `disabledPaths` doesn't touch.
+- Over HTTP only sign-in codes can be asked for or checked (`hooks.before`). Codes for settings actions are made and checked by Server Actions alone, which count how many they send per account.
+- A Better Auth release that guards a new endpoint with the age check would leave it open here. On an upgrade, look for new uses of `freshSessionMiddleware` and close their paths.
+- A test keeps a two-day-old session listing and signing out others (`src/test/sessions.test.ts`), and others keep the closed paths closed (`src/test/http-paths.test.ts`).

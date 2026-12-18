@@ -40,13 +40,18 @@ export const auth = betterAuth({
   // Signing in with a username needs a password, and accounts here have none.
   // Deleting goes through the settings dialog's Server Actions, which ask for a code first (src/server/auth/actions.ts).
   // So does changing the email address, whose actions also say when the new address is taken
-  // (src/server/auth/email-change.ts). These paths only close the HTTP routes: `auth.api` calls skip them
+  // (src/server/auth/email-change.ts). Listing sessions, unlinking and using up a code Better Auth guards only with
+  // the session's age, which `freshAge: 0` below turns off, so they're for our server alone too.
+  // These paths only close the HTTP routes: `auth.api` calls skip them
   disabledPaths: [
     "/sign-in/username",
     "/delete-user",
     "/delete-user/callback",
     "/email-otp/request-email-change",
     "/email-otp/change-email",
+    "/email-otp/verify-email",
+    "/list-sessions",
+    "/unlink-account",
   ],
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -64,10 +69,12 @@ export const auth = betterAuth({
   secondaryStorage,
   hooks: {
     // The sign-in form asks for sign-in codes only. Any other type, like the current address's code for changing
-    // the email address, our Server Actions make themselves: asked for here, it would replace one already sent
+    // the email address, our Server Actions make and check themselves: asked for here, it would replace one already
+    // sent, and checked here, it could be guessed at without the session
     before: createAuthMiddleware(async (ctx) => {
       if (
-        ctx.path === "/email-otp/send-verification-otp" &&
+        (ctx.path === "/email-otp/send-verification-otp" ||
+          ctx.path === "/email-otp/check-verification-otp") &&
         ctx.body?.type !== "sign-in"
       ) {
         throw new APIError("BAD_REQUEST", { message: "Invalid OTP type" });
@@ -162,6 +169,9 @@ export const auth = betterAuth({
     },
   },
   session: {
+    // Off: a code from the inbox, not how long ago the session signed in, is what deleting the account and
+    // disconnecting Google ask for (docs/adr/0007-a-code-gates-sensitive-settings-actions.md)
+    freshAge: 0,
     // Set by the `session.create` hook above, from Vercel's headers. Sessions live in Upstash only, so no columns
     additionalFields: {
       city: { type: "string", required: false, input: false },

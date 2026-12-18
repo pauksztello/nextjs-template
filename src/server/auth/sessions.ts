@@ -18,16 +18,13 @@ export type ListedSession = SessionDevice &
   };
 
 /**
- * The signed-in session and all of its user's, or `null` when signed out. Read from the adapter: Better Auth's
- * `listSessions` endpoint answers only sessions signed in within the last day (`freshAge`), which most aren't
+ * The signed-in session and all of its user's, or `null` when signed out. However long ago they signed in:
+ * `freshAge` is 0 (src/server/auth/index.ts)
  */
 async function userSessions(requestHeaders: Headers) {
   const current = await auth.api.getSession({ headers: requestHeaders });
   if (!current) return null;
-  const { internalAdapter } = await auth.$context;
-  // The adapter's type leaves out our additional fields, which the inferred one has
-  const sessions: (typeof auth.$Infer.Session.session)[] =
-    await internalAdapter.listSessions(current.user.id);
+  const sessions = await auth.api.listSessions({ headers: requestHeaders });
   return { current: current.session, sessions };
 }
 

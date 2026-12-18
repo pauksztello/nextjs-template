@@ -103,7 +103,7 @@ test("sessions signed in more than a day ago still list and sign out", async () 
   const email = newEmail();
   const laptop = await signIn(email);
   const phone = await signIn(email);
-  // Better Auth's own list wants a session from the last day, which most aren't
+  // Better Auth's own list wants a session from the last day unless `freshAge` is 0, as it must stay
   setSystemTime(Date.now() + 2 * 24 * 60 * 60 * 1000);
   try {
     const listed = await listSessions(laptop);
