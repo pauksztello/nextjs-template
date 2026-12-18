@@ -45,11 +45,7 @@ afterEach(() => {
 async function sendCurrentCode(session: Headers) {
   const current = await auth.api.getSession({ headers: session });
   if (!current) throw new Error("Not signed in");
-  return emailUserCode(
-    current.user,
-    "email-verification",
-    "confirm-email-change",
-  );
+  return emailUserCode(current.user, "confirm-email-change");
 }
 
 /** The code in the last email sent to `to` */

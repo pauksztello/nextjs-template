@@ -9,7 +9,7 @@ How to read it:
 - **Inferred** means read from the code paths, not run. **Not confirmed** means I couldn't settle it.
 - Where docs and source disagree, the source wins, and it says so.
 
-**What was built** differs from the recommendation below. One Server Action, `deleteAccountWithCode` in `src/server/auth/actions.ts`, signs in with the code and deletes in the same request, passing the new session's cookie to `deleteUser`. With no separate delete call, a short `freshAge` wasn't needed, so it stays at the default. `/delete-user` and `/delete-user/callback` are closed over HTTP with `disabledPaths`, and `auth.api.deleteUser` still works.
+**What was built** differs from the recommendation below. `sendDeletionCode` in `src/server/auth/actions.ts` emails a code that can't sign in, and `deleteAccountWithCode` checks it in place (`confirmUserCode` in `src/server/auth/user-code.ts`), then deletes in the same request with the session the browser already has. No second sign-in: `session.freshAge` is 0, so the code, not the session's age, is what deleting asks for (docs/adr/0007-a-code-gates-sensitive-settings-actions.md). `/delete-user` and `/delete-user/callback` are closed over HTTP with `disabledPaths`, and `auth.api.deleteUser` still works. An earlier version signed in again with a sign-in code to get a fresh session, which left a second session behind.
 
 ## Summary
 

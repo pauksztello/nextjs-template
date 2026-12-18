@@ -66,6 +66,11 @@
     "description": "Enter this code to delete your account. It works once and expires in 5 minutes.",
     "ignore": "If you didn't ask to delete your account, ignore this email and nothing will change."
   },
+  "DisconnectGoogleCodeEmail": {
+    "title": "Your code to disconnect Google on {host}",
+    "description": "Enter this code to disconnect Google from your account. It works once and expires in 5 minutes.",
+    "ignore": "If you didn't ask to disconnect Google, ignore this email and nothing will change."
+  },
   "SignInCodeEmail": {
     "title": "Your sign-in code for {host}",
     "description": "Enter this code to sign in. It works once and expires in 5 minutes.",
@@ -176,8 +181,9 @@
     "connectFailed": "Couldn't connect Google. Try again.",
     "disconnect": "Disconnect",
     "disconnectTitle": "Disconnect Google?",
-    "disconnectDescription": "You'll sign in with a code sent to {email}. You can connect Google again at any time.",
-    "codeSent": "You signed in a while ago, so confirm it's you: enter the code we sent to {email}.",
+    "disconnectDescription": "You'll sign in with a code sent to {email}.",
+    "codeSent": "Confirm it's you: enter the code we sent to {email}.",
+    "sendCode": "Email me a code",
     "disconnected": "Google disconnected"
   },
   "SessionsSettings": {

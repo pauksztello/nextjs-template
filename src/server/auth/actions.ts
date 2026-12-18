@@ -16,7 +16,7 @@ import {
   requestEmailChange,
 } from "@/server/auth/email-change";
 import { signOutOtherSessions, signOutSession } from "@/server/auth/sessions";
-import { codeErrorFor, emailUserCode } from "@/server/auth/user-code";
+import { confirmUserCode, emailUserCode } from "@/server/auth/user-code";
 
 /** Deleting the session cookie makes Next render the current page again, now signed out */
 export async function signOut() {
@@ -152,45 +152,18 @@ export async function checkHandle(
   }
 }
 
-// Deleting the account takes two calls from its dialog: sendDeletionCode, then deleteAccountWithCode.
-// Better Auth deletes only from a fresh session, and signing in with the code makes one, so deleting needs the inbox
-// as well as the session. Both are called from the server, which Better Auth's rate limit doesn't cover,
-// so emailUserCode counts the codes it sends. The code is a sign-in code: Better Auth has no type for deleting
-// or unlinking, and signing in with it (signInAgain) makes the fresh session they need
+// Deleting the account takes two calls from its dialog: sendDeletionCode, then deleteAccountWithCode. So deleting
+// needs the inbox as well as the session. Both are called from the server, which Better Auth's rate limit doesn't
+// cover, so emailUserCode counts the codes it sends (src/server/auth/user-code.ts)
 
-/** What starting an action that may need a code returns: `codeSent` when it emailed one, nothing when it's done */
+/** What starting an action that needs a code returns: `codeSent` when it emailed one, nothing when it's done */
 type CodeStart = { codeSent?: true; error?: CodeError };
 
 /** Emails the signed-in user a code to confirm deleting their account */
 export async function sendDeletionCode(): Promise<CodeStart> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  return emailUserCode(session.user, "sign-in", "delete-account");
-}
-
-/**
- * Signs in again with a code from an email, for what Better Auth does only from a fresh session: deleting, unlinking.
- * Uses up the code, and returns the new session's cookie as headers, as this request still carries the old one.
- * The browser gets the new cookie too
- */
-async function signInAgain(
-  { user, requestHeaders }: CurrentSession,
-  code: string,
-): Promise<{ headers: Headers } | { error: CodeError }> {
-  try {
-    const signIn = await auth.api.signInEmailOTP({
-      body: { email: user.email, otp: code },
-      headers: requestHeaders,
-      returnHeaders: true,
-    });
-    const cookie = signIn.headers
-      .getSetCookie()
-      .map((cookie) => cookie.split(";")[0])
-      .join("; ");
-    return { headers: new Headers({ cookie }) };
-  } catch (error) {
-    return { error: codeErrorFor(error) };
-  }
+  return emailUserCode(session.user, "delete-account");
 }
 
 /**
@@ -202,11 +175,11 @@ export async function deleteAccountWithCode(
 ): Promise<{ error?: CodeError }> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  const fresh = await signInAgain(session, code);
-  if ("error" in fresh) return fresh;
+  const confirmed = await confirmUserCode(session.user, code);
+  if (confirmed.error) return confirmed;
 
   try {
-    await auth.api.deleteUser({ body: {}, headers: fresh.headers });
+    await auth.api.deleteUser({ body: {}, headers: session.requestHeaders });
   } catch (error) {
     if (!isAPIError(error)) throw error;
     // The code is used up by now, so trying again needs a new one
@@ -217,54 +190,48 @@ export async function deleteAccountWithCode(
   return {};
 }
 
-// Disconnecting Google is like deleting: Better Auth unlinks only from a fresh session. So disconnectGoogle tries,
-// and when the sign-in is older than a day it emails a code instead, and disconnectGoogleWithCode finishes with it.
-// Neither renders the page again itself: unlinking drops the cached Google check, which does (forgetGoogleSignIn)
+// Disconnecting Google is like deleting: disconnectGoogle emails a code, and disconnectGoogleWithCode finishes with
+// it. Neither renders the page again itself: unlinking drops the cached Google check, which does (forgetGoogleSignIn)
 
-/** Unlinks Google with these headers' session, or says it needs a fresh one */
-async function unlinkGoogle(
-  sessionHeaders: Headers,
-): Promise<"done" | "notFresh"> {
+/** The signed-in user's Google sign-in method, if one is connected. Unlinking names it by its own ID, not Google's */
+async function googleAccount(sessionHeaders: Headers) {
   const accounts = await auth.api.listUserAccounts({ headers: sessionHeaders });
-  // Unlinking names the record by its own ID, not Google's. None when it's already gone, from another tab, say
-  const google = accounts.find((account) => account.providerId === "google");
-  if (!google) return "done";
-
-  try {
-    await auth.api.unlinkAccount({
-      body: { accountId: google.id },
-      headers: sessionHeaders,
-    });
-  } catch (error) {
-    if (isAPIError(error) && error.body?.code === "SESSION_NOT_FRESH") {
-      return "notFresh";
-    }
-    throw error;
-  }
-  return "done";
+  return accounts.find((account) => account.providerId === "google");
 }
 
 /**
- * Disconnects Google from the signed-in account, which can still sign in with an email code.
- * Signed in more than a day ago, it emails a sign-in code instead and returns `codeSent`: see disconnectGoogleWithCode
+ * Emails the signed-in user a code to confirm disconnecting Google: see disconnectGoogleWithCode.
+ * Done, with no code, when Google is disconnected already, from another tab, say
  */
 export async function disconnectGoogle(): Promise<CodeStart> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  if ((await unlinkGoogle(session.requestHeaders)) === "done") return {};
-  return emailUserCode(session.user, "sign-in", "sign-in");
+  if (!(await googleAccount(session.requestHeaders))) return {};
+  return emailUserCode(session.user, "disconnect-google");
 }
 
-/** Disconnects Google with the code disconnectGoogle sent, which signs in again to make the fresh session it needs */
+/**
+ * Disconnects Google from the signed-in account with the code disconnectGoogle sent. The account can still sign in
+ * with an email code
+ */
 export async function disconnectGoogleWithCode(
   code: string,
 ): Promise<{ error?: CodeError }> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  const fresh = await signInAgain(session, code);
-  if ("error" in fresh) return fresh;
+  const confirmed = await confirmUserCode(session.user, code);
+  if (confirmed.error) return confirmed;
 
-  if ((await unlinkGoogle(fresh.headers)) !== "done") {
+  const google = await googleAccount(session.requestHeaders);
+  if (!google) return {};
+  try {
+    await auth.api.unlinkAccount({
+      body: { accountId: google.id },
+      headers: session.requestHeaders,
+    });
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    // The code is used up by now, so trying again needs a new one
     return { error: "newCodeNeeded" };
   }
   return {};
@@ -313,12 +280,8 @@ function parseChange(pendingEmail: string, code: string) {
 export async function sendEmailChangeCode(): Promise<CodeStart> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  // The type Better Auth checks the current address's code under, with `verifyCurrentEmail`
-  return emailUserCode(
-    session.user,
-    "email-verification",
-    "confirm-email-change",
-  );
+  // Better Auth checks the current address's code as the same type emailUserCode makes, with `verifyCurrentEmail`
+  return emailUserCode(session.user, "confirm-email-change");
 }
 
 /** Checks the code from the current address, then emails one to `pendingEmail`, or says it already has an account */

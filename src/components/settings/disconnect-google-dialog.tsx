@@ -11,8 +11,8 @@ import {
 } from "@/server/auth/actions";
 
 /**
- * The Disconnect button of the Google row, opening a dialog, or a drawer on mobile, that asks first.
- * Signed in more than a day ago, Better Auth wants a fresh sign-in, so it asks for a code sent to `email` too
+ * The Disconnect button of the Google row, opening a dialog, or a drawer on mobile, that confirms it with a code
+ * sent to `email`
  */
 export function DisconnectGoogleDialog({ email }: { email: string }) {
   const t = useTranslations("SignInMethodsSettings");
@@ -28,7 +28,8 @@ export function DisconnectGoogleDialog({ email }: { email: string }) {
         confirm={disconnectGoogleWithCode}
         onDone={() => toast.add({ title: t("disconnected"), type: "success" })}
         codeSentText={t("codeSent", { email })}
-        submitLabel={t("disconnect")}
+        submitLabel={t("sendCode")}
+        confirmLabel={t("disconnect")}
         autoSubmit
       />
     </ResponsiveDialog>

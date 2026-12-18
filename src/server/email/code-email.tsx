@@ -8,6 +8,7 @@ import { EmailLayout } from "@/server/email/email-layout";
 const namespaces = {
   "sign-in": "SignInCodeEmail",
   "delete-account": "DeleteAccountCodeEmail",
+  "disconnect-google": "DisconnectGoogleCodeEmail",
   "confirm-email-change": "ConfirmEmailChangeCodeEmail",
   "pending-email-address": "PendingEmailAddressCodeEmail",
 } as const;
