@@ -2,7 +2,14 @@
 
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import type { PropsWithChildren, ReactElement } from "react";
+import {
+  createContext,
+  type PropsWithChildren,
+  type ReactElement,
+  useContext,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,7 +23,6 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
-  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -37,9 +43,17 @@ type Props = PropsWithChildren<{
   classNames?: { dialog?: string; dialogHeader?: string };
 }>;
 
+/** Whether the dialog around is a drawer, so its body and footer match the look it kept */
+const IsDrawerContext = createContext<boolean | undefined>(undefined);
+
+const subscribeToNothing = () => () => {};
+
 /**
  * A dialog on larger screens and a drawer on mobile. Every drawer is one height, so one opened from another covers it
- * exactly, and a form that grows a step doesn't resize it. The footer sits at its bottom
+ * exactly, and a form that grows a step doesn't resize it. The footer sits at its bottom.
+ *
+ * It keeps the look it opened with until it has closed: swapping one for the other would remount everything inside,
+ * so rotating a phone across the breakpoint would close it or reset its forms
  */
 export function ResponsiveDialog({
   title,
@@ -47,37 +61,75 @@ export function ResponsiveDialog({
   trigger,
   children,
   classNames,
+  onOpenChange,
+  onOpenChangeComplete,
   ...root
 }: Props) {
-  if (useIsMobile()) {
-    return (
-      <Drawer {...root}>
-        {trigger && <DrawerTrigger render={trigger} />}
-        <DrawerContent className="h-[80dvh]">
-          <DrawerHeader>
-            <DrawerTitle>{title}</DrawerTitle>
-            {description && (
-              <DrawerDescription>{description}</DrawerDescription>
-            )}
-          </DrawerHeader>
-          {children}
-        </DrawerContent>
-      </Drawer>
-    );
-  }
+  const isMobile = useIsMobile();
+  // Hydration sees `false` for mobile, so the look is only kept from after it
+  const hydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  // A trigger-opened one is open by its own state, so the look knows when it opens
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = root.open ?? ownOpen;
+  const [keptIsDrawer, setKeptIsDrawer] = useState<boolean>();
+  if (open && hydrated && keptIsDrawer === undefined) setKeptIsDrawer(isMobile);
+  const isDrawer = keptIsDrawer ?? isMobile;
+
+  const rootProps = {
+    ...root,
+    open,
+    onOpenChange: (open: boolean) => {
+      setOwnOpen(open);
+      onOpenChange?.(open);
+    },
+    // After the closing animation, so the next opening picks the look for the width then
+    onOpenChangeComplete: (open: boolean) => {
+      if (!open) setKeptIsDrawer(undefined);
+      onOpenChangeComplete?.(open);
+    },
+  };
 
   return (
-    <Dialog {...root}>
-      {trigger && <DialogTrigger render={trigger} />}
-      <DialogContent className={classNames?.dialog}>
-        <DialogHeader className={classNames?.dialogHeader}>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
+    <IsDrawerContext value={isDrawer}>
+      {isDrawer ? (
+        <Drawer {...rootProps}>
+          {trigger && <DrawerTrigger render={trigger} />}
+          <DrawerContent className="h-[80dvh]">
+            <DrawerHeader>
+              <DrawerTitle>{title}</DrawerTitle>
+              {description && (
+                <DrawerDescription>{description}</DrawerDescription>
+              )}
+            </DrawerHeader>
+            {children}
+          </DrawerContent>
+        </Drawer>
+      ) : (
+        <Dialog {...rootProps}>
+          {trigger && <DialogTrigger render={trigger} />}
+          <DialogContent className={classNames?.dialog}>
+            <DialogHeader className={classNames?.dialogHeader}>
+              <DialogTitle>{title}</DialogTitle>
+              {description && (
+                <DialogDescription>{description}</DialogDescription>
+              )}
+            </DialogHeader>
+            {children}
+          </DialogContent>
+        </Dialog>
+      )}
+    </IsDrawerContext>
   );
+}
+
+/** The look of the dialog around, or the one for the width outside one */
+function useIsDrawer() {
+  const isMobile = useIsMobile();
+  return useContext(IsDrawerContext) ?? isMobile;
 }
 
 /** What goes between the header and the footer. The dialog has padding of its own, the drawer doesn't */
@@ -85,9 +137,11 @@ export function ResponsiveDialogBody({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const isDrawer = useIsDrawer();
+
   return (
     <div
-      className={cn("flex flex-col gap-4 max-md:p-4", className)}
+      className={cn("flex flex-col gap-4", isDrawer && "p-4", className)}
       {...props}
     />
   );
@@ -103,16 +157,18 @@ export function ResponsiveDialogFooter({
   ...props
 }: React.ComponentProps<"div">) {
   const t = useTranslations("Dialog");
-  const isMobile = useIsMobile();
-  const Footer = isMobile ? DrawerFooter : DialogFooter;
-  const Close = isMobile ? DrawerClose : DialogClose;
+  const isDrawer = useIsDrawer();
+  const Footer = isDrawer ? DrawerFooter : DialogFooter;
 
   return (
     <Footer
-      className={cn(isMobile && "flex-col-reverse", className)}
+      className={cn(isDrawer && "flex-col-reverse", className)}
       {...props}
     >
-      <Close render={<Button variant="outline" />}>{t("cancel")}</Close>
+      {/* Also in the drawer: Base UI's Drawer.Close is Dialog.Close */}
+      <DialogClose render={<Button variant="outline" />}>
+        {t("cancel")}
+      </DialogClose>
       {children}
     </Footer>
   );
