@@ -13,7 +13,8 @@ function decoded(value: string | null) {
 
 /**
  * Where a request comes from, by Vercel's geolocation headers. Both `null` off Vercel, as in local dev.
- * Read from the headers, not `geolocation()` from `@vercel/functions`, whose docs don't say it decodes the city.
+ * Read from the headers by hand, not with `geolocation()` from `@vercel/functions`, so malformed values give `null`:
+ * it decodes the city too, but throws on a malformed one, and passes the country on unchecked.
  * DOCS: https://vercel.com/docs/headers/request-headers.md
  */
 export function sessionLocation(headers: Headers | undefined): SessionLocation {

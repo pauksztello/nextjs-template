@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { type PropsWithChildren, useEffect, useRef, useState } from "react";
 
 /** Pixels to scroll in one direction before the header reacts, so small jitters don't toggle it */
@@ -10,10 +9,7 @@ const SCROLL_THRESHOLD = 8;
  * Sticky header that slides away while scrolling down and comes back on scrolling up.
  * Only a transform animates, so the page isn't laid out again while the header moves
  */
-export function SiteHeader({
-  className,
-  children,
-}: PropsWithChildren<{ className?: string }>) {
+export function SiteHeader({ children }: PropsWithChildren) {
   const ref = useRef<HTMLElement>(null);
   const [hidden, setHidden] = useState(false);
 
@@ -46,10 +42,7 @@ export function SiteHeader({
       ref={ref}
       data-hidden={hidden || undefined}
       // Keyboard focus inside the header brings it back
-      className={cn(
-        "sticky top-0 z-50 flex h-(--header-height) items-center bg-background px-page transition-transform duration-300 ease-out motion-reduce:transition-none data-hidden:not-focus-within:-translate-y-full",
-        className,
-      )}
+      className="sticky top-0 z-50 flex h-(--header-height) items-center justify-between bg-background px-page transition-transform duration-300 ease-out motion-reduce:transition-none data-hidden:not-focus-within:-translate-y-full"
     >
       {children}
     </header>

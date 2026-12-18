@@ -11,7 +11,7 @@ const style = new Style(glyphs);
  */
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ file: string }> },
+  { params }: RouteContext<"/avatars/glyphs/[file]">,
 ) {
   const seed = glyphSeedFromFile((await params).file);
   if (!seed) {

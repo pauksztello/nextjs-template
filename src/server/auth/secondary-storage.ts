@@ -1,9 +1,8 @@
 import { Redis } from "@upstash/redis";
 import type { SecondaryStorage } from "better-auth";
 
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN,
+// From UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
+const redis = Redis.fromEnv({
   // Better Auth parses the stored JSON itself
   automaticDeserialization: false,
 });
@@ -23,9 +22,8 @@ export const secondaryStorage: SecondaryStorage = {
 
     return count;
   },
-  set: async (key, value, ttl) => {
-    await redis.set(prefix(key), value, ttl ? { ex: ttl } : undefined);
-  },
+  set: (key, value, ttl) =>
+    redis.set(prefix(key), value, ttl ? { ex: ttl } : undefined),
   delete: async (key) => {
     await redis.del(prefix(key));
   },

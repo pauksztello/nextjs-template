@@ -23,12 +23,6 @@ export const sendEmailChangedEmail = async ({
   newEmail,
   locale,
 }: Props) => {
-  // No emails from development: the notice is in the terminal running `bun dev`
-  if (process.env.NODE_ENV === "development") {
-    console.log(`Email changed notice for ${to}: now ${newEmail}`);
-    return;
-  }
-
   const t = await getTranslations({ locale, namespace: "EmailChangedEmail" });
   const title = t("title", { host: process.env.NEXT_PUBLIC_HOST });
   const description = t("description", { email: maskEmail(newEmail) });

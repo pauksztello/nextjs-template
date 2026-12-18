@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Suspense, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { GoogleLogo } from "@/components/auth/google-logo";
 import { DisconnectGoogleDialog } from "@/components/settings/disconnect-google-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -39,10 +39,7 @@ export function GoogleSignInMethod({
         <FieldDescription className="nth-last-2:mt-0">
           {connected ? t("googleConnected") : t("googleNotConnected")}
         </FieldDescription>
-        {/* Reads the URL, so it can't be part of the page's static shell */}
-        <Suspense>
-          <ConnectError email={email} />
-        </Suspense>
+        <ConnectError email={email} />
       </FieldContent>
       {connected ? (
         <DisconnectGoogleDialog email={email} />
