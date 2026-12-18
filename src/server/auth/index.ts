@@ -13,20 +13,11 @@ import { isAllowedHandle } from "@/server/auth/handle-check";
 import { mailboxTaken } from "@/server/auth/mailbox-taken";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
 import { sessionLocation } from "@/server/auth/session-location";
-import { forgetGoogleSignIn } from "@/server/auth/sign-in-methods";
 import { generateUsername } from "@/server/auth/username";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/auth-schema";
 import { sendCodeEmail } from "@/server/email/code-email";
 import { trustedOrigins } from "@/server/trusted-origins";
-
-/** Drops the cached Google check when Google is linked or unlinked: from the callback, settings or a sign-up */
-async function onGoogleAccountChange(account: {
-  providerId: string;
-  userId: string;
-}) {
-  if (account.providerId === "google") forgetGoogleSignIn(account.userId);
-}
 
 /**
  * What a browser may send in the body of the two HTTP paths that write to a user. Everything else about a user (names,
@@ -134,11 +125,6 @@ export const auth = betterAuth({
           data: sessionLocation(context?.headers ?? context?.request?.headers),
         }),
       },
-    },
-    // Linking and unlinking Google, from the callback, settings or a sign-up, so the Sign-in methods row shows it at once
-    account: {
-      create: { after: onGoogleAccountChange },
-      delete: { after: onGoogleAccountChange },
     },
   },
   user: {

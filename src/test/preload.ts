@@ -9,10 +9,6 @@ process.env.NEXT_PUBLIC_ORIGIN = "http://localhost:3000";
 process.env.GOOGLE_CLIENT_ID = "test.apps.googleusercontent.com";
 process.env.GOOGLE_CLIENT_SECRET = "test";
 
-// `revalidateTag()` needs a request Next is serving, and there's no Next cache here to drop anything from
-const nextCache = await import("next/cache");
-mock.module("next/cache", () => ({ ...nextCache, revalidateTag: () => {} }));
-
 // `after()` needs a request Next is serving too. Here background work just runs
 const nextServer = await import("next/server");
 mock.module("next/server", () => ({

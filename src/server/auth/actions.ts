@@ -195,7 +195,7 @@ export async function deleteAccountWithCode(
 }
 
 // Disconnecting Google is like deleting: disconnectGoogle emails a code, and disconnectGoogleWithCode finishes with
-// it. Neither renders the page again itself: unlinking drops the cached Google check, which does (forgetGoogleSignIn)
+// it. Each renders the page again once Google is gone, so the Sign-in methods row shows it
 
 /** The signed-in user's Google sign-in method, if one is connected. Unlinking names it by its own ID, not Google's */
 async function googleAccount(sessionHeaders: Headers) {
@@ -210,8 +210,11 @@ async function googleAccount(sessionHeaders: Headers) {
 export async function disconnectGoogle(): Promise<CodeStart> {
   const session = await currentSession();
   if (!session) return { error: "error" };
-  if (!(await googleAccount(session.requestHeaders))) return {};
-  return emailUserCode(session.user, "disconnect-google");
+  if (await googleAccount(session.requestHeaders)) {
+    return emailUserCode(session.user, "disconnect-google");
+  }
+  refresh();
+  return {};
 }
 
 /**
@@ -227,17 +230,20 @@ export async function disconnectGoogleWithCode(
   if (confirmed.error) return confirmed;
 
   const google = await googleAccount(session.requestHeaders);
-  if (!google) return {};
-  try {
-    await auth.api.unlinkAccount({
-      body: { accountId: google.id },
-      headers: session.requestHeaders,
-    });
-  } catch (error) {
-    if (!isAPIError(error)) throw error;
-    // The code is used up by now, so trying again needs a new one
-    return { error: "newCodeNeeded" };
+  if (google) {
+    try {
+      await auth.api.unlinkAccount({
+        body: { accountId: google.id },
+        headers: session.requestHeaders,
+      });
+    } catch (error) {
+      if (!isAPIError(error)) throw error;
+      // The code is used up by now, so trying again needs a new one
+      return { error: "newCodeNeeded" };
+    }
   }
+
+  refresh();
   return {};
 }
 
