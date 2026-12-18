@@ -1,6 +1,6 @@
 # Local stand-ins for Neon and Upstash. Start with `bun db:up`, which `bun dev` runs first.
 # Data lives in .data/ (git-ignored). Delete it to start over: `bun db:reset`.
-name: nextjs-template
+name: cathoclesia
 
 services:
   postgres:

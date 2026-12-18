@@ -173,7 +173,7 @@ Swapping in `ioredis` or Bun's Redis client when `NODE_ENV=development` would dr
 ### `compose.yaml`
 
 ```yaml
-name: nextjs-template
+name: cathoclesia
 
 services:
   postgres:

@@ -62,7 +62,7 @@ export default async function RootLayout({
                   {/* Base UI: popups render after this, so they always show above the page */}
                   <div className="isolate">
                     <SiteHeader className="justify-between bg-background">
-                      <h1>Acme Inc.</h1>
+                      <h1>Cathoclesia</h1>
                       <div className="flex items-center">
                         <LanguageSwitcher />
                         <ThemeSwitcher />
