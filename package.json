@@ -21,7 +21,7 @@
     "test": "bun --env-file=.env.local test"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@better-auth/drizzle-adapter": "^1.7.30",
     "@c15t/backend": "^3.3.0",
     "@c15t/integrations": "^3.3.0",
@@ -51,7 +51,7 @@
     "react-dom": "^19.3.1",
     "react-easy-crop": "^6.2.5",
     "react-email": "^6.11.21",
-    "resend": "^6.48.0",
+    "resend": "^6.49.0",
     "shadcn": "^4.24.1",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"
