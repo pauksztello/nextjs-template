@@ -123,6 +123,27 @@ test("another spelling of a Gmail address that has an account is taken too, with
   expect(sentCodes.filter((sent) => sent.to === respelled)).toHaveLength(0);
 });
 
+test("a mailbox another account takes between the two codes is answered as taken, not thrown", async () => {
+  const name = `email.change.${crypto.randomUUID().slice(0, 8)}`;
+  const pending = `${name}@gmail.com`;
+  const otherSpelling = `${name.replaceAll(".", "")}@gmail.com`;
+  emails.push(pending, otherSpelling);
+  const current = newEmail();
+  const session = await signIn(current);
+
+  await sendCurrentCode(session);
+  expect(
+    await requestEmailChange(session, pending, lastCodeTo(current)),
+  ).toEqual({});
+  // Another spelling of the pending mailbox signs up before its code is entered
+  await signIn(otherSpelling);
+
+  expect(
+    await confirmEmailChange(session, pending, lastCodeTo(pending)),
+  ).toEqual({ error: "spellingTaken" });
+  expect(await sessionEmail(session)).toBe(current);
+});
+
 test("a Gmail address can be changed to another spelling of itself", async () => {
   const name = `email.change.${crypto.randomUUID().slice(0, 8)}`;
   const current = `${name}@gmail.com`;

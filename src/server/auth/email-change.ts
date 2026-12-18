@@ -46,6 +46,10 @@ export async function confirmEmailChange(
   const current = await auth.api.getSession({ headers: requestHeaders });
   if (!current) return { error: "error" };
   const { email, locale } = current.user;
+  // Another spelling of the mailbox may have signed up since requestEmailChange checked it
+  if (await mailboxTaken(pendingEmail, current.user.id)) {
+    return { error: "spellingTaken" };
+  }
 
   try {
     await auth.api.changeEmailEmailOTP({

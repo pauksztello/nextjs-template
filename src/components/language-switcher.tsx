@@ -35,6 +35,8 @@ export function LanguageSwitcher() {
           event.preventDefault();
           return;
         }
+        // The page is prerendered, so its query, like the sign-in page's `?next=`, joins the link only now
+        event.currentTarget.search = window.location.search;
         startSwitching(target, {
           // A modifier opens the page in a new tab or window, and this one stays as it is
           inThisTab: !(
