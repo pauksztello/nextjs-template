@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "a5162613-cb8f-42f7-8948-9aff01773a7d",
+  "id": "d771b82a-3afa-4fb1-880e-237a630d43ff",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -40,26 +40,9 @@
         "n|rel|public.users",
         "n|type|public.users",
         "n|rel|public.users_pkey",
-        "n|rel|public.users_email_key"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "posts"
-      ],
-      "writes": [
-        "s|tbl|public.posts",
-        "n|tbl|public.posts",
-        "e|tbl|public.posts",
-        "n|rel|public.posts",
-        "n|type|public.posts",
-        "n|rel|public.posts_pkey"
+        "n|rel|public.users_email_key",
+        "n|rel|public.users_username_key",
+        "n|rel|public.users_email_canonical_key"
       ],
       "reads": [
         "n|sch|public"
@@ -86,26 +69,6 @@
       ]
     },
     {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "posts",
-        "posts_author_id_index"
-      ],
-      "writes": [
-        "s|idx|public.posts_author_id_index",
-        "n|idx|public.posts_author_id_index",
-        "e|idx|public.posts_author_id_index",
-        "n|rel|public.posts_author_id_index"
-      ],
-      "reads": [
-        "n|tbl|public.posts",
-        "n|sch|public",
-        "n|col|public.posts.author_id"
-      ]
-    },
-    {
       "statementType": "create_fk",
       "statementTarget": [
         "table",
@@ -127,29 +90,6 @@
         "n|col|public.users.id",
         "e|uniqueness|public.users.id"
       ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "posts"
-      ],
-      "writes": [
-        "s|fk|public.posts.posts_author_id_users_id_fkey",
-        "n|fk|public.posts.posts_author_id_users_id_fkey",
-        "e|fk|public.posts.posts_author_id_users_id_fkey",
-        "n|con|public.posts.posts_author_id_users_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.posts",
-        "n|sch|public",
-        "n|tbl|public.users",
-        "n|sch|public",
-        "n|col|public.posts.author_id",
-        "n|col|public.users.id",
-        "e|uniqueness|public.users.id"
-      ]
     }
   ],
   "ddl": [
@@ -162,12 +102,6 @@
     {
       "schema": "public",
       "name": "users",
-      "isRlsEnabled": false,
-      "entityType": "tables"
-    },
-    {
-      "schema": "public",
-      "name": "posts",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -434,64 +368,51 @@
     {
       "schema": "public",
       "table": "users",
+      "name": "username",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "email_canonical",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "last_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
       "name": "locale",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": "'en'",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "posts",
-      "name": "id",
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "posts",
-      "name": "title",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "posts",
-      "name": "author_id",
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "posts",
-      "name": "created_at",
-      "type": "timestamp",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -518,48 +439,11 @@
     },
     {
       "schema": "public",
-      "table": "posts",
-      "name": "posts_author_id_index",
-      "nameExplicit": false,
-      "columns": [
-        {
-          "value": "author_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "entityType": "indexes"
-    },
-    {
-      "schema": "public",
       "table": "accounts",
       "name": "accounts_user_id_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "user_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "entityType": "fks"
-    },
-    {
-      "schema": "public",
-      "table": "posts",
-      "name": "posts_author_id_users_id_fkey",
-      "nameExplicit": false,
-      "columns": [
-        "author_id"
       ],
       "schemaTo": "public",
       "tableTo": "users",
@@ -592,21 +476,33 @@
     },
     {
       "schema": "public",
-      "table": "posts",
-      "name": "posts_pkey",
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "schema": "public",
       "table": "users",
       "name": "users_email_key",
       "nameExplicit": false,
       "columns": [
         "email"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_username_key",
+      "nameExplicit": false,
+      "columns": [
+        "username"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_email_canonical_key",
+      "nameExplicit": false,
+      "columns": [
+        "email_canonical"
       ],
       "nullsNotDistinct": false,
       "entityType": "uniques"

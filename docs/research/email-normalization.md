@@ -66,7 +66,7 @@ Everything is a full-string `toLowerCase()` (JavaScript's locale-independent Uni
 
 ## 4. What this app does
 
-- **Schema:** `email: text("email").notNull().unique()` (`src/server/db/auth-schema.ts:14`); the migration has `"email" text NOT NULL UNIQUE` (`drizzle/20261215145228_illegal_lord_hawal/migration.sql`). Byte-wise uniqueness: `A@x.com` and `a@x.com` could both exist if anything wrote around Better Auth (Inferred). Nothing does today.
+- **Schema:** `email: text("email").notNull().unique()` (`src/server/db/auth-schema.ts:14`); the migration has `"email" text NOT NULL UNIQUE` (the first migration, since replaced by `drizzle/20261218004850_init/migration.sql`). Byte-wise uniqueness: `A@x.com` and `a@x.com` could both exist if anything wrote around Better Auth (Inferred). Nothing does today.
 - **Validation:** `emailAddress = z.email().max(254)` (`src/lib/email-address.ts:4`), used by the change-email dialog and actions (`src/components/settings/change-email-dialog.tsx:86-87`, `src/server/auth/actions.ts:320`).
 - **Trimming:** the change-email dialog trims and lowercases (`change-email-dialog.tsx:87`). The sign-in form sends `formData.get("email")` raw (`src/components/auth/sign-in-form.tsx:62`), but its input is `type="email"` (`:151`), and the HTML spec's sanitization for that type strips newlines and leading and trailing whitespace (Docs, WHATWG HTML, Email state). A direct API call with spaces fails Better Auth's `z.email()` (Source, regex has no whitespace).
 - **Taken-address check** on change: `findUserByEmail(pendingEmail.toLowerCase())` (`src/server/auth/email-change.ts:42`). Exact match only, so moving to `jdoe@gmail.com` while another account holds `j.doe@gmail.com` is allowed (Inferred).

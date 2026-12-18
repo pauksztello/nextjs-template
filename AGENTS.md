@@ -16,6 +16,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+## Deployment
+
+There is no production database yet: only the local one from `compose.yaml`. Nothing needs a data migration or a backfill, and a change to the schema may replace the migration history with one initial migration (`bun db:generate --name init` after emptying `drizzle/`), with `bun db:reset` locally.
+
 ## Agent skills
 
 ### Issue tracker

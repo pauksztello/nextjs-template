@@ -13,4 +13,4 @@ Gmail documents that dots and a `+tag` in an address don't change the mailbox, a
 
 - Someone who signs up as `j.doe@gmail.com` and later types `jdoe@gmail.com` is told this inbox already has an account under another spelling, after entering the code.
 - "Continue with Google" whose Gmail is spelled differently from an email-code account's is refused with the same message, as connecting it from settings already was (ADR 0005: Google's email must match). Changing the email address to Google's spelling, which is allowed, makes both work.
-- Two existing accounts on one Gmail mailbox make the backfill migration fail on their unique `email_canonical`, so one must be merged or renamed first. The local database had none.
+- `email_canonical` is unique, so accounts that already exist need it filled in before the column can hold them. There were none outside development when it was added, and the migration history later started again from one initial migration, so no backfill is kept.

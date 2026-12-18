@@ -71,7 +71,7 @@ The glossary is already done: **Handle** and **Code** added, the Avoid lines of 
 - **W8**: `sessionLocation` keeps its guards; only its comment is corrected.
 - **R7**: `useCountdown` stays.
 - **C2**: the change-email dialog keeps its shape.
-- **B12** as a code change: the migration ran and stays as it ran. See issue 15 for the data check.
+- **B12** as a code change. The backfill is gone with the old migrations, and there is no production database, so issue 15 is closed.
 - **X2**: moot, the demo components are deleted.
 
 ## Issues
@@ -92,4 +92,4 @@ The glossary is already done: **Handle** and **Code** added, the Avoid lines of 
 | 12  | `hasGoogleSignIn` as a plain query                            | 03         |
 | 13  | Remove the template scaffolding                               |            |
 | 14  | Research notes: what was built                                | 03, 07     |
-| 15  | Production check for refused handles and bad names            | 04         |
+| 15  | Production check (wontfix: no production database)            | 04         |

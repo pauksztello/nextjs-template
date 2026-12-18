@@ -1,7 +1,9 @@
 # Check production for refused handles and bad names
 
-Status: ready-for-human
+Status: wontfix
 Blocked by: 04
+
+There is no production database yet, and the migration history was started again from one initial migration with no backfills, so there is nothing to check. Accounts start with a handle from `generateUsername`, and names pass `httpBodyKeys` and the profile action.
 
 Report: B12, B2. Needs the owner's go-ahead for a production database connection, so it is not for an unattended agent.
 
