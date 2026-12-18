@@ -126,8 +126,8 @@ export function ResponsiveDialog({
   );
 }
 
-/** The look of the dialog around, or the one for the width outside one */
-function useIsDrawer() {
+/** Whether the dialog around is a drawer: the look it kept since it opened, or the one for the width outside one */
+export function useIsDrawer() {
   const isMobile = useIsMobile();
   return useContext(IsDrawerContext) ?? isMobile;
 }
