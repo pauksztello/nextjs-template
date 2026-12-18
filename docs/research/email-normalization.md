@@ -8,6 +8,8 @@ How to read it:
 - **Source** means read in installed code or an RFC. **Docs** means a first-party page (provider help, library docs). **Inferred** means reasoned from those, not run or documented.
 - Only providers' own pages are cited for provider behaviour. Where a provider says nothing, the text says so.
 
+**What was built** is option B in section 8, for Gmail only (docs/adr/0006-gmail-addresses-compared-canonically.md). Each user has `email_canonical`, made by `canonicalEmail` in `src/lib/canonical-email.ts`: the address lowercased, and for gmail.com and googlemail.com also without dots or a `+tag`, on gmail.com. It is unique and used only to tell accounts apart. The email address is stored, shown and mailed as the person typed it. A new account whose mailbox already has an account is refused, from an email code or Google alike (`user.validateUserInfo` in `src/server/auth/index.ts`, with `mailboxTaken` in `src/server/auth/mailbox-taken.ts`), and so is an email change to another person's mailbox. So the statements about "today" below describe the app before this was built: `J.Doe@gmail.com` and `jdoe@gmail.com` are now one account. The open decisions at the end were settled there: duplicates were judged worth preventing, only Gmail gets a canonical rule, a match is refused rather than signed in to the other account, and no `lower(email)` index or `citext` was added, since `email_canonical` is lowercase and unique.
+
 ## Summary
 
 - **The standards say: don't guess.** The local part is case-sensitive and means whatever the receiving domain says it means. Only the domain is case-insensitive. There is no standard equivalence for dots or `+` tags (Source, RFC 5321 §2.3.11, §2.4; RFC 5233 §4).

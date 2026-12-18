@@ -8,6 +8,8 @@ How to read it:
 - **Docs** claims link to official documentation or specs. **Source** claims link to code.
 - **Inferred** and **not confirmed** are marked as such.
 
+None of `native-select`, `toggle`, `checkbox` and `combobox` is in `src/components/ui` now: `native-select.tsx` was removed after this was written, and the other three were never added. Where the text below names them as our files, read them as shadcn's.
+
 ## Summary
 
 - **The problem:** our components switch on **width** (`text-base md:text-sm`) but not on **input type**. A tablet is wide and touch, a laptop is wide and mouse, so width can't tell them apart. The CSS feature that can is `pointer: coarse` / `any-pointer: coarse` ([Media Queries 4](https://www.w3.org/TR/mediaqueries-4/#mf-interaction)).

@@ -31,7 +31,7 @@ From `src/server/db/index.ts`, `src/server/env.ts`, `drizzle.config.ts`, `src/se
 Redis commands used: `GET`, `GETDEL`, `SET … EX`, `DEL`, and a transaction (`multi()` → `POST /multi-exec`) holding `INCR` and `EXPIRE … NX`.
 
 - `@upstash/redis` sends `multi().exec()` to the `/multi-exec` endpoint and `pipeline()` to `/pipeline` (source: `node_modules/@upstash/redis/src/pkg/pipeline.ts`, line 357).
-- It accepts `http://` as well as `https://` URLs (source: `src/pkg/http.ts`, line 162). `z.url()` in `env.ts` also accepts `http://localhost:8079`.
+- It accepts `http://` as well as `https://` URLs (source: `src/pkg/http.ts`, line 162). `z.url()` in `env.ts` also accepts `http://localhost:8080`.
 - `EXPIRE`'s `NX` option exists "since 7.0.0" ([Redis docs](https://redis.io/docs/latest/commands/expire/)). Upstash supports the Redis protocol up to 8.4 ([Upstash compatibility](https://upstash.com/docs/redis/overall/rediscompatibility.md)).
 - c15t adds `-c search_path=<schema>` as a startup option to its URL (source: `node_modules/@c15t/backend/dist/db/connect.js`, line 33).
 
@@ -170,79 +170,7 @@ Swapping in `ioredis` or Bun's Redis client when `NODE_ENV=development` would dr
 
 ## 4. Recommended workflow
 
-### `compose.yaml`
-
-```yaml
-name: cathoclesia
-
-services:
-  postgres:
-    image: postgres:18-alpine # match Neon's major version
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: app
-    volumes:
-      - postgres:/var/lib/postgresql # 18+ path, not .../data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
-      interval: 2s
-      timeout: 3s
-      retries: 15
-
-  redis:
-    image: redis:8.4-alpine # EXPIRE NX needs 7.0+, Upstash speaks 8.4
-
-  srh:
-    image: hiett/serverless-redis-http:0.0.10
-    ports:
-      - "8079:80"
-    environment:
-      SRH_MODE: env
-      SRH_TOKEN: local_dev_token
-      SRH_CONNECTION_STRING: redis://redis:6379
-      SRH_MAX_CONNECTIONS: 50 # parallel multi() calls, see SRH issue #25
-    depends_on:
-      - redis
-
-volumes:
-  postgres:
-```
-
-Not tested. Sources: [Upstash's compose example](https://upstash.com/docs/redis/sdks/ts/developing.md), [postgres image](https://hub.docker.com/_/postgres). SRH opens its Redis connection on the first command, so there is no start-up race ([Upstash docs](https://upstash.com/docs/redis/sdks/ts/developing.md)). Redis has no volume, so local sessions and sign-in codes vanish when the container is recreated (inferred). That is acceptable for development.
-
-### `.env.local`
-
-```dotenv
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/app
-DATABASE_URL_UNPOOLED=postgresql://postgres:postgres@localhost:5432/app
-UPSTASH_REDIS_REST_URL=http://localhost:8079
-UPSTASH_REDIS_REST_TOKEN=local_dev_token
-```
-
-These are local-only values, not secrets. If Postgres.app or Homebrew Postgres already uses 5432, map `"5433:5432"` and change the port in both URLs.
-
-### Day to day
-
-```bash
-docker compose up -d --wait     # start, wait for the health check
-bun db:migrate                  # drizzle-kit, uses DATABASE_URL_UNPOOLED
-bun consent:migrate             # c15t tables in the c15t schema
-bun dev
-docker compose stop             # data is kept
-```
-
-### Reset
-
-```bash
-docker compose down -v          # removes containers and the postgres volume
-docker compose up -d --wait
-bun db:migrate && bun consent:migrate
-```
-
-Named volumes are kept by `down` and removed only with `-v` ([Docker docs](https://docs.docker.com/reference/cli/docker/compose/down/)). To clear only Redis: `docker compose exec redis redis-cli FLUSHALL` (inferred).
+The setup that was built lives in `compose.yaml`, `.env.example` and the `db:*` scripts in `package.json`, and differs from the sketch that stood here: SRH listens on port 8080 with the token `local`, Postgres and Redis keep their data in `.data/` instead of a named volume, Redis saves snapshots so sessions survive a restart, and `bun db:reset` deletes `.data/` to start over.
 
 ### Before merging
 
