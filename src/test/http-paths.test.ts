@@ -86,3 +86,63 @@ test("only a sign-in code can be checked over HTTP", async () => {
   });
   expect(checked.ok).toBe(true);
 });
+
+const sessionUser = async (session: Headers) =>
+  (await auth.api.getSession({ headers: session }))?.user;
+
+test("over HTTP a session can change its account's language, and nothing else", async () => {
+  const session = await signIn(newEmail(), { locale: "en" });
+  const before = await sessionUser(session);
+
+  for (const body of [
+    { name: "   " },
+    { lastName: "x".repeat(50_000) },
+    { username: "someone_else" },
+    { image: "https://example.com/any.png" },
+    { locale: "pl", name: "Maria" },
+  ]) {
+    expect((await request("/update-user", body, session)).status).toBe(400);
+  }
+  expect(await sessionUser(session)).toEqual(before);
+
+  expect((await request("/update-user", { locale: "pl" }, session)).ok).toBe(
+    true,
+  );
+  expect(await sessionUser(session)).toMatchObject({ locale: "pl" });
+});
+
+test("our own server can still change a name and an avatar", async () => {
+  const session = await signIn(newEmail());
+
+  await auth.api.updateUser({
+    body: { name: "Maria", image: "/avatars/glyphs/abc.svg" },
+    headers: session,
+  });
+
+  expect(await sessionUser(session)).toMatchObject({
+    name: "Maria",
+    image: "/avatars/glyphs/abc.svg",
+  });
+});
+
+test("signing up takes an email address, a code and a language, and refuses anything else without using up the code", async () => {
+  const email = newEmail();
+  const otp = await auth.api.createVerificationOTP({
+    body: { email, type: "sign-in" },
+  });
+
+  const refused = await request("/sign-in/email-otp", {
+    email,
+    otp,
+    name: "n".repeat(50_000),
+    image: "https://example.com/any.png",
+  });
+  expect(refused.status).toBe(400);
+
+  const signedUp = await request("/sign-in/email-otp", {
+    email,
+    otp,
+    locale: "pl",
+  });
+  expect(signedUp.ok).toBe(true);
+});

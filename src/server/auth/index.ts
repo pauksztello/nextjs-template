@@ -28,6 +28,16 @@ async function onGoogleAccountChange(account: {
   if (account.providerId === "google") forgetGoogleSignIn(account.userId);
 }
 
+/**
+ * What a browser may send in the body of the two HTTP paths that write to a user. Everything else about a user (names,
+ * handle, avatar) changes only through our Server Actions, which check what they set, so a field added later is
+ * closed here until it's listed. `/update-user` is open for the language switcher, `/sign-in/email-otp` signs up
+ */
+const httpBodyKeys: Record<string, string[] | undefined> = {
+  "/update-user": ["locale"],
+  "/sign-in/email-otp": ["email", "otp", "locale"],
+};
+
 /** Whether the server has Google's credentials. Without them there's no Google sign-in, as on Vercel previews */
 const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } =
   process.env;
@@ -79,13 +89,23 @@ export const auth = betterAuth({
       ) {
         throw new APIError("BAD_REQUEST", { message: "Invalid OTP type" });
       }
+
+      // Over HTTP only: our own `auth.api` calls come with no request
+      const allowed = httpBodyKeys[ctx.path];
+      if (
+        allowed &&
+        ctx.request &&
+        Object.keys(ctx.body ?? {}).some((key) => !allowed.includes(key))
+      ) {
+        throw new APIError("BAD_REQUEST", { message: "Invalid body" });
+      }
     }),
   },
   databaseHooks: {
     user: {
       create: {
         // Runs after the username plugin's own hook, which then has nothing to check. So the handle is valid and free here.
-        // Signing up takes an `image` too, like Google's picture; new accounts start with none, as only our Server Actions set it
+        // Google signs up with its picture as `image`; new accounts start with none, as only our Server Actions set it
         before: async (user) => ({
           data: {
             ...user,
@@ -96,13 +116,7 @@ export const auth = betterAuth({
         }),
       },
       update: {
-        // `/update-user` stays open over HTTP for the language switcher, and would take any `image`.
-        // So only our Server Actions set it, which check what they set: their `auth.api` calls come with no request.
-        // Server code that calls `auth.api.updateUser` with an `image` must check it the same way
-        before: async (user, context) => {
-          if (user.image !== undefined && context?.request) {
-            throw new APIError("BAD_REQUEST", { message: "Invalid image" });
-          }
+        before: async (user) => {
           // A changed email address, from src/server/auth/email-change.ts, which checked its mailbox is free
           if (typeof user.email === "string") {
             return {
