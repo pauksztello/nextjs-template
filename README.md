@@ -1,6 +1,6 @@
-# Next.js template
+# Cathoclesia
 
-My starting point for new Next.js projects.
+The Cathoclesia website, built with Next.js.
 
 ## What's included
 
@@ -9,36 +9,33 @@ My starting point for new Next.js projects.
 - **English and Polish** with [next-intl](https://next-intl.dev)
 - **Database**: Postgres on [Neon](https://neon.com) with [Drizzle](https://orm.drizzle.team)
 - **Sign-in codes by email** with [Better Auth](https://www.better-auth.com), with sessions in [Upstash Redis](https://upstash.com)
+- **Google sign-in**, on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set, and connected or disconnected in settings
+- **Account settings**: name, handle, avatar (a photo in [Vercel Blob](https://vercel.com/docs/vercel-blob), re-encoded with [sharp](https://sharp.pixelplumbing.com), or a [DiceBear](https://www.dicebear.com) glyph), changing the email address with a code from each address, the sessions you're signed in with, sign-in methods, and deleting the account. Deleting the account and disconnecting Google are confirmed with a code by email
 - **Emails** with [Resend](https://resend.com) and [React Email](https://react.email)
 - **Cookie consent** with [c15t](https://c15t.com), which loads Google Analytics only once the visitor's region allows it: after they accept in Europe, Switzerland, Québec and where the location is unknown
 - **Visits and page speed** with [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights), which don't wait for consent. Enable both in the Vercel dashboard
 - **URL state** with [nuqs](https://nuqs.dev)
 - Sitemap, robots.txt and security headers
 - Environment variables checked with [Zod](https://zod.dev), and linting with [Biome](https://biomejs.dev)
+- **Tests** with Bun's test runner, against the local Postgres and Redis
 
 The sign-in page at `/sign-in` also creates accounts. Links to it open the same form in a modal.
 
-## Start a new project
+## Run it locally
 
-1. Create a repository from this template and clone it:
-
-   ```bash
-   gh repo create my-app --template pauksztello/nextjs-template --private --clone
-   ```
-
-2. Install the packages with [Bun](https://bun.sh):
+1. Install the packages with [Bun](https://bun.sh):
 
    ```bash
    bun install
    ```
 
-3. Copy `.env.example` to `.env.local`. The database and Redis values already point at the local containers. Fill in the rest:
+2. Copy `.env.example` to `.env.local`. The database and Redis values already point at the local containers. Fill in the rest:
 
    ```bash
    cp .env.example .env.local
    ```
 
-4. Start [Docker](https://docs.docker.com/get-started/get-docker/), or [OrbStack](https://orbstack.dev) on a Mac. Then start the site at [localhost:3000](http://localhost:3000):
+3. Start [Docker](https://docs.docker.com/get-started/get-docker/), or [OrbStack](https://orbstack.dev) on a Mac. Then start the site at [localhost:3000](http://localhost:3000):
 
    ```bash
    bun dev
@@ -46,7 +43,7 @@ The sign-in page at `/sign-in` also creates accounts. Links to it open the same 
 
    This first starts Postgres and Redis in Docker and applies every migration (`bun db:up`).
 
-In development, sign-in codes are printed in the terminal instead of emailed.
+In development, emails are printed in the terminal instead of sent.
 
 ### Open it from other devices
 
@@ -68,45 +65,46 @@ In development, sign-in codes are printed in the terminal instead of emailed.
 
 Their data lives in `.data/`, which git ignores. The local setup doesn't use Neon's connection pooler, so test against a [Neon branch](https://neon.com/docs/introduction/branching) before release. See [docs/research/local-databases.md](docs/research/local-databases.md).
 
-### Make it yours
-
-- `name` in `package.json`
-- Site title and texts in `src/i18n/messages/`
-- Languages in `src/i18n/routing.ts`
-- Home page in `src/app/[locale]/page.tsx`, and `src/app/favicon.ico`
-
 ## Commands
 
-| Command               | What it does                                                 |
-| --------------------- | ------------------------------------------------------------ |
-| `bun dev`             | Start the databases, apply migrations, start the dev server  |
-| `bun ngrok`           | Open the running dev server at `NGROK_URL`, over the web     |
-| `bun db:up`           | Start the databases and apply every migration                |
-| `bun db:down`         | Stop the databases, keeping their data                       |
-| `bun db:reset`        | Delete the local data and start again from empty             |
-| `bun run build`       | Build for production                                         |
-| `bun lint`            | Check the code with Biome                                    |
-| `bun format`          | Format the code                                              |
-| `bun db:generate`     | Create a migration after changing the database schema        |
-| `bun db:migrate`      | Apply migrations                                             |
-| `bun db:studio`       | Browse the database                                          |
-| `bun auth:generate`   | Update the auth tables after changing the Better Auth config |
-| `bun consent:migrate` | Create or update the cookie consent tables                   |
+| Command               | What it does                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `bun dev`             | Start the databases, apply migrations, start the dev server                         |
+| `bun ngrok`           | Open the running dev server at `NGROK_URL`, over the web                            |
+| `bun db:up`           | Start the databases and apply every migration                                       |
+| `bun db:down`         | Stop the databases, keeping their data                                              |
+| `bun db:reset`        | Delete the local data and start again from empty                                    |
+| `bun run build`       | Build for production                                                                |
+| `bun start`           | Serve the production build                                                          |
+| `bun run test`        | Run the tests against the local databases. Not `bun test`, which skips `.env.local` |
+| `bun lint`            | Check the code with Biome                                                           |
+| `bun format`          | Format the code                                                                     |
+| `bun db:generate`     | Create a migration after changing the database schema                               |
+| `bun db:migrate`      | Apply migrations                                                                    |
+| `bun db:studio`       | Browse the database                                                                 |
+| `bun auth:generate`   | Update the auth tables after changing the Better Auth config                        |
+| `bun consent:migrate` | Create or update the cookie consent tables                                          |
 
 ## Structure
 
 ```
 src/
   app/          Pages and API routes
-  components/   Shared components
+  components/   Components, one folder per feature; ui/ is shadcn
+  hooks/        React hooks
   i18n/         Languages and texts
-  lib/          Code used in the browser
+  lib/          Code shared by the browser and the server
   server/       Server-only code: auth, database, emails, env
-docs/           Decisions and research
+  test/         Tests and their fakes
+drizzle/        Migrations
+scripts/        Setup wizards
+docs/           Decisions (adr/) and research
+GLOSSARY.md     The app's own words
+.scratch/       Issues and specs
 ```
 
 ## Deploy to Vercel
 
-Add the variables from `.env.example`, plus `NEXT_TELEMETRY_DISABLED=1`, and keep Vercel's system environment variables turned on. The build stops if one is missing.
+Add the variables from `.env.example` except `BLOB_READ_WRITE_TOKEN` and `NGROK_URL`, which are for local development only, plus `NEXT_TELEMETRY_DISABLED=1`, and keep Vercel's system environment variables turned on. For photos, [connect the production Blob store](https://vercel.com/docs/vercel-blob#connecting-a-store-to-your-projects) to the project, which sets `BLOB_STORE_ID` (see [ADR 0004](docs/adr/0004-store-photos-in-vercel-blob-for-now.md)). The build stops if a variable is missing.
 
 For emails, [verify your domain](https://resend.com/domains) in Resend first.
