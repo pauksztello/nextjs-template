@@ -1,5 +1,7 @@
-import { useSearchParams } from "next/navigation";
+import { parseAsString, useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
+
+const errorParams = { error: parseAsString, error_description: parseAsString };
 
 /**
  * The `?error=` code Better Auth adds when it sends the browser back from a failed Google sign-in or connect.
@@ -7,18 +9,15 @@ import { useEffect, useState } from "react";
  * Reads the URL, so render it inside `<Suspense>`
  */
 export function useRedirectError() {
-  const error = useSearchParams().get("error");
+  const [{ error }, setParams] = useQueryStates(errorParams);
   const [shown, setShown] = useState(error);
 
   useEffect(() => {
     if (error === null) return;
     setShown(error);
-    const url = new URL(window.location.href);
-    url.searchParams.delete("error");
-    url.searchParams.delete("error_description");
-    // Keeps the entry's state, which the settings dialog uses to know it opened from a link
-    window.history.replaceState(window.history.state, "", url);
-  }, [error]);
+    // Clears both keys
+    setParams(null);
+  }, [error, setParams]);
 
   return shown;
 }

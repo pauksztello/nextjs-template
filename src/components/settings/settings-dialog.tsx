@@ -7,6 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
+import { useEffect } from "react";
 import { Icon } from "@/components/icon";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
@@ -31,11 +32,18 @@ const icons = {
 const urlWith = (tab: SettingsTab) =>
   serialize(window.location.href, { settings: tab });
 
+/**
+ * Whether openSettings pushed the entry we're on, so closing can go back instead of leaving it behind.
+ * Kept here, not in the entry's state, because Next rewrites that state after a Server Action refreshes the page.
+ * False after a load, and again after Back or Forward, so a dialog opened from a link never goes back off the site
+ */
+let openedHere = false;
+
 /** Opens settings on a tab, from an event handler, with a history entry of its own so Back closes it. Not a hook like nuqs' setter, so callers need no `<Suspense>` */
 export function openSettings(tab: SettingsTab) {
-  // Next.js: useSearchParams follows the History API, without a server request.
-  // The state marks the entry as ours, so closing can go back instead of leaving it behind
-  window.history.pushState({ openedSettings: true }, "", urlWith(tab));
+  openedHere = true;
+  // Next.js: useSearchParams follows the History API, without a server request
+  window.history.pushState(null, "", urlWith(tab));
 }
 
 /**
@@ -52,17 +60,21 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
     privacy: <PrivacySettings />,
   };
 
+  useEffect(() => {
+    const forget = () => {
+      openedHere = false;
+    };
+    window.addEventListener("popstate", forget);
+    return () => window.removeEventListener("popstate", forget);
+  }, []);
+
   const open = tab !== null;
   const onOpenChange = (open: boolean) => {
     if (open) return;
-    // Opened from a link, going back could leave the site
-    if (window.history.state?.openedSettings) window.history.back();
-    else setTab(null);
-  };
-  const onTabChange = (tab: SettingsTab) => {
-    // Not setTab: nuqs clears the entry's state
-    const { openedSettings } = window.history.state ?? {};
-    window.history.replaceState({ openedSettings }, "", urlWith(tab));
+    if (openedHere) {
+      openedHere = false;
+      window.history.back();
+    } else setTab(null);
   };
 
   return (
@@ -79,7 +91,8 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
     >
       <Tabs
         value={tab}
-        onValueChange={onTabChange}
+        // Not onValueChange={setTab}: Base UI's second argument would reach nuqs as options
+        onValueChange={(tab) => setTab(tab)}
         orientation={isMobile ? "horizontal" : "vertical"}
         className="min-h-0 flex-1 px-2 pt-2 md:gap-0 md:p-0"
       >
