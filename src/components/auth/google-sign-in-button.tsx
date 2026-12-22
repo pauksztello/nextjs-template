@@ -4,8 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useState, useTransition } from "react";
 import { GoogleLogo } from "@/components/auth/google-logo";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
+import { WindowText } from "@/components/window";
 import { useRedirectError } from "@/hooks/use-redirect-error";
 import { authClient } from "@/lib/auth-client";
 import { EMAIL_SPELLING_TAKEN } from "@/lib/canonical-email";
@@ -46,18 +45,15 @@ export function GoogleSignInButton({
         type="button"
         variant="raised"
         size="lg"
-        disabled={disabled || isPending}
+        pending={isPending}
+        disabled={disabled}
         onClick={signIn}
       >
-        {isPending ? (
-          <Spinner data-icon="inline-start" />
-        ) : (
-          <GoogleLogo data-icon="inline-start" />
-        )}
+        {!isPending && <GoogleLogo />}
         {t("continue")}
       </Button>
       {failed ? (
-        <FieldError>{t("failed")}</FieldError>
+        <WindowText error>{t("failed")}</WindowText>
       ) : (
         // Reads the URL, so it can't be part of the page's static shell
         <Suspense>
@@ -83,5 +79,5 @@ function GoogleSignInError() {
   const error = useRedirectError();
   if (!error) return null;
 
-  return <FieldError>{t(googleErrors[error] ?? "failed")}</FieldError>;
+  return <WindowText error>{t(googleErrors[error] ?? "failed")}</WindowText>;
 }

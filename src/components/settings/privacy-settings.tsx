@@ -3,6 +3,7 @@
 import { useConsentDraft } from "c15t/next";
 import { useTranslations } from "next-intl";
 import { ListGroup, ListRow, ListSwitchRow } from "@/components/list-group";
+import { WindowText } from "@/components/window";
 import { Link } from "@/i18n/navigation";
 
 /** The privacy settings: a switch per cookie category, saved to c15t as it changes */
@@ -12,7 +13,7 @@ export function PrivacySettings() {
   const draft = useConsentDraft();
 
   return (
-    <div className="flex flex-col gap-7">
+    <>
       {/* The site can't work without these, so there's nothing to switch */}
       <ListGroup footer={t("necessary.description")}>
         <ListRow label={t("necessary.title")} value={t("necessary.alwaysOn")} />
@@ -30,11 +31,11 @@ export function PrivacySettings() {
           />
         </ListGroup>
       )}
-      <p className="px-(--inset) text-muted-foreground text-xs [&_a]:underline [&_a]:underline-offset-4">
+      <WindowText>
         {t.rich("intro", {
           policy: (chunks) => <Link href="/legal/privacy">{chunks}</Link>,
         })}
-      </p>
-    </div>
+      </WindowText>
+    </>
   );
 }

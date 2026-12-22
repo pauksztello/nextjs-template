@@ -42,7 +42,7 @@ export function SiteHeader({ children }: PropsWithChildren) {
       ref={ref}
       data-hidden={hidden || undefined}
       // Keyboard focus inside the header brings it back
-      className="sticky top-0 z-50 flex h-(--header-height) items-center justify-between bg-background px-page transition-transform duration-300 ease-out motion-reduce:transition-none data-hidden:not-focus-within:-translate-y-full"
+      className="sticky top-0 z-50 flex h-(--header-height) items-center justify-between bg-background px-page transition-transform duration-300 ease-out data-hidden:not-focus-within:-translate-y-full"
     >
       {children}
     </header>

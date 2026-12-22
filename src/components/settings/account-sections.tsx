@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ListGroup } from "@/components/list-group";
-import { SignOutRow } from "@/components/settings/sign-out-row";
+import { SignOutRow } from "@/components/settings/sign-out-rows";
 import { SiteSettings } from "@/components/settings/site-settings";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -21,7 +21,7 @@ export function AccountSections({
 >) {
   if (useIsMobile()) {
     return (
-      <div className="flex flex-col gap-7">
+      <>
         <ListGroup>{profile}</ListGroup>
         <ListGroup>
           {signInMethods}
@@ -31,16 +31,16 @@ export function AccountSections({
         <ListGroup>
           <SignOutRow />
         </ListGroup>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-12">
+    <>
       {profile}
       {signInMethods}
       {sessions}
       {deleteAccount}
-    </div>
+    </>
   );
 }

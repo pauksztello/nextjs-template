@@ -1,18 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useTransition } from "react";
+import { useActionState } from "react";
 import { CodeField } from "@/components/auth/code-field";
 import {
   NEW_CODE_INTENT,
   NewCodeButton,
 } from "@/components/auth/new-code-button";
+import { SubmitButton } from "@/components/auth/submit-button";
 import { ListGroup, ListInputRow } from "@/components/list-group";
-import { ResponsiveDialog } from "@/components/responsive-dialog";
-import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { emailAddress } from "@/lib/email-address";
 import { type CodeError, nextResendAt } from "@/lib/email-code";
 import {
@@ -46,29 +42,18 @@ type Props = {
   current: string;
   /** Whether Google is connected, which keeps signing in to this account after the change */
   google: boolean;
-  open: boolean;
-  /** Closing it, by the X, Escape or outside */
-  onClose: () => void;
-  onDone: (email: string) => void;
+  onDone: () => void;
 };
 
 /**
  * Changes the email address from `current`: asks for the new one, then confirms with a code from each, the current
- * address first. A dialog, or a drawer on mobile. Give it a new `key` each time it opens, so it starts over.
+ * address first. Inside a window, so closing that starts over.
  * Like CodeConfirmForm, but with two codes and an address to ask for: stretching that form to steps would
  * complicate deleting and disconnecting Google, which need one code
  */
-export function ChangeEmailDialog({
-  current,
-  google,
-  open,
-  onClose,
-  onDone,
-}: Props) {
+export function ChangeEmailForm({ current, google, onDone }: Props) {
   const t = useTranslations("ProfileSettings");
   const codeText = useTranslations("EmailCode");
-  const isMobile = useIsMobile();
-  const [isSendingNewCode, startSendingNewCode] = useTransition();
 
   const [state, formAction, isPending] = useActionState<State, FormData>(
     async (state, formData) => {
@@ -117,7 +102,7 @@ export function ChangeEmailDialog({
         return { ...state, error: "error" };
       }
 
-      onDone(state.pendingEmail);
+      onDone();
       return state;
     },
     { step: "address", pendingEmail: "" },
@@ -131,75 +116,60 @@ export function ChangeEmailDialog({
       : codeText(error as CodeError));
 
   return (
-    <ResponsiveDialog
-      title={t("changeEmailTitle")}
-      open={open}
-      onOpenChange={(open) => !open && onClose()}
-    >
-      {/* A new step is a new form, with an empty code field */}
-      <form key={step} action={formAction} className="flex flex-col gap-5">
-        {step === "address" ? (
-          <ListGroup
-            footer={
-              errorText ? (
-                <FieldError>{errorText}</FieldError>
-              ) : (
-                <>
-                  <p>{t("changeEmailStart", { current })}</p>
-                  {google && <p>{t("changeEmailGoogle")}</p>}
-                </>
-              )
-            }
-          >
-            <ListInputRow
-              placeholder={t("changeEmailNew")}
-              name="email"
-              type="email"
-              required
-              defaultValue={state.pendingEmail}
-              aria-invalid={!!error}
-              readOnly={isPending}
-              autoComplete="email"
-              spellCheck={false}
-              // On mobile the keyboard would come up while the screen slides in
-              autoFocus={!isMobile}
-            />
-          </ListGroup>
-        ) : (
-          <CodeField
-            description={
-              step === "currentCode"
-                ? t("changeEmailCurrentCodeSent", { email: current })
-                : t("changeEmailPendingCodeSent", { email: state.pendingEmail })
-            }
-            error={errorText}
+    // A new step is a new form, with an empty code field
+    <form key={step} action={formAction} className="contents">
+      {step === "address" ? (
+        <ListGroup
+          footer={
+            <>
+              <p>{t("changeEmailStart", { current })}</p>
+              {google && <p>{t("changeEmailGoogle")}</p>}
+            </>
+          }
+          error={errorText}
+        >
+          <ListInputRow
+            placeholder={t("changeEmailNew")}
+            name="email"
+            type="email"
+            required
+            defaultValue={state.pendingEmail}
+            aria-invalid={!!error}
             readOnly={isPending}
+            autoComplete="email"
+            spellCheck={false}
+          />
+        </ListGroup>
+      ) : (
+        <CodeField
+          description={
+            step === "currentCode"
+              ? t("changeEmailCurrentCodeSent", { email: current })
+              : t("changeEmailPendingCodeSent", { email: state.pendingEmail })
+          }
+          error={errorText}
+          readOnly={isPending}
+        />
+      )}
+      <div className="flex flex-col gap-2">
+        <SubmitButton disabled={isPending}>
+          {
+            {
+              address: t("changeEmailSendCode"),
+              currentCode: t("changeEmailContinue"),
+              pendingCode: t("changeEmailConfirm"),
+            }[step]
+          }
+        </SubmitButton>
+        {/* Only for the current address: a new code for the pending one needs a new one from the current first */}
+        {step === "currentCode" && (
+          <NewCodeButton
+            resendAt={state.resendAt}
+            disabled={isPending}
+            formAction={formAction}
           />
         )}
-        <div className="flex flex-col gap-2">
-          <Button type="submit" size="lg" disabled={isPending}>
-            {isPending && !isSendingNewCode && <Spinner />}
-            {
-              {
-                address: t("changeEmailSendCode"),
-                currentCode: t("changeEmailContinue"),
-                pendingCode: t("changeEmailConfirm"),
-              }[step]
-            }
-          </Button>
-          {/* Only for the current address: a new code for the pending one needs a new one from the current first */}
-          {step === "currentCode" && (
-            <NewCodeButton
-              resendAt={state.resendAt}
-              sending={isSendingNewCode}
-              disabled={isPending}
-              formAction={(formData) =>
-                startSendingNewCode(() => formAction(formData))
-              }
-            />
-          )}
-        </div>
-      </form>
-    </ResponsiveDialog>
+      </div>
+    </form>
   );
 }

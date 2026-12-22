@@ -1,10 +1,12 @@
 "use client";
 
-import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
+import { useTranslations } from "next-intl";
 import {
   createContext,
   type PropsWithChildren,
+  type ReactElement,
   type ReactNode,
   use,
   useState,
@@ -14,23 +16,32 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
+/** What ResponsiveDialog takes, in each of its forms */
+export type WindowProps = PropsWithChildren<{
+  title: string;
+  description?: string;
+  /** The button or row that opens it. Leave out when `open` is set from outside */
+  trigger?: ReactElement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Once it has slid in or out */
+  onOpenChangeComplete?: (open: boolean) => void;
+}>;
+
 /** The top right of the window around a component, where its DoneButton goes */
 const DoneSlotContext = createContext<HTMLElement | null>(null);
 
-/**
- * What's in a window, the same in the sheet on mobile and the window on larger screens: a bar with `button`, the X or a
- * back arrow, at the left, the title in the middle and Done at the right, then the content, which scrolls.
- * Open one with ResponsiveDialog. How windows look and behave: docs/style-guide.md
- */
+/** What's in a window: its bar, then the content, which scrolls and spaces what's in it */
 export function WindowContent({
   button,
   title,
   description,
   children,
 }: PropsWithChildren<{
+  /** The X or a back arrow */
   button: ReactNode;
-  /** The title element, with windowTitleClassName */
   title: ReactNode;
+  /** A WindowText */
   description?: ReactNode;
 }>) {
   const [doneSlot, setDoneSlot] = useState<HTMLElement | null>(null);
@@ -38,19 +49,15 @@ export function WindowContent({
   return (
     <>
       <WindowBar button={button} title={title} doneSlotRef={setDoneSlot} />
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-(--inset) pt-2 pb-[max(2rem,env(safe-area-inset-bottom))] md:pb-5">
-        {description && (
-          <div className="px-(--inset) text-pretty text-muted-foreground text-sm">
-            {description}
-          </div>
-        )}
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-(--inset) pt-2 pb-[max(2rem,env(safe-area-inset-bottom))] md:pb-5">
+        {description}
         <DoneSlotContext value={doneSlot}>{children}</DoneSlotContext>
       </div>
     </>
   );
 }
 
-/** The bar alone, for a window that lays out the rest itself, such as settings with their sidebar */
+/** `button` at the left, the title in the middle and Done at the right. Alone, for a window that lays out the rest itself, such as settings with their sidebar */
 export function WindowBar({
   button,
   title,
@@ -70,14 +77,41 @@ export function WindowBar({
       )}
     >
       {button}
-      {title}
+      <div className="text-balance text-center font-semibold text-base">
+        {title}
+      </div>
       <div ref={doneSlotRef} />
     </div>
   );
 }
 
-export const windowTitleClassName =
-  "text-balance text-center font-semibold text-base";
+/** The X at the top left. Goes in the `render` of its kind of window's Close */
+export function CloseButton(props: React.ComponentProps<typeof Button>) {
+  const t = useTranslations("Dialog");
+
+  return (
+    <Button variant="raised" size="icon" aria-label={t("close")} {...props}>
+      <Icon icon={Cancel01Icon} />
+    </Button>
+  );
+}
+
+/** Text straight on a window's grey, in line with the text in groups. With `error`, what went wrong, in red */
+export function WindowText({
+  error = false,
+  ...props
+}: Omit<React.ComponentProps<"p">, "className"> & { error?: boolean }) {
+  return (
+    <p
+      role={error ? "alert" : undefined}
+      className={cn(
+        "text-pretty px-(--inset) text-sm",
+        error ? "text-destructive" : "text-muted-foreground",
+      )}
+      {...props}
+    />
+  );
+}
 
 /** The check mark at the top right of its window, which saves and closes it. For one where you pick or edit, then save */
 export function DoneButton({

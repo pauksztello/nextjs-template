@@ -4,8 +4,10 @@ import {
   ConsentBanner as C15tBanner,
   useTranslations as useC15t,
 } from "c15t/next";
+import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { openPrivacySettings } from "@/components/consent/open-privacy-settings";
+import { alertStyles } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
 const actionParts = {
@@ -24,7 +26,7 @@ const buttonVariants = {
 } as const;
 
 /**
- * Asks for consent to cookies, looking like the iPhone's alerts and our settings on it, on every screen size.
+ * Asks for consent to cookies, with the look of our alerts on every screen size.
  * c15t's parts decide when it shows and with which buttons, by the visitor's country, and save the choice. Its own
  * styles are off, so all of the look is here. https://c15t.com/docs/frameworks/next/compose
  */
@@ -42,14 +44,17 @@ export function ConsentBanner() {
   return (
     <C15tBanner.Root
       noStyle
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 transition-[translate,opacity] duration-400 ease-apple motion-reduce:transition-none sm:right-auto sm:w-96 starting:translate-y-8 starting:opacity-0"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 transition-[translate,opacity] duration-400 ease-apple sm:right-auto sm:w-96 starting:translate-y-8 starting:opacity-0"
     >
-      <C15tBanner.Card className="flex flex-col gap-4 rounded-(--radius-window) bg-popover p-3.5 text-popover-foreground shadow-2xl outline-none dark:ring-1 dark:ring-foreground/10">
-        <C15tBanner.Header className="flex flex-col gap-1.5 px-2 pt-2">
-          <C15tBanner.Title className="font-semibold text-base" />
+      <C15tBanner.Card className={alertStyles.card}>
+        <C15tBanner.Header className={alertStyles.header}>
+          <C15tBanner.Title className={alertStyles.title} />
           <C15tBanner.Description
             legalLinks={["privacyPolicy"]}
-            className="text-pretty text-muted-foreground text-sm [&_a]:underline [&_a]:underline-offset-4"
+            className={cn(
+              alertStyles.description,
+              "[&_a]:underline [&_a]:underline-offset-4",
+            )}
           >
             {t("description")}
           </C15tBanner.Description>

@@ -23,19 +23,18 @@ function initials({ name, email }: Account) {
 /** The account's photo or initials, or a person icon when signed out */
 export function AccountAvatar({
   account,
-  className,
-}: {
+  ...props
+}: Pick<React.ComponentProps<typeof Avatar>, "size" | "className"> & {
   account?: Account | null;
-  className?: string;
 }) {
   return (
-    <Avatar className={className}>
+    <Avatar {...props}>
       {account?.image && <AvatarImage src={account.image} alt="" />}
       <AvatarFallback>
         {account ? (
           initials(account)
         ) : (
-          <Icon icon={UserIcon} className="size-5" />
+          <Icon icon={UserIcon} className="size-5/9" />
         )}
       </AvatarFallback>
     </Avatar>

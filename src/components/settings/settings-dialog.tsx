@@ -1,15 +1,9 @@
 "use client";
 
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/icon";
 import { IconTile } from "@/components/list-group";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
-import {
-  LanguageList,
-  ThemeGroup,
-} from "@/components/settings/appearance-settings";
 import { PrivacySettings } from "@/components/settings/privacy-settings";
 import {
   closeSettings,
@@ -19,9 +13,12 @@ import {
   switchSettings,
   useSettingsPlace,
 } from "@/components/settings/settings-place";
-import { SettingsSection } from "@/components/settings/settings-screen";
 import { settingsTiles } from "@/components/settings/settings-tiles";
-import { Button } from "@/components/ui/button";
+import {
+  AppearanceScreen,
+  LanguageScreen,
+  PrivacyScreen,
+} from "@/components/settings/site-settings";
 import {
   Dialog,
   DialogClose,
@@ -29,7 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { WindowBar, windowTitleClassName } from "@/components/window";
+import { CloseButton, WindowBar } from "@/components/window";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const settingsTabs = ["account", "appearance", "privacy"] as const;
@@ -54,25 +51,17 @@ const tabOf: Record<SettingsPlace, SettingsTab> = {
  */
 export function SettingsDialog({ account }: { account: React.ReactNode }) {
   const t = useTranslations("SettingsDialog");
-  const tDialog = useTranslations("Dialog");
-  const tAppearance = useTranslations("AppearanceSettings");
   const place = useSettingsPlace();
   const isMobile = useIsMobile();
   const panels: Record<SettingsTab, React.ReactNode> = {
     account,
     appearance: (
-      <SettingsSection title={t("appearance")}>
-        <div className="flex flex-col gap-7">
-          <ThemeGroup />
-          <LanguageList header={tAppearance("language")} />
-        </div>
-      </SettingsSection>
+      <>
+        <AppearanceScreen />
+        <LanguageScreen />
+      </>
     ),
-    privacy: (
-      <SettingsSection title={t("privacy")}>
-        <PrivacySettings />
-      </SettingsSection>
-    ),
+    privacy: <PrivacyScreen />,
   };
 
   useEffect(() => {
@@ -114,28 +103,18 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
         <Tabs
           value={place && tabOf[place]}
           onValueChange={(tab) => switchSettings(tab)}
-          orientation="vertical"
-          className="min-h-0 flex-1 gap-0"
+          className="min-h-0 flex-1"
         >
           {/* A panel of its own in the window, as on the iPad. Its corners run in parallel with the window's */}
           <div className="m-2 mr-0 flex w-60 shrink-0 flex-col rounded-[calc(var(--radius-window)-0.5rem)] bg-popover">
             <WindowBar
               className="px-2 pt-2"
               button={
-                <DialogClose
-                  aria-label={tDialog("close")}
-                  render={<Button variant="secondary" size="icon" />}
-                >
-                  <Icon icon={Cancel01Icon} />
-                </DialogClose>
+                <DialogClose render={<CloseButton variant="secondary" />} />
               }
-              title={
-                <DialogTitle className={windowTitleClassName}>
-                  {t("title")}
-                </DialogTitle>
-              }
+              title={<DialogTitle>{t("title")}</DialogTitle>}
             />
-            <TabsList variant="sidebar" className="px-2">
+            <TabsList className="px-2">
               {settingsTabs.map((value) => (
                 <TabsTrigger key={value} value={value}>
                   <IconTile {...settingsTiles[value]} />
@@ -148,7 +127,7 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
             <TabsContent
               key={value}
               value={value}
-              className="overflow-y-auto overscroll-contain px-5 pt-5 pb-8"
+              className="flex flex-col gap-12 overflow-y-auto overscroll-contain px-5 pt-5 pb-8"
             >
               {panels[value]}
             </TabsContent>

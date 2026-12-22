@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ListButtonRow, ListGroup } from "@/components/list-group";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
 import {
@@ -10,11 +11,13 @@ import {
   GlyphsCredit,
   useGlyphPicker,
 } from "@/components/settings/glyph-picker";
-import { RemoveAvatarDialog } from "@/components/settings/remove-avatar-dialog";
 import { usePhotoUpload } from "@/components/settings/use-photo-upload";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { DoneButton } from "@/components/window";
+import { useSuccessToast } from "@/hooks/use-success-toast";
 import { glyphSeedForHandle, glyphSeedFrom, glyphUrl } from "@/lib/glyph";
+import { setAvatar } from "@/server/auth/actions";
 
 type Props = { account: Account; handle: string };
 
@@ -25,7 +28,7 @@ export function AvatarField(props: Props) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <AccountAvatar account={props.account} className={avatarClassName} />
+      <AccountAvatar account={props.account} size="xl" />
       <ResponsiveDialog
         title={t("avatar")}
         open={open}
@@ -41,8 +44,6 @@ export function AvatarField(props: Props) {
     </div>
   );
 }
-
-const avatarClassName = "size-24 *:data-[slot=avatar-fallback]:text-4xl";
 
 /** Inside the window, so each opening starts with fresh glyphs. Done saves the chosen one; the rest works at once */
 function AvatarChoices({
@@ -61,7 +62,7 @@ function AvatarChoices({
   const { choosePhoto, photoUpload } = usePhotoUpload(onDone);
 
   return (
-    <div className="flex flex-col gap-7">
+    <>
       <DoneButton
         label={t("save")}
         pending={isSaving}
@@ -75,7 +76,7 @@ function AvatarChoices({
               ? { ...account, image: glyphUrl(grid.selected) }
               : account
           }
-          className={avatarClassName}
+          size="xl"
         />
       </div>
       <ListGroup>
@@ -96,13 +97,34 @@ function AvatarChoices({
       </ListGroup>
       {account.image && (
         <ListGroup>
-          <RemoveAvatarDialog
-            onRemoved={onDone}
-            trigger={<ListButtonRow label={t("removeAvatar")} destructive />}
-          />
+          <RemoveAvatarRow onRemoved={onDone} />
         </ListGroup>
       )}
       {photoUpload}
-    </div>
+    </>
+  );
+}
+
+/** Removes the avatar, so initials show, after asking */
+function RemoveAvatarRow({ onRemoved }: { onRemoved: () => void }) {
+  const t = useTranslations("ProfileSettings");
+  const successToast = useSuccessToast();
+
+  const remove = async () => {
+    const { ok } = await setAvatar(null).catch(() => ({ ok: false }));
+    if (!ok) return toast.add({ title: t("saveError"), type: "error" });
+    successToast(t("avatarRemoved"));
+    onRemoved();
+  };
+
+  return (
+    <ConfirmDialog
+      title={t("removeAvatarTitle")}
+      description={t("removeAvatarDescription")}
+      confirmLabel={t("remove")}
+      destructive
+      onConfirm={remove}
+      trigger={<ListButtonRow label={t("removeAvatar")} destructive />}
+    />
   );
 }

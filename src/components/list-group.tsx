@@ -7,7 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId, useRef } from "react";
+import { type PropsWithChildren, type ReactNode, useId, useRef } from "react";
 import { Icon } from "@/components/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
@@ -19,26 +19,34 @@ import { Switch } from "@/components/ui/switch";
 export function ListGroup({
   header,
   footer,
+  error,
   children,
-  ...props
-}: Omit<React.ComponentProps<"section">, "className"> & {
+}: PropsWithChildren<{
   header?: string;
   footer?: ReactNode;
-}) {
+  /** What went wrong, in red in place of the footer */
+  error?: string;
+}>) {
   return (
-    <section {...props}>
+    <section>
       {header && (
         <h3 className="px-(--inset) pb-1.5 font-semibold text-base text-muted-foreground">
           {header}
         </h3>
       )}
-      {/* The line under each row but the last */}
-      <div className="overflow-hidden rounded-(--radius-group) bg-popover [&>*:last-child_[data-line]]:border-b-0">
+      {/* The first and last rows have its corners, and the last one no line under it */}
+      <div className="rounded-(--radius-group) bg-popover *:first:rounded-t-[inherit] *:last:rounded-b-[inherit] [&>*:last-child_[data-line]]:border-b-0">
         {children}
       </div>
-      {footer && (
-        <div className="flex flex-col gap-1 px-(--inset) pt-2 text-muted-foreground text-xs **:data-[slot=field-error]:text-xs [&_a]:underline [&_a]:underline-offset-4">
-          {footer}
+      {(error || footer) && (
+        <div className="flex flex-col gap-1 px-(--inset) pt-2 text-muted-foreground text-xs">
+          {error ? (
+            <p role="alert" className="text-destructive">
+              {error}
+            </p>
+          ) : (
+            footer
+          )}
         </div>
       )}
     </section>
@@ -131,7 +139,7 @@ export function ListRow({
       className={cn(
         rowClassName,
         // A field has no border of its own, so on larger screens its row shows that you can type, and where you are
-        "md:has-data-[slot=list-input]:hover:bg-foreground/4 md:has-[[data-slot=list-input]:focus]:bg-foreground/8",
+        "md:has-data-[slot=list-input]:hover:bg-foreground/4 md:has-[[data-slot=list-input]:focus]:ring-2 md:has-[[data-slot=list-input]:focus]:ring-ring md:has-[[data-slot=list-input]:focus]:ring-inset",
         destructive && "text-destructive",
       )}
     >
@@ -176,22 +184,24 @@ export function ListButtonRow({
   destructive,
   chevron,
   checked,
-  pending,
+  pending = false,
+  disabled,
   ...props
 }: Omit<React.ComponentProps<"button">, "className" | "children" | "value"> &
   RowProps & {
     chevron?: boolean;
     checked?: boolean;
-    /** Shows a spinner. Set `disabled` too, to stop another tap */
+    /** What it started is still running: shows a spinner, and stops another tap */
     pending?: boolean;
   }) {
   return (
     <button
       type="button"
+      disabled={disabled || pending}
       {...props}
       className={cn(
         rowClassName,
-        "outline-none hover:bg-foreground/4 active:bg-foreground/8 focus-visible:bg-foreground/8",
+        "outline-none hover:bg-foreground/4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/8",
         destructive && "text-destructive",
       )}
     >
@@ -265,7 +275,8 @@ export function ListInputRow({
           aria-label={label ? undefined : placeholder}
           placeholder={placeholder}
           enterKeyHint="done"
-          className="peer h-8 min-w-0 flex-1 text-ellipsis bg-transparent outline-none placeholder:text-muted-foreground/70"
+          // Taller than its line, so a tap anywhere in the row reaches it
+          className="peer -my-1.5 h-11 min-w-0 flex-1 text-ellipsis bg-transparent outline-none placeholder:text-muted-foreground"
           {...props}
         />
         <button

@@ -115,7 +115,7 @@ function CreditLink({ href, children }: PropsWithChildren<{ href: string }>) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="whitespace-nowrap underline underline-offset-2 hover:text-foreground"
+      className="whitespace-nowrap hover:text-foreground"
     >
       {children}
     </a>

@@ -1,10 +1,11 @@
 "use client";
 
-import { Key01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
+import { Mail01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { ListButtonRow, ListGroup, ListRow } from "@/components/list-group";
+import { ListGroup, ListRow } from "@/components/list-group";
 import { GoogleSignInMethod } from "@/components/settings/google-sign-in-method";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { settingsTiles } from "@/components/settings/settings-tiles";
 
 /**
  * The sign-in methods: an email code, which every account has, and Google, to connect or disconnect.
@@ -22,30 +23,21 @@ export function SignInMethodsSettings({
 
   return (
     <SettingsScreen
-      title={t("title")}
       place="sign-in-methods"
-      trigger={
-        <ListButtonRow
-          icon={Key01Icon}
-          tile="bg-zinc-500"
-          label={t("title")}
-          chevron
-        />
-      }
+      title={t("title")}
+      {...settingsTiles.signInMethods}
     >
-      <div className="flex flex-col gap-7">
-        <ListGroup footer={t("emailCodeDescription")}>
-          <ListRow
-            icon={Mail01Icon}
-            tile="bg-blue-600"
-            label={t("emailCode")}
-            value={t("alwaysOn")}
-          />
-        </ListGroup>
-        {google !== undefined && (
-          <GoogleSignInMethod connected={google} email={email} />
-        )}
-      </div>
+      <ListGroup footer={t("emailCodeDescription")}>
+        <ListRow
+          icon={Mail01Icon}
+          tile="bg-blue-600"
+          label={t("emailCode")}
+          value={t("alwaysOn")}
+        />
+      </ListGroup>
+      {google !== undefined && (
+        <GoogleSignInMethod connected={google} email={email} />
+      )}
     </SettingsScreen>
   );
 }

@@ -13,12 +13,6 @@ function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
   );
 }
 
-function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
-  return (
-    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
-  );
-}
-
 function AlertDialogOverlay({
   className,
   ...props
@@ -35,24 +29,32 @@ function AlertDialogOverlay({
   );
 }
 
-/** iOS 26's: narrow, everything from the left, large buttons side by side */
+/** An alert's look, iOS 26's: everything from the left, large buttons side by side. The cookie banner has it too */
+const alertStyles = {
+  card: "flex flex-col gap-4 rounded-(--radius-window) bg-popover p-3.5 text-popover-foreground shadow-2xl ring-1 ring-foreground/10 outline-none",
+  header: "flex flex-col gap-1.5 px-2 pt-2",
+  title: "font-semibold text-base",
+  description: "text-pretty text-muted-foreground text-sm",
+};
+
 function AlertDialogContent({
   className,
   ...props
 }: AlertDialogPrimitive.Popup.Props) {
   return (
-    <AlertDialogPortal>
+    <AlertDialogPrimitive.Portal>
       {/* Base UI leaves out the backdrop of one opened from a dialog or drawer unless forced */}
       <AlertDialogOverlay forceRender />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex w-75 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-(--radius-window) bg-popover p-3.5 text-popover-foreground shadow-2xl transition-[scale,opacity] duration-200 ease-apple outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 dark:ring-1 dark:ring-foreground/10",
+          alertStyles.card,
+          "fixed top-1/2 left-1/2 z-50 w-75 -translate-x-1/2 -translate-y-1/2 transition-[scale,opacity] duration-200 ease-apple data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
           className,
         )}
         {...props}
       />
-    </AlertDialogPortal>
+    </AlertDialogPrimitive.Portal>
   );
 }
 
@@ -63,7 +65,7 @@ function AlertDialogHeader({
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn("flex flex-col gap-1.5 px-2 pt-2", className)}
+      className={cn(alertStyles.header, className)}
       {...props}
     />
   );
@@ -85,11 +87,11 @@ function AlertDialogFooter({
 function AlertDialogTitle({
   className,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
+}: AlertDialogPrimitive.Title.Props) {
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn("text-base font-semibold", className)}
+      className={cn(alertStyles.title, className)}
       {...props}
     />
   );
@@ -98,33 +100,25 @@ function AlertDialogTitle({
 function AlertDialogDescription({
   className,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Description>) {
+}: AlertDialogPrimitive.Description.Props) {
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("text-sm text-pretty text-muted-foreground", className)}
+      className={cn(alertStyles.description, className)}
       {...props}
     />
   );
 }
 
-function AlertDialogAction({
-  size = "lg",
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  return <Button data-slot="alert-dialog-action" size={size} {...props} />;
+function AlertDialogAction({ ...props }: React.ComponentProps<typeof Button>) {
+  return <Button data-slot="alert-dialog-action" size="lg" {...props} />;
 }
 
-function AlertDialogCancel({
-  variant = "secondary",
-  size = "lg",
-  ...props
-}: AlertDialogPrimitive.Close.Props &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+function AlertDialogCancel({ ...props }: AlertDialogPrimitive.Close.Props) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"
-      render={<Button variant={variant} size={size} />}
+      render={<Button variant="secondary" size="lg" />}
       {...props}
     />
   );
@@ -138,8 +132,7 @@ export {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogOverlay,
-  AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
+  alertStyles,
 };

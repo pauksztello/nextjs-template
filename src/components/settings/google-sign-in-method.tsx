@@ -5,16 +5,25 @@ import { useState, useTransition } from "react";
 import { GoogleLogo } from "@/components/auth/google-logo";
 import { ListButtonRow, ListGroup, ListRow } from "@/components/list-group";
 import { DisconnectGoogleDialog } from "@/components/settings/disconnect-google-dialog";
-import { FieldError } from "@/components/ui/field";
 import { useRedirectError } from "@/hooks/use-redirect-error";
 import { authClient } from "@/lib/auth-client";
 
 /** The logo at the size of the other rows' icons */
 const googleTile = (
-  <span className="flex size-7.5 shrink-0 items-center justify-center rounded-lg border bg-white">
+  <span className="flex size-7.5 shrink-0 items-center justify-center rounded-md border bg-white">
     <GoogleLogo className="size-4.5" />
   </span>
 );
+
+/** Our message for each `?error=` Better Auth adds when sending the browser back that the person can act on */
+const connectErrors: Record<
+  string,
+  "connectCancelled" | "connectOtherEmail" | "connectTaken"
+> = {
+  access_denied: "connectCancelled",
+  email_does_not_match: "connectOtherEmail",
+  account_already_linked_to_different_user: "connectTaken",
+};
 
 /** The Google group of the sign-in methods: Connect, which leaves for Google and comes back here, or Disconnect */
 export function GoogleSignInMethod({
@@ -26,14 +35,17 @@ export function GoogleSignInMethod({
 }) {
   const t = useTranslations("SignInMethodsSettings");
   const { connect, isPending, failed } = useConnectGoogle();
+  const redirectError = useRedirectError();
 
   return (
     <ListGroup
-      footer={
-        <>
-          {connected ? t("googleConnected") : t("googleNotConnected")}
-          <ConnectError email={email} failed={failed} />
-        </>
+      footer={connected ? t("googleConnected") : t("googleNotConnected")}
+      error={
+        failed
+          ? t("connectFailed")
+          : redirectError
+            ? t(connectErrors[redirectError] ?? "connectFailed", { email })
+            : undefined
       }
     >
       {connected ? (
@@ -54,7 +66,6 @@ export function GoogleSignInMethod({
             )
           }
           pending={isPending}
-          disabled={isPending}
           onClick={connect}
         />
       )}
@@ -80,23 +91,4 @@ function useConnectGoogle() {
     });
 
   return { connect, isPending, failed };
-}
-
-/** Why connecting failed: before leaving for Google (`failed`), or from the error Better Auth adds when sending the browser back */
-function ConnectError({ email, failed }: { email: string; failed: boolean }) {
-  const t = useTranslations("SignInMethodsSettings");
-  const error = useRedirectError();
-  if (failed) return <FieldError>{t("connectFailed")}</FieldError>;
-  if (!error) return null;
-
-  switch (error) {
-    case "access_denied":
-      return <FieldError>{t("connectCancelled")}</FieldError>;
-    case "email_does_not_match":
-      return <FieldError>{t("connectOtherEmail", { email })}</FieldError>;
-    case "account_already_linked_to_different_user":
-      return <FieldError>{t("connectTaken")}</FieldError>;
-    default:
-      return <FieldError>{t("connectFailed")}</FieldError>;
-  }
 }

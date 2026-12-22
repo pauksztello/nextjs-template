@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { ListGroup, ListInputRow } from "@/components/list-group";
 import { useSavedValue } from "@/components/settings/use-saved-value";
-import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useSuccessToast } from "@/hooks/use-success-toast";
@@ -129,14 +128,10 @@ export function HandleField({
               max: HANDLE_MAX_LENGTH,
             }),
           })
-        : null;
+        : undefined;
 
   return (
-    <ListGroup
-      footer={
-        message ? <FieldError>{message}</FieldError> : t("handleDescription")
-      }
-    >
+    <ListGroup footer={t("handleDescription")} error={message}>
       <ListInputRow
         id={id}
         label={t("handle")}

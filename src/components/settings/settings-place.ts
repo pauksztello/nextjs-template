@@ -66,8 +66,15 @@ export function switchSettings(place: SettingsPlace) {
   window.history.replaceState(null, "", urlWith(place));
 }
 
+/** Saves a field that's being typed in: fields save on losing focus, which leaving their screen doesn't take from them everywhere */
+function saveField() {
+  if (document.activeElement instanceof HTMLInputElement)
+    document.activeElement.blur();
+}
+
 /** Closes settings from any place in them */
 export function closeSettings() {
+  saveField();
   if (goingBack) return;
   const page = trail.lastIndexOf(null);
   if (page !== -1) return goBack(trail.length - page);
@@ -76,6 +83,7 @@ export function closeSettings() {
 
 /** From a screen on mobile to the list of all settings */
 function closeScreen() {
+  saveField();
   if (goingBack) return;
   if (trail.at(-1) === "account") return goBack(1);
   switchSettings("account");
@@ -85,9 +93,7 @@ function closeScreen() {
 export function followHistory() {
   goingBack = false;
   const place = currentPlace();
-  // Fields save when they lose focus, which leaving their screen this way doesn't take from them
-  if (trail.length > 0 && document.activeElement instanceof HTMLElement)
-    document.activeElement.blur();
+  if (trail.length > 0) saveField();
   // Back is to one of the places under this one. After Forward, what's under it is unknown
   trail = trail.slice(0, Math.max(trail.lastIndexOf(place), 0));
 }
@@ -95,7 +101,7 @@ export function followHistory() {
 /** The place settings are open at, for the screens on mobile. Not from the URL: it stays while settings close, so a screen doesn't slide away inside the closing sheet */
 export const SettingsPlaceContext = createContext<SettingsPlace | null>(null);
 
-/** `open` and `onOpenChange` for the MobileSheet that's the screen of a place */
+/** `open` and `onOpenChange` for the ResponsiveDialog that's the screen of a place */
 export function useSettingsScreen(place: SettingsPlace) {
   return {
     open: use(SettingsPlaceContext) === place,

@@ -74,7 +74,7 @@ function PhotoCropper({ src, onSaved }: { src: string; onSaved: () => void }) {
       {/* On mobile, dragging the photo down would swipe the sheet away. DOCS: https://base-ui.com/react/components/drawer.md */}
       <div
         data-base-ui-swipe-ignore
-        className="relative aspect-square w-full shrink-0 overflow-hidden rounded-(--radius-group) bg-muted"
+        className="relative aspect-square w-full shrink-0 overflow-hidden rounded-(--radius-group) bg-foreground/8"
       >
         <Cropper
           image={src}

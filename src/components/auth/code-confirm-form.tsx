@@ -1,15 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useTransition } from "react";
+import { useActionState } from "react";
 import { CodeField } from "@/components/auth/code-field";
 import {
   NEW_CODE_INTENT,
   NewCodeButton,
 } from "@/components/auth/new-code-button";
-import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/auth/submit-button";
+import { WindowText } from "@/components/window";
 import { type CodeError, nextResendAt } from "@/lib/email-code";
 
 type State = {
@@ -52,8 +51,6 @@ export function CodeConfirmForm({
   autoSubmit,
 }: Props) {
   const t = useTranslations("EmailCode");
-  // Its own transition, so only its button shows the spinner
-  const [isSendingNewCode, startSendingNewCode] = useTransition();
 
   const [state, formAction, isPending] = useActionState<State, FormData>(
     async (state, formData) => {
@@ -80,7 +77,7 @@ export function CodeConfirmForm({
   const error = state.error && t(state.error);
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className="contents">
       {state.codeSent ? (
         <CodeField
           description={codeSentText}
@@ -89,26 +86,20 @@ export function CodeConfirmForm({
           readOnly={isPending}
         />
       ) : (
-        error && <FieldError className="px-(--inset)">{error}</FieldError>
+        error && <WindowText error>{error}</WindowText>
       )}
       <div className="flex flex-col gap-2">
-        <Button
-          type="submit"
-          size="lg"
+        <SubmitButton
           variant={destructive && state.codeSent ? "destructive" : "default"}
           disabled={isPending}
         >
-          {isPending && !isSendingNewCode && <Spinner />}
           {state.codeSent ? confirmLabel : submitLabel}
-        </Button>
+        </SubmitButton>
         {state.codeSent && (
           <NewCodeButton
             resendAt={state.resendAt}
-            sending={isSendingNewCode}
             disabled={isPending}
-            formAction={(formData) =>
-              startSendingNewCode(() => formAction(formData))
-            }
+            formAction={formAction}
           />
         )}
       </div>

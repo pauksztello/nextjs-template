@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { useCountdown } from "@/hooks/use-countdown";
 
 /** The `intent` "Send a new code" submits, for the form's action to tell it from the code */
@@ -17,29 +17,29 @@ newCodeIntent.set("intent", NEW_CODE_INTENT);
  */
 export function NewCodeButton({
   resendAt,
-  sending,
   disabled,
   formAction,
 }: {
   /** When another code can be sent, as a `Date.now()` time */
   resendAt: number | undefined;
-  sending: boolean;
   disabled: boolean;
-  /** Runs the form's action with NEW_CODE_INTENT, in the caller's transition so the caller knows it's sending */
+  /** The form's, which gets NEW_CODE_INTENT */
   formAction: (formData: FormData) => void;
 }) {
   const t = useTranslations("EmailCode");
   const resendIn = useCountdown(resendAt);
+  // Its own, so only this button shows the spinner
+  const [isSending, startSending] = useTransition();
 
   return (
     <Button
       type="button"
       variant="ghost"
       size="lg"
+      pending={isSending}
       disabled={disabled || resendIn > 0}
-      onClick={() => formAction(newCodeIntent)}
+      onClick={() => startSending(() => formAction(newCodeIntent))}
     >
-      {sending && <Spinner data-icon="inline-start" />}
       {resendIn > 0 ? t("newCodeIn", { seconds: resendIn }) : t("newCode")}
     </Button>
   );

@@ -2,7 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@wrksz/themes/next";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
@@ -15,7 +15,6 @@ import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Toaster } from "@/components/ui/toast";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import "@/app/globals.css";
@@ -25,12 +24,6 @@ import { Suspense } from "react";
 const geistSans = Geist({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-mono",
-  subsets: ["latin", "latin-ext"],
-  preload: false,
 });
 
 export function generateStaticParams() {
@@ -50,7 +43,7 @@ export default async function RootLayout({
     <html
       lang={await getLocale()}
       suppressHydrationWarning // The theme script sets the class before React loads
-      className={cn(geistSans.variable, geistMono.variable, "antialiased")}
+      className={cn(geistSans.variable, "antialiased")}
     >
       {/* Base UI: dialog backdrops are positioned against the body, for iOS 26+ Safari */}
       <body className="relative">
@@ -58,33 +51,32 @@ export default async function RootLayout({
           <NextIntlClientProvider>
             <Consent>
               <NuqsAdapter>
-                <TooltipProvider>
-                  {/* Base UI: popups render after this, so they always show above the page */}
-                  <div className="isolate flex min-h-svh flex-col">
-                    <SiteHeader>
-                      <Link
-                        href="/"
-                        className="rounded-md font-semibold text-lg tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        Cathoclesia
-                      </Link>
-                      <div className="flex items-center gap-1">
-                        <LanguageSwitcher />
-                        <ThemeSwitcher />
-                        <div className="flex md:ml-2">
-                          <Suspense fallback={<AccountAvatar />}>
-                            <AccountMenu />
-                          </Suspense>
-                        </div>
+                {/* Base UI: popups render after this, so they always show above the page */}
+                <div className="isolate flex min-h-svh flex-col">
+                  <SiteHeader>
+                    <Link
+                      href="/"
+                      // The area to tap is 44 tall
+                      className="relative rounded-md font-semibold text-lg tracking-tight outline-none after:absolute after:-inset-y-2.5 after:inset-x-0 focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      Cathoclesia
+                    </Link>
+                    <div className="flex items-center gap-1">
+                      <LanguageSwitcher />
+                      <ThemeSwitcher />
+                      <div className="flex md:ml-2">
+                        <Suspense fallback={<AccountAvatar />}>
+                          <AccountMenu />
+                        </Suspense>
                       </div>
-                    </SiteHeader>
-                    {children}
-                    <Suspense>
-                      <SettingsDialog account={<AccountSettings />} />
-                    </Suspense>
-                  </div>
-                  <Toaster />
-                </TooltipProvider>
+                    </div>
+                  </SiteHeader>
+                  {children}
+                  <Suspense>
+                    <SettingsDialog account={<AccountSettings />} />
+                  </Suspense>
+                </div>
+                <Toaster />
               </NuqsAdapter>
             </Consent>
           </NextIntlClientProvider>

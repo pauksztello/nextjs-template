@@ -261,7 +261,6 @@ export async function endSession(id: string): Promise<{ ok: boolean }> {
     return { ok: false };
   }
 
-  refresh();
   return { ok: ended };
 }
 

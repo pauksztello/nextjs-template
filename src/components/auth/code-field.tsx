@@ -1,11 +1,7 @@
 import { useTranslations } from "next-intl";
 import { useId } from "react";
-import { FieldError } from "@/components/ui/field";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+import { InputOTP, InputOTPSlot } from "@/components/ui/input-otp";
+import { WindowText } from "@/components/window";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 /** Better Auth's emailOTP default, which src/server/auth/index.ts keeps */
@@ -33,9 +29,7 @@ export function CodeField({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="px-(--inset) text-pretty text-muted-foreground text-sm">
-        {description}
-      </p>
+      <WindowText>{description}</WindowText>
       <label htmlFor={id} className="sr-only">
         {t("code")}
       </label>
@@ -47,24 +41,22 @@ export function CodeField({
         autoSubmit={autoSubmit}
         readOnly={readOnly}
       >
-        <InputOTPGroup>
-          {Array.from({ length: CODE_LENGTH }, (_, index) => (
-            <InputOTPSlot
-              // The slots never move, so their place is their key
-              key={index}
-              index={index}
-              aria-describedby={error ? errorId : undefined}
-              aria-invalid={error ? true : undefined}
-              // It appears once a code is sent, so typing it can start right away. On mobile the keyboard waits for a tap
-              autoFocus={index === 0 && !isMobile}
-            />
-          ))}
-        </InputOTPGroup>
+        {Array.from({ length: CODE_LENGTH }, (_, index) => (
+          <InputOTPSlot
+            // The slots never move, so their place is their key
+            key={index}
+            index={index}
+            aria-describedby={error ? errorId : undefined}
+            aria-invalid={error ? true : undefined}
+            // It appears once a code is sent, so typing it can start right away. On mobile the keyboard waits for a tap
+            autoFocus={index === 0 && !isMobile}
+          />
+        ))}
       </InputOTP>
       {error && (
-        <FieldError id={errorId} className="px-(--inset)">
+        <WindowText error id={errorId}>
           {error}
-        </FieldError>
+        </WindowText>
       )}
     </div>
   );

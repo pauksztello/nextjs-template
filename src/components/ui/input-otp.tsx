@@ -24,16 +24,6 @@ function InputOTP({ className, length, ...props }: OTPField.Root.Props) {
   );
 }
 
-function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="input-otp-group"
-      className={cn("flex w-full items-center gap-2", className)}
-      {...props}
-    />
-  );
-}
-
 /** One character, in a white box for a window's grey. Base UI labels the first from the field's `<label>`, so the rest say which character they are */
 function InputOTPSlot({
   index,
@@ -50,7 +40,7 @@ function InputOTPSlot({
         index === 0 ? undefined : t("character", { index: index + 1, length })
       }
       className={cn(
-        "h-(--control-lg) min-w-0 flex-1 rounded-lg bg-popover p-0 text-center text-xl outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed aria-invalid:ring-2 aria-invalid:ring-destructive/40",
+        "h-(--control-lg) min-w-0 flex-1 rounded-lg bg-popover p-0 text-center text-xl outline-none focus:ring-2 focus:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive",
         className,
       )}
       {...props}
@@ -58,4 +48,4 @@ function InputOTPSlot({
   );
 }
 
-export { InputOTP, InputOTPGroup, InputOTPSlot };
+export { InputOTP, InputOTPSlot };

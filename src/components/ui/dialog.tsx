@@ -9,10 +9,6 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
-}
-
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
@@ -25,7 +21,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 min-h-dvh bg-black/10 transition-opacity duration-200 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
+        "fixed inset-0 isolate z-50 min-h-dvh bg-black/10 transition-opacity duration-200 backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
         className,
       )}
       {...props}
@@ -33,10 +29,10 @@ function DialogOverlay({
   );
 }
 
-/** A window: grey, for groups of rows on it. Its bar with the close button is ResponsiveDialog's: docs/style-guide.md */
+/** A window: grey, for groups of rows on it. ResponsiveDialog puts the bar and the content in */
 function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
   return (
-    <DialogPortal>
+    <DialogPrimitive.Portal>
       {/* Base UI leaves out a nested dialog's backdrop unless forced. Forced, the dialog behind blurs too */}
       <DialogOverlay forceRender />
       <DialogPrimitive.Popup
@@ -47,30 +43,17 @@ function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
         )}
         {...props}
       />
-    </DialogPortal>
+    </DialogPrimitive.Portal>
   );
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn("text-base font-semibold text-balance", className)}
-      {...props}
-    />
-  );
+function DialogTitle({ ...props }: DialogPrimitive.Title.Props) {
+  return <DialogPrimitive.Title data-slot="dialog-title" {...props} />;
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) {
+function DialogDescription({ ...props }: DialogPrimitive.Description.Props) {
   return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
-      className={cn("text-sm text-pretty text-muted-foreground", className)}
-      {...props}
-    />
+    <DialogPrimitive.Description data-slot="dialog-description" {...props} />
   );
 }
 
@@ -79,8 +62,6 @@ export {
   DialogClose,
   DialogContent,
   DialogDescription,
-  DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
 };

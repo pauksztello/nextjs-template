@@ -1,17 +1,17 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState, useTransition } from "react";
+import { startTransition, useActionState } from "react";
 import { CodeField } from "@/components/auth/code-field";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import {
   NEW_CODE_INTENT,
   NewCodeButton,
 } from "@/components/auth/new-code-button";
+import { SubmitButton } from "@/components/auth/submit-button";
 import { ListGroup, ListInputRow } from "@/components/list-group";
 import { Button } from "@/components/ui/button";
-import { FieldError, FieldSeparator } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
+import { Separator } from "@/components/ui/separator";
 import { getPathname } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { type CodeError, nextResendAt, toCodeError } from "@/lib/email-code";
@@ -45,8 +45,6 @@ export function SignInForm({
   const t = useTranslations("SignInForm");
   const tCode = useTranslations("EmailCode");
   const locale = useLocale();
-  // Its own transition, so only its button shows the spinner
-  const [isSendingNewCode, startSendingNewCode] = useTransition();
 
   const [state, formAction, isPending] = useActionState<State, FormData>(
     async (state, formData) => {
@@ -96,7 +94,7 @@ export function SignInForm({
 
   return (
     // React clears the fields after each submit, so the email comes back from `state`
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className="contents">
       {state.codeSent ? (
         <>
           <CodeField
@@ -106,17 +104,11 @@ export function SignInForm({
             readOnly={isPending}
           />
           <div className="flex flex-col gap-2">
-            <Button type="submit" size="lg" disabled={isPending}>
-              {isPending && !isSendingNewCode && <Spinner />}
-              {t("signIn")}
-            </Button>
+            <SubmitButton disabled={isPending}>{t("signIn")}</SubmitButton>
             <NewCodeButton
               resendAt={state.resendAt}
-              sending={isSendingNewCode}
               disabled={isPending}
-              formAction={(formData) =>
-                startSendingNewCode(() => formAction(formData))
-              }
+              formAction={formAction}
             />
             <Button
               type="button"
@@ -134,12 +126,14 @@ export function SignInForm({
           {google && (
             <>
               <GoogleSignInButton disabled={isPending} next={next} />
-              <FieldSeparator>{t("or")}</FieldSeparator>
+              <div className="flex items-center gap-3 text-muted-foreground text-sm">
+                <Separator className="flex-1" />
+                {t("or")}
+                <Separator className="flex-1" />
+              </div>
             </>
           )}
-          <ListGroup
-            footer={error ? <FieldError>{error}</FieldError> : t("description")}
-          >
+          <ListGroup footer={t("description")} error={error}>
             <ListInputRow
               placeholder={t("email")}
               name="email"
@@ -150,10 +144,7 @@ export function SignInForm({
               aria-invalid={!!error}
             />
           </ListGroup>
-          <Button type="submit" size="lg" disabled={isPending}>
-            {isPending && <Spinner />}
-            {t("sendCode")}
-          </Button>
+          <SubmitButton disabled={isPending}>{t("sendCode")}</SubmitButton>
         </>
       )}
     </form>

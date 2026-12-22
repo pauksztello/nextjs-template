@@ -50,11 +50,7 @@ export function LanguageSwitcher() {
         "aria-disabled:pointer-events-none aria-disabled:opacity-50 max-md:hidden",
       )}
     >
-      {switching ? (
-        <Spinner data-icon="inline-start" />
-      ) : (
-        <Icon icon={LanguagesIcon} data-icon="inline-start" />
-      )}
+      {switching ? <Spinner /> : <Icon icon={LanguagesIcon} />}
       {languages[target]}
     </a>
   );

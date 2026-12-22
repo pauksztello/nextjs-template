@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { headers } from "next/headers";
-import { SessionsList } from "@/components/settings/sessions-list";
+import { DevicesScreen } from "@/components/settings/devices-screen";
 import { listSessions } from "@/server/auth/sessions";
 
 /** The Account tab's sessions: everywhere the account is signed in, each to sign out. Reads the request, so render it inside `<Suspense>` */
@@ -11,5 +11,5 @@ export async function SessionsSettings() {
   const sessions = await listSessions(await headers());
   if (!sessions) return null;
 
-  return <SessionsList sessions={sessions} />;
+  return <DevicesScreen sessions={sessions} />;
 }

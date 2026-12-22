@@ -62,15 +62,15 @@ So `MobileSheet` keeps one dialog and slides pages inside it, with less code: ea
 
 ## Shared parts afterwards
 
-| Part | Does |
-| - | - |
-| `ResponsiveDialog` | The only window: sheet, screen or dialog by where it is |
-| `mobile-sheet` | Its mobile half, used by nothing else |
-| `window` | What's inside a window: bar, content, `WindowText`, `DoneButton` |
-| `list-group` | Groups and rows |
-| `ConfirmDialog` | Alerts, always from a trigger |
-| `SettingsScreen` | A place in settings: row and screen, or a section |
-| `ui/*` | Base parts with the app's look, only what's used |
+| Part               | Does                                                             |
+| ------------------ | ---------------------------------------------------------------- |
+| `ResponsiveDialog` | The only window: sheet, screen or dialog by where it is          |
+| `mobile-sheet`     | Its mobile half, used by nothing else                            |
+| `window`           | What's inside a window: bar, content, `WindowText`, `DoneButton` |
+| `list-group`       | Groups and rows                                                  |
+| `ConfirmDialog`    | Alerts, always from a trigger                                    |
+| `SettingsScreen`   | A place in settings: row and screen, or a section                |
+| `ui/*`             | Base parts with the app's look, only what's used                 |
 
 Merged: `sign-out-confirm-dialog` + `sign-out-row` + `sign-out-other-sessions-row`; `delete-account-dialog` into `delete-account-settings`; `settings-menu-item` into `account-menu-items`; `menu-styles` into `dropdown-menu`; `appearance-settings` + `site-settings` share one screen per place.
 
@@ -84,11 +84,11 @@ Merged: `sign-out-confirm-dialog` + `sign-out-row` + `sign-out-other-sessions-ro
 
 ## Challenge
 
-- *A `Form` component for the code forms?* No. They share a field, a submit button and a resend button; their steps differ, and a form that covers all three would be harder to read than three.
-- *A hook for "save, or say it failed"?* No. Four short uses, each with its own way back.
-- *Separate `useConnectGoogle`, `useGlyphPicker`?* Fine as they are, local to one feature.
-- *Rename things for symmetry?* No gain.
-- *A `size` on list rows for the account's row?* No: a local `AccountRow` in settings, its only place.
-- *A sheet test suite?* There's no browser test setup here, and adding one wasn't asked for.
-- *Keep `accent`?* Yes, the one surface for a white button under the mouse. The other overlapping colors go.
-- *Could `useIsMobile` branches go too?* `AccountSections` and `SettingsDialog` differ in structure, not in size, so they stay.
+- _A `Form` component for the code forms?_ No. They share a field, a submit button and a resend button; their steps differ, and a form that covers all three would be harder to read than three.
+- _A hook for "save, or say it failed"?_ No. Four short uses, each with its own way back.
+- _Separate `useConnectGoogle`, `useGlyphPicker`?_ Fine as they are, local to one feature.
+- _Rename things for symmetry?_ No gain.
+- _A `size` on list rows for the account's row?_ No: a local `AccountRow` in settings, its only place.
+- _A sheet test suite?_ There's no browser test setup here, and adding one wasn't asked for.
+- _Keep `accent`?_ Yes, the one surface for a white button under the mouse. The other overlapping colors go.
+- _Could `useIsMobile` branches go too?_ `AccountSections` and `SettingsDialog` differ in structure, not in size, so they stay.

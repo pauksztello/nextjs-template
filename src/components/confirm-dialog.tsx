@@ -13,11 +13,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Asks one question before doing something, in an alert like the iPhone's. Closes once `onConfirm` is done, which handles
- * its own errors. Opened by `trigger`, or from outside with `open`
+ * its own errors
  */
 export function ConfirmDialog({
   title,
@@ -26,8 +25,6 @@ export function ConfirmDialog({
   destructive,
   onConfirm,
   trigger,
-  open: openProp,
-  onOpenChange,
 }: {
   /** The question, e.g. "Sign out of this device?" */
   title: string;
@@ -38,19 +35,12 @@ export function ConfirmDialog({
   /** Makes that button red, for what deletes something */
   destructive?: boolean;
   onConfirm: () => Promise<unknown>;
-  trigger?: ReactElement;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** The button or row that opens it */
+  trigger: ReactElement;
 }) {
   const t = useTranslations("Dialog");
-  const [ownOpen, setOwnOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const open = openProp ?? ownOpen;
-
-  const setOpen = (open: boolean) => {
-    setOwnOpen(open);
-    onOpenChange?.(open);
-  };
 
   const confirm = () =>
     startTransition(async () => {
@@ -60,7 +50,7 @@ export function ConfirmDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      {trigger && <AlertDialogTrigger render={trigger} />}
+      <AlertDialogTrigger render={trigger} />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -74,10 +64,9 @@ export function ConfirmDialog({
           </AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? "destructive" : "default"}
-            disabled={isPending}
+            pending={isPending}
             onClick={confirm}
           >
-            {isPending && <Spinner data-icon="inline-start" />}
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

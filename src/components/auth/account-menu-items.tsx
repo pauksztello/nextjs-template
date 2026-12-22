@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowRight01Icon, Logout03Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowRight01Icon,
+  Logout03Icon,
+  Settings01Icon,
+} from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
 import { useOpenSignIn } from "@/components/auth/sign-in-dialog";
@@ -61,6 +65,17 @@ export function SignInMenuItem() {
   return (
     <DropdownMenuItem onClick={useOpenSignIn()} className={rowClassName}>
       <AccountRow title={t("signIn")} description={t("signInDescription")} />
+    </DropdownMenuItem>
+  );
+}
+
+export function SettingsMenuItem() {
+  const t = useTranslations("SettingsDialog");
+
+  return (
+    <DropdownMenuItem onClick={() => openSettings("account")}>
+      <Icon icon={Settings01Icon} />
+      {t("title")}
     </DropdownMenuItem>
   );
 }

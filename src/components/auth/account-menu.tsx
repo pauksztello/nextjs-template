@@ -6,11 +6,11 @@ import {
 } from "@/components/auth/account-button";
 import {
   AccountMenuItem,
+  SettingsMenuItem,
   SignInMenuItem,
   SignOutMenuItem,
 } from "@/components/auth/account-menu-items";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
-import { SettingsMenuItem } from "@/components/settings/settings-menu-item";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,7 +39,7 @@ export async function AccountMenu() {
       >
         <AccountAvatar account={account} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-64">
+      <DropdownMenuContent align="end">
         {account ? <AccountMenuItem account={account} /> : <SignInMenuItem />}
         <DropdownMenuSeparator />
         <SettingsMenuItem />

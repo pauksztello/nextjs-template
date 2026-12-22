@@ -59,7 +59,8 @@
     "toggle": "Theme: {theme}. Switch theme",
     "system": "System",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "description": "Saved in this browser."
   },
   "DeleteAccountCodeEmail": {
     "title": "Your code to delete your account on {host}",
@@ -101,6 +102,7 @@
     "title": "Settings",
     "account": "Account",
     "appearance": "Appearance",
+    "language": "Language",
     "privacy": "Privacy",
     "devices": "Devices"
   },
@@ -144,7 +146,6 @@
     "handleCheckFailed": "Couldn't check this handle. Try again.",
     "editAvatar": "Change avatar",
     "chooseAvatar": "Choose an avatar",
-    "chooseAvatarDescription": "Pick a glyph, or shuffle for new ones.",
     "glyphLabel": "Glyph {number}",
     "shuffle": "Shuffle",
     "glyphsCredit": "Remix of <workLink>{work}</workLink> by {author}, <licenseLink>{license}</licenseLink>",
@@ -190,14 +191,12 @@
     "disconnected": "Google disconnected"
   },
   "SessionsSettings": {
-    "title": "Where you're signed in",
     "signOutOthers": "Sign out of other devices",
     "signedOutOthers": "Signed out of other devices",
     "current": "Current",
     "device": "{browser} on {system}",
     "unknownDevice": "Unknown device",
     "unknownLocation": "Unknown location",
-    "options": "Options for {device}",
     "signOut": "Sign out",
     "signedOut": "Signed out of {device}",
     "signOutFailed": "Couldn't sign out. Try again.",
@@ -205,23 +204,19 @@
     "signOutOthersDescription": "Every other browser and app signed in to your account will be signed out. This device stays signed in.",
     "signOutCurrentTitle": "Sign out of this device?",
     "signOutCurrentDescription": "You'll need to sign in again to use your account here.",
-    "columns": {
-      "device": "Device",
+    "signOutDeviceTitle": "Sign out of {device}?",
+    "details": {
       "location": "Location",
       "signedIn": "Signed in",
-      "lastActive": "Last active",
-      "actions": "Actions"
-    },
-    "signOutDeviceTitle": "Sign out of {device}?"
+      "lastActive": "Last active"
+    }
   },
   "SignedOutSettings": {
     "description": "Sign in to set your name and avatar, and keep your settings on every device.",
     "signIn": "Sign in"
   },
-  "AppearanceSettings": {
-    "language": "Language",
-    "languageDescription": "When you're signed in, it's also saved to your account.",
-    "themeDescription": "Saved in this browser."
+  "LanguageSettings": {
+    "description": "When you're signed in, it's also saved to your account."
   },
   "PrivacySettings": {
     "intro": "Choose which cookies this site may use. You can change this at any time. Read more in our <policy>privacy policy</policy>.",
@@ -240,9 +235,6 @@
   },
   "Spinner": {
     "label": "Loading"
-  },
-  "Toast": {
-    "close": "Close"
   },
   "ListGroup": {
     "clear": "Clear text"
