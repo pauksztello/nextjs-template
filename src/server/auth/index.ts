@@ -32,8 +32,7 @@ const httpBodyKeys: Record<string, string[] | undefined> = {
 /** Whether the server has Google's credentials. Without them there's no Google sign-in, as on Vercel previews */
 const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } =
   process.env;
-const google = clientId && clientSecret ? { clientId, clientSecret } : null;
-export const googleSignInEnabled = google !== null;
+export const googleSignInEnabled = Boolean(clientId && clientSecret);
 
 export const auth = betterAuth({
   baseURL: process.env.NEXT_PUBLIC_ORIGIN,
@@ -191,23 +190,23 @@ export const auth = betterAuth({
     },
   },
   // Offered only where the server has the credentials, so not on Vercel previews, whose URLs Google can't allow
-  socialProviders: google
-    ? {
-        google: {
-          ...google,
-          // Google's account picker every time, so people with several accounts choose one
-          prompt: "select_account",
-          // For a new user. `name` is the first name. Google may leave either out, and then it stays empty, as for an email sign-up
-          mapProfileToUser: async (profile) => ({
-            name: profile.given_name ?? "",
-            lastName: profile.family_name ?? null,
-            // The page's language, which the button sends as `additionalData`, not Google's own `locale` (like `pl-PL`).
-            // The browser sent it, so it's checked
-            locale: localeOrDefault((await getOAuthState())?.locale),
-          }),
-        },
-      }
-    : {},
+  socialProviders: {
+    google: {
+      enabled: googleSignInEnabled,
+      clientId: clientId ?? "",
+      clientSecret,
+      // Google's account picker every time, so people with several accounts choose one
+      prompt: "select_account",
+      // For a new user. `name` is the first name. Google may leave either out, and then it stays empty, as for an email sign-up
+      mapProfileToUser: async (profile) => ({
+        name: profile.given_name ?? "",
+        lastName: profile.family_name ?? null,
+        // The page's language, which the button sends as `additionalData`, not Google's own `locale` (like `pl-PL`).
+        // The browser sent it, so it's checked
+        locale: localeOrDefault((await getOAuthState())?.locale),
+      }),
+    },
+  },
   // Errors Better Auth can't send to the page that asked, like an expired Google sign-in: the sign-in page explains them
   onAPIError: { errorURL: "/sign-in" },
   plugins: [

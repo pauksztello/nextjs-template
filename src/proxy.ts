@@ -7,16 +7,14 @@ import { nextPath } from "@/lib/next-path";
 
 const handleI18nRouting = createMiddleware(routing);
 
-/** Pages for signed-out visitors only, without the language. Signed-in visitors go to `?next=` or the home page instead */
-const guestOnlyPages = ["/sign-in"];
-
 export default async function proxy(request: NextRequest) {
   const { pathname, searchParams, origin } = request.nextUrl;
-  const [, locale, ...rest] = pathname.split("/");
+  const [, locale] = pathname.split("/");
 
+  // Sign-in is for signed-out visitors only. Signed-in ones go to `?next=` or the home page instead
   if (
     hasLocale(routing.locales, locale) &&
-    guestOnlyPages.includes(`/${rest.join("/")}`) &&
+    pathname === `/${locale}/sign-in` &&
     getSessionCookie(request) &&
     // The cookie outlives a session ended elsewhere, and trusting it would keep its visitor away from sign-in.
     // `auth.api.getSession` would bundle App-only code into the proxy, so this asks its endpoint

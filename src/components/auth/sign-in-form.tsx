@@ -36,10 +36,10 @@ changeEmail.set("intent", "change-email");
  * With `google`, "Continue with Google" comes first: pass `googleSignInEnabled` from src/server/auth
  */
 export function SignInForm({
-  google = false,
+  google,
   next,
 }: {
-  google?: boolean;
+  google: boolean;
   next?: string;
 }) {
   const t = useTranslations("SignInForm");

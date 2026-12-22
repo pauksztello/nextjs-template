@@ -11,7 +11,7 @@ Better Auth's types call `freshAge: 0` "not recommended", and its docs advise ag
 
 ## Consequences
 
-- `/list-sessions`, `/unlink-account` and `/email-otp/verify-email` are in `disabledPaths`, and must stay there. Over HTTP the first two would answer any session, however old, and the third would let anyone who knows an email address use up a code sent to it. Server code calls them through `auth.api`, which `disabledPaths` doesn't touch.
-- Over HTTP only sign-in codes can be asked for or checked (`hooks.before`). Codes for settings actions are made and checked by Server Actions alone, which count how many they send per account.
+- `/list-sessions`, `/unlink-account`, `/email-otp/verify-email` and `/email-otp/check-verification-otp` are in `disabledPaths`, and must stay there. Over HTTP the first two would answer any session, however old, and the other two would let anyone who knows an email address use up, or guess at, a code sent to it. Server code calls them through `auth.api`, which `disabledPaths` doesn't touch.
+- Over HTTP only sign-in codes can be asked for (`hooks.before`), and no code can be checked without signing in with it. Codes for settings actions are made and checked by Server Actions alone, which count how many they send per account.
 - A Better Auth release that guards a new endpoint with the age check would leave it open here. On an upgrade, look for new uses of `freshSessionMiddleware` and close their paths.
 - A test keeps a two-day-old session listing and signing out others (`src/test/sessions.test.ts`), and others keep the closed paths closed (`src/test/http-paths.test.ts`).

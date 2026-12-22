@@ -28,8 +28,8 @@ type Props = {
   /** Above the code field, e.g. where the code went */
   codeSentText: string;
   submitLabel: string;
-  /** The button once a code was sent, if it says something else then */
-  confirmLabel?: string;
+  /** The button once a code was sent */
+  confirmLabel: string;
   /** Makes that button red, for what can't be undone */
   destructive?: boolean;
   /** Confirms as soon as the code is typed in. Not for what can't be undone */
@@ -46,7 +46,7 @@ export function CodeConfirmForm({
   onDone,
   codeSentText,
   submitLabel,
-  confirmLabel = submitLabel,
+  confirmLabel,
   destructive,
   autoSubmit,
 }: Props) {
