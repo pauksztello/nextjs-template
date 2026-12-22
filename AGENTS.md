@@ -20,6 +20,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 There is no production database yet: only the local one from `compose.yaml`. Nothing needs a data migration or a backfill, and a change to the schema may replace the migration history with one initial migration (`bun db:generate --name init` after emptying `drizzle/`), with `bun db:reset` locally.
 
+## Unfinished product
+
+The site isn't deployed and most of its features are still to come, so the code shows what's built so far, not what's planned. When a recommendation depends on whether a feature will exist (say, whether visitors can save or comment), ask the user, or give the answer for both cases. Build only what's asked for now.
+
 ## Agent skills
 
 ### Issue tracker
