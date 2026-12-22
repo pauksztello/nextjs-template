@@ -1,25 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useId, useTransition } from "react";
-import { CodeInput } from "@/components/auth/code-input";
+import { useActionState, useTransition } from "react";
+import { CodeField } from "@/components/auth/code-field";
 import {
   NEW_CODE_INTENT,
   NewCodeButton,
 } from "@/components/auth/new-code-button";
-import {
-  ResponsiveDialogBody,
-  ResponsiveDialogFooter,
-} from "@/components/responsive-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { type CodeError, nextResendAt } from "@/lib/email-code";
 
 type State = {
@@ -62,8 +52,6 @@ export function CodeConfirmForm({
   autoSubmit,
 }: Props) {
   const t = useTranslations("EmailCode");
-  const inputId = useId();
-  const isMobile = useIsMobile();
   // Its own transition, so only its button shows the spinner
   const [isSendingNewCode, startSendingNewCode] = useTransition();
 
@@ -89,52 +77,41 @@ export function CodeConfirmForm({
     { codeSent: false },
   );
 
-  // On mobile under the main button, which follows the code there
-  const newCodeButton = state.codeSent && (
-    <NewCodeButton
-      resendAt={state.resendAt}
-      sending={isSendingNewCode}
-      disabled={isPending}
-      formAction={(formData) => startSendingNewCode(() => formAction(formData))}
-    />
-  );
+  const error = state.error && t(state.error);
 
   return (
-    // Lays out its body and footer as the dialog's own
-    <form action={formAction} className="contents">
-      {(state.codeSent || state.error) && (
-        <ResponsiveDialogBody>
-          {state.codeSent && (
-            <>
-              <FieldDescription>{codeSentText}</FieldDescription>
-              <Field>
-                <FieldLabel htmlFor={inputId}>{t("code")}</FieldLabel>
-                <CodeInput
-                  id={inputId}
-                  invalid={!!state.error}
-                  autoSubmit={autoSubmit}
-                  readOnly={isPending}
-                />
-              </Field>
-              {!isMobile && newCodeButton}
-            </>
-          )}
-          <FieldError>{state.error && t(state.error)}</FieldError>
-        </ResponsiveDialogBody>
+    <form action={formAction} className="flex flex-col gap-5">
+      {state.codeSent ? (
+        <CodeField
+          description={codeSentText}
+          error={error}
+          autoSubmit={autoSubmit}
+          readOnly={isPending}
+        />
+      ) : (
+        error && <FieldError className="px-(--inset)">{error}</FieldError>
       )}
-      <ResponsiveDialogFooter>
+      <div className="flex flex-col gap-2">
         <Button
           type="submit"
+          size="lg"
           variant={destructive && state.codeSent ? "destructive" : "default"}
           disabled={isPending}
         >
-          {isPending && !isSendingNewCode && (
-            <Spinner data-icon="inline-start" />
-          )}
+          {isPending && !isSendingNewCode && <Spinner />}
           {state.codeSent ? confirmLabel : submitLabel}
         </Button>
-        {isMobile && newCodeButton}
-      </ResponsiveDialogFooter>
+        {state.codeSent && (
+          <NewCodeButton
+            resendAt={state.resendAt}
+            sending={isSendingNewCode}
+            disabled={isPending}
+            formAction={(formData) =>
+              startSendingNewCode(() => formAction(formData))
+            }
+          />
+        )}
+      </div>
     </form>
   );
 }

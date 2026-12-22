@@ -16,6 +16,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import "@/app/globals.css";
 import { cn } from "cn";
@@ -59,13 +60,18 @@ export default async function RootLayout({
               <NuqsAdapter>
                 <TooltipProvider>
                   {/* Base UI: popups render after this, so they always show above the page */}
-                  <div className="isolate">
+                  <div className="isolate flex min-h-svh flex-col">
                     <SiteHeader>
-                      <h1>Cathoclesia</h1>
-                      <div className="flex items-center">
+                      <Link
+                        href="/"
+                        className="rounded-md font-semibold text-lg tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        Cathoclesia
+                      </Link>
+                      <div className="flex items-center gap-1">
                         <LanguageSwitcher />
                         <ThemeSwitcher />
-                        <div className="ml-2 flex">
+                        <div className="flex md:ml-2">
                           <Suspense fallback={<AccountAvatar />}>
                             <AccountMenu />
                           </Suspense>

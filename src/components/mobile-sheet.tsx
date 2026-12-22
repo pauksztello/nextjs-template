@@ -1,18 +1,13 @@
 "use client";
 
 import { useRender } from "@base-ui/react/use-render";
-import {
-  ArrowLeft01Icon,
-  Cancel01Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import {
   createContext,
   type PropsWithChildren,
   type ReactElement,
-  type ReactNode,
   use,
   useEffect,
   useEffectEvent,
@@ -23,6 +18,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/icon";
+import { Button } from "@/components/ui/button";
 import {
   Drawer,
   DrawerClose,
@@ -31,7 +27,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { Spinner } from "@/components/ui/spinner";
+import { WindowContent, windowTitleClassName } from "@/components/window";
 
 type Props = PropsWithChildren<{
   title: string;
@@ -53,13 +49,10 @@ const SheetContext = createContext<{
 /** Whether the screen around a component is open. One opened from a screen leaves together with it, as when Back closes the lower one */
 const ScreenOpenContext = createContext(true);
 
-/** The top right of the screen around a component, where its SheetDoneButton goes */
-const DoneSlotContext = createContext<HTMLElement | null>(null);
-
 /**
  * What a dialog is on mobile, after the iPhone's Settings: a tall sheet with an X at the top left. Inside another one,
  * it's a screen that slides in over it instead, with a back button there, so there's only ever one sheet.
- * How screens look and behave: docs/mobile-style-guide.md. Sizes are iOS 26's, measured in https://github.com/JarX-Concepts/react-native-platform-components/pull/193
+ * How screens look and behave: docs/style-guide.md. Sizes are iOS 26's, measured in https://github.com/JarX-Concepts/react-native-platform-components/pull/193
  */
 export function MobileSheet(props: Props) {
   return use(SheetContext) ? <SheetScreen {...props} /> : <Sheet {...props} />;
@@ -70,19 +63,14 @@ function Sheet({ title, description, trigger, children, ...root }: Props) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const [screens, setScreens] = useState<string[]>([]);
   const covered = screens.length > 0;
-  const [doneSlot, setDoneSlot] = useState<HTMLElement | null>(null);
 
   return (
     <Drawer {...root} hideSwipeHandle>
       {trigger && <DrawerTrigger render={trigger} />}
       <DrawerContent
         variant="grouped"
-        className={cn(
-          // Percentages, not dvh: they leave out the on-screen keyboard
-          // --inset: from the sheet's sides to the groups, and from a group's to its text. Wider on the large iPhones
-          "[--inset:1rem] min-[410px]:[--inset:1.25rem]",
-          "h-full max-h-[95%] [corner-shape:round] data-[swipe-direction=down]:rounded-t-[38px] [&>*]:[corner-shape:round]",
-        )}
+        // A percentage, not dvh: it leaves out the on-screen keyboard
+        className="h-full max-h-[95%]"
       >
         <SheetContext value={{ container, screens, setScreens }}>
           {/* clip, not hidden: focusing a field on a screen that's sliding in would scroll a hidden one sideways */}
@@ -94,27 +82,30 @@ function Sheet({ title, description, trigger, children, ...root }: Props) {
               inert={covered}
               className={cn(screenClassName, covered && coveredClassName)}
             >
-              <TopBar
-                doneSlotRef={setDoneSlot}
+              <WindowContent
                 button={
                   <DrawerClose
                     aria-label={t("close")}
-                    className={barButtonClassName}
+                    render={<Button variant="raised" size="icon" />}
                   >
-                    <Icon icon={Cancel01Icon} className="size-5" />
+                    <Icon icon={Cancel01Icon} />
                   </DrawerClose>
                 }
+                title={
+                  <DrawerTitle className={windowTitleClassName}>
+                    {title}
+                  </DrawerTitle>
+                }
+                description={
+                  description && (
+                    <DrawerDescription className="text-pretty">
+                      {description}
+                    </DrawerDescription>
+                  )
+                }
               >
-                <DrawerTitle className={titleClassName}>{title}</DrawerTitle>
-              </TopBar>
-              <ScreenBody>
-                {description && (
-                  <DrawerDescription className={descriptionClassName}>
-                    {description}
-                  </DrawerDescription>
-                )}
-                <DoneSlotContext value={doneSlot}>{children}</DoneSlotContext>
-              </ScreenBody>
+                {children}
+              </WindowContent>
             </div>
           </div>
         </SheetContext>
@@ -140,7 +131,6 @@ function SheetScreen({
 
   const id = useId();
   const titleId = useId();
-  const [doneSlot, setDoneSlot] = useState<HTMLElement | null>(null);
   const screen = useRef<HTMLElement>(null);
   const [ownOpen, setOwnOpen] = useState(false);
   const parentOpen = use(ScreenOpenContext);
@@ -241,31 +231,26 @@ function SheetScreen({
               !(open && entered) && "translate-x-full",
             )}
           >
-            <TopBar
-              doneSlotRef={setDoneSlot}
+            <WindowContent
               button={
-                <button
-                  type="button"
+                <Button
+                  variant="raised"
+                  size="icon"
                   aria-label={t("back")}
                   onClick={() => setOpen(false)}
-                  className={barButtonClassName}
                 >
                   <Icon icon={ArrowLeft01Icon} className="size-6" />
-                </button>
+                </Button>
               }
+              title={
+                <h2 id={titleId} className={windowTitleClassName}>
+                  {title}
+                </h2>
+              }
+              description={description}
             >
-              <h2 id={titleId} className={titleClassName}>
-                {title}
-              </h2>
-            </TopBar>
-            <ScreenBody>
-              {description && (
-                <p className={descriptionClassName}>{description}</p>
-              )}
-              <ScreenOpenContext value={open}>
-                <DoneSlotContext value={doneSlot}>{children}</DoneSlotContext>
-              </ScreenOpenContext>
-            </ScreenBody>
+              <ScreenOpenContext value={open}>{children}</ScreenOpenContext>
+            </WindowContent>
           </section>,
           container,
         )}
@@ -285,97 +270,8 @@ function ScreenTrigger({
 
 const screenClassName = cn(
   "bg-(--drawer-bleed-background)",
-  "absolute inset-0 flex flex-col outline-none transition-[translate,filter] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+  "absolute inset-0 flex flex-col outline-none transition-[translate,filter] duration-400 ease-apple motion-reduce:transition-none",
 );
 
 /** Under another screen: a little to the left and darker, as on the iPhone */
 const coveredClassName = "-translate-x-1/4 brightness-90";
-
-const barButtonClassName =
-  "flex size-11 items-center justify-center rounded-full bg-popover outline-none active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50";
-
-const titleClassName =
-  "text-center text-[1.0625rem] leading-tight font-semibold text-balance";
-
-const descriptionClassName =
-  "px-(--inset) text-[0.9375rem] leading-snug text-muted-foreground text-pretty";
-
-/** Whether a component is on a MobileSheet, for what's also on pages, such as the sign-in form */
-export function useInMobileSheet() {
-  return use(SheetContext) !== null;
-}
-
-/** The check mark at the top right of its screen, which saves and closes it. For a screen where you pick or edit, then save */
-export function SheetDoneButton({
-  label,
-  pending,
-  disabled,
-  onClick,
-}: {
-  /** For screen readers, e.g. "Save" */
-  label: string;
-  pending: boolean;
-  /** While there's nothing to save */
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  const slot = use(DoneSlotContext);
-
-  return (
-    slot &&
-    createPortal(
-      <button
-        type="button"
-        aria-label={label}
-        disabled={disabled || pending}
-        onClick={onClick}
-        className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none active:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-popover disabled:text-muted-foreground/50"
-      >
-        {pending ? (
-          <Spinner className="size-5 text-muted-foreground" />
-        ) : (
-          <Icon icon={Tick02Icon} className="size-6" />
-        )}
-      </button>,
-      slot,
-    )
-  );
-}
-
-/** The button at the top left, the title in the middle and a place for Done at the top right, the same on every screen */
-function TopBar({
-  button,
-  doneSlotRef,
-  children,
-}: PropsWithChildren<{
-  button: ReactNode;
-  doneSlotRef: React.Ref<HTMLDivElement>;
-}>) {
-  return (
-    <div className="grid shrink-0 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 px-(--inset) pt-4 pb-3">
-      {button}
-      {children}
-      <div ref={doneSlotRef} />
-    </div>
-  );
-}
-
-function ScreenBody({ children }: PropsWithChildren) {
-  return (
-    <div
-      className={cn(
-        "flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-(--inset) pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]",
-        // Text fields and code boxes on the surface look like the groups' rows
-        "**:data-[slot=input]:h-13 **:data-[slot=input]:rounded-full **:data-[slot=input]:border-transparent **:data-[slot=input]:bg-popover **:data-[slot=input]:px-4 **:data-[slot=input]:text-[1.0625rem]",
-        "**:data-[slot=input-otp]:w-full **:data-[slot=input-otp-group]:w-full **:data-[slot=input-otp-slot]:h-13 **:data-[slot=input-otp-slot]:w-auto **:data-[slot=input-otp-slot]:min-w-0 **:data-[slot=input-otp-slot]:flex-1 **:data-[slot=input-otp-slot]:border-transparent **:data-[slot=input-otp-slot]:bg-popover **:data-[slot=input-otp-slot]:text-xl",
-        "**:data-[slot=field-label]:px-(--inset) **:data-[slot=field-description]:px-(--inset) **:data-[slot=field-error]:px-(--inset)",
-        // What blends in with the page's background blends in with the sheet's grey: the "or" on a line. The gap in a glyph's ring, with its group
-        "not-dark:**:data-[slot=field-separator-content]:bg-muted **:data-[slot=radio-group-item]:ring-offset-popover",
-        // Every button is a large capsule
-        "**:data-[slot=button]:h-13 **:data-[slot=button]:rounded-full **:data-[slot=button]:text-[1.0625rem]",
-      )}
-    >
-      {children}
-    </div>
-  );
-}

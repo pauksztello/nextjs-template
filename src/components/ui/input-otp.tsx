@@ -15,7 +15,7 @@ function InputOTP({ className, length, ...props }: OTPField.Root.Props) {
         data-slot="input-otp"
         length={length}
         className={cn(
-          "flex items-center gap-2 data-disabled:opacity-50",
+          "flex w-full items-center gap-2 data-disabled:opacity-50",
           className,
         )}
         {...props}
@@ -28,13 +28,13 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="input-otp-group"
-      className={cn("flex items-center gap-2", className)}
+      className={cn("flex w-full items-center gap-2", className)}
       {...props}
     />
   );
 }
 
-/** One character. Base UI labels the first from the field's `<label>`, so the rest say which character they are */
+/** One character, in a white box for a window's grey. Base UI labels the first from the field's `<label>`, so the rest say which character they are */
 function InputOTPSlot({
   index,
   className,
@@ -50,7 +50,7 @@ function InputOTPSlot({
         index === 0 ? undefined : t("character", { index: index + 1, length })
       }
       className={cn(
-        "size-10 rounded-lg border border-input bg-transparent p-0 text-center text-base transition-all outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:cursor-not-allowed aria-invalid:border-destructive focus:aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:focus:aria-invalid:ring-destructive/40",
+        "h-(--control-lg) min-w-0 flex-1 rounded-lg bg-popover p-0 text-center text-xl outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed aria-invalid:ring-2 aria-invalid:ring-destructive/40",
         className,
       )}
       {...props}

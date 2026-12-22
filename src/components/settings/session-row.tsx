@@ -3,14 +3,10 @@
 import { Logout03Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { useHydrated } from "@wrksz/themes/client";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/icon";
+import { ListButtonRow, ListGroup, ListRow } from "@/components/list-group";
 import { MobileSheet } from "@/components/mobile-sheet";
-import {
-  SettingsButtonRow,
-  SettingsGroup,
-  SettingsRow,
-} from "@/components/settings/settings-group";
 import { SignOutConfirmDialog } from "@/components/settings/sign-out-confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +16,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Spinner } from "@/components/ui/spinner";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -69,7 +64,6 @@ export function SessionRow({ session }: { session: ListedSession }) {
   const locale = useLocale();
   // `false` on the server and while hydrating: days need the browser's time zone, which the server doesn't know
   const inBrowser = useHydrated();
-  const [isPending, startTransition] = useTransition();
 
   const { browser, system } = session;
   const device =
@@ -90,23 +84,27 @@ export function SessionRow({ session }: { session: ListedSession }) {
     if (ok) successToast(t("signedOut", { device }));
     else toast.add({ title: t("signOutFailed"), type: "error" });
   };
-  // Another session signs out at once; this one asks first, then signs out like the account menu. On mobile, both ask
-  const signOutSession = () => {
-    if (session.current) return setConfirmOpen(true);
-    startTransition(endThisSession);
-  };
+  const confirmation = session.current
+    ? {
+        title: t("signOutCurrentTitle"),
+        description: t("signOutCurrentDescription"),
+        onConfirm: signOut,
+      }
+    : {
+        title: t("signOutDeviceTitle", { device }),
+        onConfirm: endThisSession,
+      };
 
   // Empty until hydrated: the server doesn't know the browser's time zone
   const signedIn = inBrowser && momentOf(session.signedIn, locale);
   const lastActive = inBrowser && dayOf(session.lastActive, locale);
 
   if (useIsMobile()) {
-    const signOutRow = <SettingsButtonRow label={t("signOut")} destructive />;
     return (
       <MobileSheet
         title={device}
         trigger={
-          <SettingsButtonRow
+          <ListButtonRow
             label={device}
             detail={location}
             value={session.current ? t("current") : lastActive}
@@ -115,27 +113,17 @@ export function SessionRow({ session }: { session: ListedSession }) {
         }
       >
         <div className="flex flex-col gap-7">
-          <SettingsGroup>
-            <SettingsRow label={t("columns.location")} value={location} />
-            <SettingsRow label={t("columns.signedIn")} value={signedIn} />
-            <SettingsRow label={t("columns.lastActive")} value={lastActive} />
-          </SettingsGroup>
-          <SettingsGroup>
-            {session.current ? (
-              <SignOutConfirmDialog
-                title={t("signOutCurrentTitle")}
-                description={t("signOutCurrentDescription")}
-                onConfirm={signOut}
-                trigger={signOutRow}
-              />
-            ) : (
-              <SignOutConfirmDialog
-                title={t("signOutDeviceTitle", { device })}
-                onConfirm={endThisSession}
-                trigger={signOutRow}
-              />
-            )}
-          </SettingsGroup>
+          <ListGroup>
+            <ListRow label={t("columns.location")} value={location} />
+            <ListRow label={t("columns.signedIn")} value={signedIn} />
+            <ListRow label={t("columns.lastActive")} value={lastActive} />
+          </ListGroup>
+          <ListGroup>
+            <SignOutConfirmDialog
+              {...confirmation}
+              trigger={<ListButtonRow label={t("signOut")} destructive />}
+            />
+          </ListGroup>
         </div>
       </MobileSheet>
     );
@@ -156,29 +144,27 @@ export function SessionRow({ session }: { session: ListedSession }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={t("options", { device })}
-            disabled={isPending}
-            // With a mouse, shown on the row's hover or focus, or while signing out; always shown on touch
-            className="pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:data-popup-open:opacity-100 pointer-fine:disabled:opacity-100"
+            // With a mouse, shown on the row's hover or focus; always shown on touch
+            className="pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:data-popup-open:opacity-100"
             render={<Button variant="ghost" size="icon" />}
           >
-            {isPending ? <Spinner /> : <Icon icon={MoreHorizontalIcon} />}
+            <Icon icon={MoreHorizontalIcon} />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto min-w-40">
-            <DropdownMenuItem variant="destructive" onClick={signOutSession}>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setConfirmOpen(true)}
+            >
               <Icon icon={Logout03Icon} />
               {t("signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {session.current && (
-          <SignOutConfirmDialog
-            title={t("signOutCurrentTitle")}
-            description={t("signOutCurrentDescription")}
-            onConfirm={signOut}
-            open={confirmOpen}
-            onOpenChange={setConfirmOpen}
-          />
-        )}
+        <SignOutConfirmDialog
+          {...confirmation}
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+        />
       </TableCell>
     </TableRow>
   );

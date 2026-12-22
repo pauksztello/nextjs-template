@@ -6,8 +6,9 @@ import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
 import { openSettings } from "@/components/settings/settings-place";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+/** The area to tap is 44 across, the smallest Apple allows */
 export const avatarButtonClassName =
-  "flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "relative flex rounded-full after:absolute after:-inset-1 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** On mobile, the avatar opens settings, which have all the menu does. On larger screens it's `children`, the menu */
 export function AccountButton({

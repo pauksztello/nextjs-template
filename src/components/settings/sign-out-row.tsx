@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { SettingsButtonRow } from "@/components/settings/settings-group";
+import { ListButtonRow } from "@/components/list-group";
 import { SignOutConfirmDialog } from "@/components/settings/sign-out-confirm-dialog";
 import { signOut } from "@/server/auth/actions";
 
@@ -14,7 +14,7 @@ export function SignOutRow() {
       title={t("signOutCurrentTitle")}
       description={t("signOutCurrentDescription")}
       onConfirm={signOut}
-      trigger={<SettingsButtonRow label={t("signOut")} destructive />}
+      trigger={<ListButtonRow label={t("signOut")} destructive />}
     />
   );
 }

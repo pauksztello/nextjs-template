@@ -2,27 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
-import {
-  SettingsGroup,
-  SettingsInputRow,
-} from "@/components/settings/settings-group";
+import { ListGroup, ListInputRow } from "@/components/list-group";
 import { useSavedValue } from "@/components/settings/use-saved-value";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from "@/components/ui/input-group";
+import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useSuccessToast } from "@/hooks/use-success-toast";
 import {
   HANDLE_MAX_LENGTH,
@@ -147,62 +131,32 @@ export function HandleField({
           })
         : null;
 
-  const input = {
-    id,
-    value,
-    // The plugin stores handles in lowercase. A pasted @ is the one already shown
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-      setNotSaved(null);
-      setValue(event.target.value.toLowerCase().replace(/^@/, ""));
-    },
-    onBlur: save,
-    onKeyDown,
-    "aria-invalid": !!message,
-    readOnly: pending,
-    autoComplete: "username",
-    spellCheck: false,
-  };
-
-  if (useIsMobile()) {
-    return (
-      <SettingsGroup
-        footer={
-          message ? <FieldError>{message}</FieldError> : t("handleDescription")
-        }
-      >
-        <SettingsInputRow
-          label={t("handle")}
-          placeholder={t("required")}
-          prefix="@"
-          suffix={(checking || pending) && <Spinner />}
-          autoCapitalize="none"
-          {...input}
-        />
-      </SettingsGroup>
-    );
-  }
-
   return (
-    <Field variant="settings" data-invalid={!!message}>
-      <FieldContent>
-        <FieldLabel htmlFor={id}>{t("handle")}</FieldLabel>
-        <FieldDescription>{t("handleDescription")}</FieldDescription>
-      </FieldContent>
-      <InputGroup>
-        <InputGroupInput {...input} />
-        {/* After the input, as shadcn's docs ask for focus; shown before it */}
-        <InputGroupAddon>
-          <InputGroupText>@</InputGroupText>
-        </InputGroupAddon>
-        {(checking || pending) && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupText>
-              <Spinner />
-            </InputGroupText>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
-      {message && <FieldError>{message}</FieldError>}
-    </Field>
+    <ListGroup
+      footer={
+        message ? <FieldError>{message}</FieldError> : t("handleDescription")
+      }
+    >
+      <ListInputRow
+        id={id}
+        label={t("handle")}
+        placeholder={t("required")}
+        prefix="@"
+        suffix={(checking || pending) && <Spinner />}
+        value={value}
+        // The plugin stores handles in lowercase. A pasted @ is the one already shown
+        onChange={(event) => {
+          setNotSaved(null);
+          setValue(event.target.value.toLowerCase().replace(/^@/, ""));
+        }}
+        onBlur={save}
+        onKeyDown={onKeyDown}
+        aria-invalid={!!message}
+        readOnly={pending}
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
+      />
+    </ListGroup>
   );
 }

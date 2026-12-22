@@ -15,9 +15,14 @@ export default function SignInPage() {
   const t = useTranslations("SignInPage");
 
   return (
-    <main>
-      <h1>{t("title")}</h1>
-      <SignInForm google={googleSignInEnabled} />
+    <main className="flex flex-1 flex-col items-center px-page py-8 md:justify-center">
+      {/* Looks like the window sign-in opens in elsewhere */}
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-(--radius-window) bg-grouped p-(--inset) pt-6 dark:ring-1 dark:ring-foreground/10">
+        <h1 className="text-center font-semibold text-2xl tracking-tight">
+          {t("title")}
+        </h1>
+        <SignInForm google={googleSignInEnabled} />
+      </div>
     </main>
   );
 }

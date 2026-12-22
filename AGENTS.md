@@ -54,11 +54,11 @@ Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`
 
 ## Component folders
 
-A feature's components go in `src/components/<feature>/`, named like its folder in `src/server/` when it has one (`auth`, `consent`). Only components shared across the whole site, such as `site-header.tsx`, sit directly in `src/components/`. `src/components/ui/` is for shadcn components. Keep file names full (`settings/settings-dialog.tsx`, not `settings/dialog.tsx`), so they stay distinct in search.
+A feature's components go in `src/components/<feature>/`, named like its folder in `src/server/` when it has one (`auth`, `consent`). Only components shared across the whole site, such as `list-group.tsx`, sit directly in `src/components/`. `src/components/ui/` is for shadcn components. Keep file names full (`settings/settings-dialog.tsx`, not `settings/dialog.tsx`), so they stay distinct in search.
 
-## Mobile screens
+## Style
 
-Below `md`, dialogs, settings and forms follow the newest iPhone's Settings app. Read `docs/mobile-style-guide.md` before adding or changing anything shown in a `MobileSheet`, `ResponsiveDialog` or `ConfirmDialog`: which pattern fits, sizes, wording, confirmations and feedback. A new pattern goes into the guide with the change.
+The app has its own Apple-like style, in two sizes: the iPhone's below `md`, and a more compact one above. Read `docs/style-guide.md` before adding or changing anything people see: a page, a component, a window, a menu, a form, or its wording. Build from the shared components as they come, and add what's missing to them and to the guide with the change.
 
 ## shadcn components
 
@@ -68,15 +68,17 @@ Below `md`, dialogs, settings and forms follow the newest iPhone's Settings app.
 2. Bring the generated file in line with them: CSS transitions on `data-starting-style` / `data-ending-style` in place of `animate-in` / `animate-out` keyframes, Base UI's own data attributes and CSS variables in place of `data-[state=…]`, and the layout and iOS details the demos handle (viewport, backdrop sizing).
 3. Keep `"use client"` only when the file itself needs the client: it calls a React or Base UI hook (`useState`, `useMemo`, `useContext`, `useToastManager`), or passes a function or class instance into a Base UI part (an event handler, a render function, a manager object like the toast's). Base UI's parts already mark themselves as client, so a wrapper that only adds classes renders fine without it. `useTranslations` alone doesn't count: next-intl runs it on the server too. See `node_modules/next/dist/docs/app/api-reference/directives/use-client.md`.
 4. Replace `HugeiconsIcon` from `@hugeicons/react` with `Icon` from `@/components/icon`, and drop `strokeWidth={2}`, which `Icon` sets by default. Biome flags direct Hugeicons imports elsewhere, but its linter is off in `src/components/ui/`, so nothing catches them there.
-5. Beyond that, change only what Base UI's docs justify. Offer any other improvement to the user as a suggestion.
+5. Give it the app's look, below. Beyond that, change only what Base UI's docs justify, and offer any other improvement to the user as a suggestion.
 
-Done when every animation class, state attribute and CSS variable in the file is one Base UI documents for that component, every icon renders through `Icon`, and `"use client"` stays only where step 3 calls for it. Link the pages you relied on in your answer.
+Done when every animation class, state attribute and CSS variable in the file is one Base UI documents for that component, every icon renders through `Icon`, its colors, sizes and corners come from the style guide's scale, and `"use client"` stays only where step 3 calls for it. Link the pages you relied on in your answer.
 
-### Project looks
+### The app's look
 
-A look of the project's own goes into the component as a variant beside shadcn's, keyed on `data-variant` the way shadcn's `line` tabs are, so the defaults stay untouched. `TabsList variant="sidebar"` is the example. A long `className` at the call site that undoes the defaults means a variant is missing. Step 5 still applies: add one only once the user agrees.
+The components in `src/components/ui/` have the app's look as their default, in place of shadcn's. Restyle a new one to match `docs/style-guide.md` as part of installing it: take its colors, heights, corners and text sizes from the guide's scale, copy a finished neighbour (`button.tsx`, `dropdown-menu.tsx`), and drop the variants nothing uses. For a component that's already here, run `shadcn add` only with `--diff`, and carry over fixes by hand, so the look stays.
 
-One look is the default instead, at the user's request: separators in popups (menus, selects, anything with a list in a floating panel) are inset from the sides, `variant="inset"` (`mx-1.5`), with shadcn's edge-to-edge kept as `variant="flush"`. Give every such separator this pair when installing a component. `DropdownMenuSeparator` is the example.
+A long `className` at the call site that undoes the defaults means a variant is missing: add it to the component, as `Button variant="raised"` is.
+
+Separators in anything with a list in a floating panel are inset from the sides, `variant="inset"`, with shadcn's edge-to-edge kept as `variant="flush"`. `DropdownMenuSeparator` is the example.
 
 ### Translated text
 

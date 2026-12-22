@@ -13,8 +13,8 @@ export default function PrivacyPolicyPage() {
   const t = useTranslations("PrivacyPolicyPage");
 
   return (
-    <main>
-      <h1>{t("title")}</h1>
+    <main className="mx-auto w-full max-w-3xl px-page py-8">
+      <h1 className="font-semibold text-3xl tracking-tight">{t("title")}</h1>
     </main>
   );
 }

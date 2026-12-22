@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { SettingsGroup } from "@/components/settings/settings-group";
+import { ListGroup } from "@/components/list-group";
 import { SignOutRow } from "@/components/settings/sign-out-row";
 import { SiteSettings } from "@/components/settings/site-settings";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -22,15 +22,15 @@ export function AccountSections({
   if (useIsMobile()) {
     return (
       <div className="flex flex-col gap-7">
-        <SettingsGroup>{profile}</SettingsGroup>
-        <SettingsGroup>
+        <ListGroup>{profile}</ListGroup>
+        <ListGroup>
           {signInMethods}
           {sessions}
-        </SettingsGroup>
+        </ListGroup>
         <SiteSettings />
-        <SettingsGroup>
+        <ListGroup>
           <SignOutRow />
-        </SettingsGroup>
+        </ListGroup>
       </div>
     );
   }

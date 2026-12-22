@@ -35,7 +35,7 @@ export function AccountAvatar({
         {account ? (
           initials(account)
         ) : (
-          <Icon icon={UserIcon} className="size-4" />
+          <Icon icon={UserIcon} className="size-5" />
         )}
       </AvatarFallback>
     </Avatar>

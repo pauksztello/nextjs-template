@@ -7,28 +7,12 @@ import { cn } from "cn";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-function FieldSet({
-  className,
-  variant = "default",
-  ...props
-}: React.ComponentProps<"fieldset"> & {
-  // settings: a step bigger text, to match the settings dialog's tabs, and room under the intro
-  variant?: "default" | "settings";
-}) {
+function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
       data-slot="field-set"
-      data-variant={variant}
       className={cn(
         "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
-        // Tailwind's text-sm and text-base, each a step up for everything inside
-        "data-[variant=settings]:[--text-base:1.125rem] data-[variant=settings]:[--text-sm:1rem]",
-        // The intro under the title, set apart from the fields below it
-        "data-[variant=settings]:*:data-[slot=field-description]:mb-4",
-        // Without an intro, the same 32px under the title: the legend sits outside the fieldset's gap, so it takes all of it as margin
-        "data-[variant=settings]:[&>[data-slot=field-legend]:not(:has(+[data-slot=field-description]))]:mb-8",
-        // Rows close to the lines between them: 4px each side, what's left of the 16px gap
-        "data-[variant=settings]:*:data-[slot=field-separator]:-my-3",
         className,
       )}
       {...props}
@@ -88,31 +72,14 @@ const fieldVariants = cva(
 function Field({
   className,
   orientation = "vertical",
-  variant = "default",
   ...props
-}: React.ComponentProps<"div"> &
-  VariantProps<typeof fieldVariants> & {
-    // settings: a row in the settings dialog, with its control on the right. On mobile, SettingsGroup's rows instead
-    variant?: "default" | "settings";
-  }) {
+}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
     <div
       role="group"
       data-slot="field"
       data-orientation={orientation}
-      data-variant={variant}
-      className={cn(
-        // A settings row sizes its own controls, so it skips the orientation, which stretches every child
-        fieldVariants({
-          orientation: variant === "settings" ? null : orientation,
-        }),
-        "data-[variant=settings]:flex-row data-[variant=settings]:items-center data-[variant=settings]:gap-3",
-        // Text fields and selects one width each beside the label. Anything else keeps its own size
-        "data-[variant=settings]:*:data-[slot=input]:w-64 data-[variant=settings]:*:data-[slot=input-group]:w-64 data-[variant=settings]:*:data-[slot=select-trigger]:w-48",
-        // An error goes last, so showing it never moves the control: on a line of its own under it and the label, close to the description
-        "data-[variant=settings]:flex-wrap data-[variant=settings]:gap-y-0.5 data-[variant=settings]:*:data-[slot=field-error]:basis-full",
-        className,
-      )}
+      className={cn(fieldVariants({ orientation }), className)}
       {...props}
     />
   );
@@ -123,7 +90,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-content"
       className={cn(
-        "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
+        "group/field-content flex flex-1 flex-col gap-0.5",
         className,
       )}
       {...props}
@@ -139,7 +106,7 @@ function FieldLabel({
     <Label
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled],[data-checked]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
+        "group/field-label peer/field-label flex w-fit gap-2  group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled],[data-checked]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className,
       )}
@@ -166,7 +133,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
+        "text-left text-sm font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
         "last:mt-0 nth-last-2:-mt-1",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
@@ -176,32 +143,24 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
+/** A line, with a word such as "or" in the middle of it */
 function FieldSeparator({
   children,
   className,
   ...props
-}: React.ComponentProps<"div"> & {
-  children?: React.ReactNode;
-}) {
+}: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-separator"
-      data-content={!!children}
       className={cn(
-        "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
+        "flex items-center gap-3 text-sm text-muted-foreground",
         className,
       )}
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
-      {children && (
-        <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
-          data-slot="field-separator-content"
-        >
-          {children}
-        </span>
-      )}
+      <Separator className="flex-1" />
+      {children}
+      {children && <Separator className="flex-1" />}
     </div>
   );
 }

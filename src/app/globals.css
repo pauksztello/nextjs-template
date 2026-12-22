@@ -24,13 +24,71 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-grouped: var(--grouped);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+  /* How Apple's sheets and pushed screens move: fast at first, then a long settle */
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tailwind's text sizes, set to Apple's text styles for the iPhone, and a step smaller from `md` up (below).
+   Not `inline`, so the variables can change with the screen */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.385;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.35;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.3;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.25;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.2;
+}
+
+/* The sizes everything is built from: docs/style-guide.md. Components use these, not numbers of their own */
+:root {
+  /* A row in a ListGroup */
+  --row: 3.25rem;
+  /* A button, a field or a menu's row, and a window's main button */
+  --control: 2.75rem;
+  --control-lg: 3.25rem;
+  /* From a screen's sides to the groups on it, and from a group's sides to its text */
+  --inset: 1rem;
+  --radius-group: 1.625rem;
+  --radius-window: 2.375rem;
+}
+/* The large iPhones */
+@media (width >= 410px) {
+  :root {
+    --inset: 1.25rem;
+  }
+}
+/* `md`: for a mouse */
+@media (width >= 48rem) {
+  :root {
+    --row: 2.75rem;
+    --control: 2.25rem;
+    --control-lg: 2.75rem;
+    --inset: 1rem;
+    --radius-group: 1.125rem;
+    --radius-window: 1.875rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+  }
 }
 
 /* `.light` also gives the light colors to a part of a dark page, such as the theme previews in settings.
@@ -49,6 +107,8 @@
   --secondary: oklch(0.935 0.008 250);
   --secondary-foreground: oklch(0.25 0.015 255);
   --muted: oklch(0.935 0.008 250);
+  /* Under groups of rows: windows, and pages made of groups */
+  --grouped: var(--muted);
   /* 4.5:1 on muted and accent surfaces too, not only on the page */
   --muted-foreground: oklch(0.49 0.015 255);
   --accent: oklch(0.925 0.009 250);
@@ -58,12 +118,8 @@
   --border: oklch(0.895 0.009 250);
   /* Same 1.48:1 against the page as the dark theme's inputs */
   --input: oklch(0.84 0.012 250);
-  /* Focused fields get a full-strength `border-ring`: 3:1 on the page */
+  /* What's focused gets a full-strength `ring-ring`: 3:1 on the page */
   --ring: oklch(0.6 0.015 255);
-}
-
-:root {
-  --radius: 0.625rem;
 }
 
 /* Dark: neutral greys on #191919 (oklch 0.2134 0 0). Surfaces get lighter as they rise:
@@ -80,6 +136,7 @@
   --secondary: oklch(0.29 0 0);
   --secondary-foreground: oklch(0.94 0 0);
   --muted: oklch(0.29 0 0);
+  --grouped: var(--background);
   --muted-foreground: oklch(0.72 0 0);
   --accent: oklch(0.31 0 0);
   --accent-foreground: oklch(0.94 0 0);
@@ -87,14 +144,6 @@
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
   --ring: oklch(0.6 0 0);
-}
-
-/* At the same radius a squircle looks sharper. 1.84 puts the middle of its curve
-   where a round corner's would be. Keep 0.625rem in step with --radius above */
-@supports (corner-shape: squircle) {
-  :root {
-    --radius: calc(0.625rem * 1.84);
-  }
 }
 
 /* The cookie banner sits on top of everything by default. Below z-50, the layer of
@@ -112,13 +161,6 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    /* Only changes corners that already have a border-radius */
-    corner-shape: squircle;
-  }
-  /* Switches are pills, including ones without rounded-full, such as the cookie dialog's */
-  [role="switch"],
-  [role="switch"] * {
-    corner-shape: round;
   }
   body {
     @apply bg-background text-foreground;
@@ -141,11 +183,6 @@
 /* Side padding for page content, wider on larger screens */
 @utility px-page {
   @apply px-4 sm:px-6 lg:px-8;
-}
-
-/* Circles and pills stay round */
-@utility rounded-full {
-  corner-shape: round;
 }
 
 /* Switching themes reveals the new one from the bottom up, over a snapshot of the old one.

@@ -1,28 +1,16 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState, useId, useTransition } from "react";
-import { CodeInput } from "@/components/auth/code-input";
+import { startTransition, useActionState, useTransition } from "react";
+import { CodeField } from "@/components/auth/code-field";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import {
   NEW_CODE_INTENT,
   NewCodeButton,
 } from "@/components/auth/new-code-button";
-import { useInMobileSheet } from "@/components/mobile-sheet";
-import {
-  SettingsGroup,
-  SettingsInputRow,
-} from "@/components/settings/settings-group";
+import { ListGroup, ListInputRow } from "@/components/list-group";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldError, FieldSeparator } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { getPathname } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -57,8 +45,6 @@ export function SignInForm({
   const t = useTranslations("SignInForm");
   const tCode = useTranslations("EmailCode");
   const locale = useLocale();
-  const inputId = useId();
-  const inSheet = useInMobileSheet();
   // Its own transition, so only its button shows the spinner
   const [isSendingNewCode, startSendingNewCode] = useTransition();
 
@@ -106,37 +92,22 @@ export function SignInForm({
     { email: "", codeSent: false },
   );
 
-  const input = {
-    id: inputId,
-    name: "email",
-    type: "email",
-    required: true,
-    autoComplete: "email",
-    defaultValue: state.email,
-  };
+  const error = state.error && tCode(state.error);
 
   return (
     // React clears the fields after each submit, so the email comes back from `state`
-    <form action={formAction}>
-      <FieldGroup>
-        {state.codeSent ? (
-          <>
-            <FieldDescription>
-              {t("codeSent", { email: state.email })}
-            </FieldDescription>
-            <Field>
-              <FieldLabel htmlFor={inputId}>{tCode("code")}</FieldLabel>
-              <CodeInput
-                id={inputId}
-                invalid={!!state.error}
-                autoSubmit
-                readOnly={isPending}
-              />
-            </Field>
-            <Button type="submit" disabled={isPending}>
-              {isPending && !isSendingNewCode && (
-                <Spinner data-icon="inline-start" />
-              )}
+    <form action={formAction} className="flex flex-col gap-5">
+      {state.codeSent ? (
+        <>
+          <CodeField
+            description={t("codeSent", { email: state.email })}
+            error={error}
+            autoSubmit
+            readOnly={isPending}
+          />
+          <div className="flex flex-col gap-2">
+            <Button type="submit" size="lg" disabled={isPending}>
+              {isPending && !isSendingNewCode && <Spinner />}
               {t("signIn")}
             </Button>
             <NewCodeButton
@@ -149,42 +120,42 @@ export function SignInForm({
             />
             <Button
               type="button"
-              variant="link"
+              variant="ghost"
+              size="lg"
               disabled={isPending}
               onClick={() => startTransition(() => formAction(changeEmail))}
             >
               {t("changeEmail")}
             </Button>
-          </>
-        ) : (
-          <>
-            {google && (
-              <>
-                <GoogleSignInButton disabled={isPending} next={next} />
-                <FieldSeparator>{t("or")}</FieldSeparator>
-              </>
-            )}
-            {inSheet ? (
-              <SettingsGroup footer={t("description")}>
-                <SettingsInputRow placeholder={t("email")} {...input} />
-              </SettingsGroup>
-            ) : (
-              <>
-                <FieldDescription>{t("description")}</FieldDescription>
-                <Field>
-                  <FieldLabel htmlFor={inputId}>{t("email")}</FieldLabel>
-                  <Input {...input} />
-                </Field>
-              </>
-            )}
-            <Button type="submit" disabled={isPending}>
-              {isPending && <Spinner data-icon="inline-start" />}
-              {t("sendCode")}
-            </Button>
-          </>
-        )}
-        <FieldError>{state.error && tCode(state.error)}</FieldError>
-      </FieldGroup>
+          </div>
+        </>
+      ) : (
+        <>
+          {google && (
+            <>
+              <GoogleSignInButton disabled={isPending} next={next} />
+              <FieldSeparator>{t("or")}</FieldSeparator>
+            </>
+          )}
+          <ListGroup
+            footer={error ? <FieldError>{error}</FieldError> : t("description")}
+          >
+            <ListInputRow
+              placeholder={t("email")}
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              defaultValue={state.email}
+              aria-invalid={!!error}
+            />
+          </ListGroup>
+          <Button type="submit" size="lg" disabled={isPending}>
+            {isPending && <Spinner />}
+            {t("sendCode")}
+          </Button>
+        </>
+      )}
     </form>
   );
 }

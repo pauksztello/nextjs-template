@@ -107,7 +107,6 @@
   "DeleteAccountSettings": {
     "title": "Usuń konto",
     "description": "Trwale usuń konto i wszystko, co z nim związane. Tego nie da się cofnąć.",
-    "dialogTitle": "Usunąć konto?",
     "dialogDescription": "Twój profil, nazwa użytkownika i wszystkie Twoje treści zostaną usunięte na zawsze. Tego nie da się cofnąć.",
     "sendCode": "Wyślij mi kod",
     "codeSent": "Aby potwierdzić, wpisz kod wysłany na {email}.",
@@ -122,8 +121,6 @@
     "handle": "Nazwa użytkownika",
     "handleDescription": "Znajomi mogą Cię po niej znaleźć.",
     "email": "E-mail",
-    "changeEmail": "Zmień",
-    "changeEmailLabel": "Zmień adres e-mail",
     "changeEmailTitle": "Zmień adres e-mail",
     "changeEmailStart": "Najpierw wyślemy kod na {current}, a potem na nowy adres.",
     "changeEmailGoogle": "Nadal możesz kontynuować z Google. Jeśli już go nie używasz, odłącz je w sekcji Metody logowania.",
@@ -186,12 +183,11 @@
     "connectTaken": "To konto Google jest już połączone z innym kontem.",
     "connectFailed": "Nie udało się połączyć z Google. Spróbuj ponownie.",
     "disconnect": "Odłącz",
-    "disconnectTitle": "Odłączyć Google?",
+    "disconnectTitle": "Odłącz Google",
     "disconnectDescription": "Będziesz logować się kodem wysyłanym na {email}.",
     "codeSent": "Potwierdź, że to Ty: wpisz kod wysłany na {email}.",
     "sendCode": "Wyślij mi kod",
-    "disconnected": "Odłączono Google",
-    "disconnectScreenTitle": "Odłącz Google"
+    "disconnected": "Odłączono Google"
   },
   "SessionsSettings": {
     "title": "Zalogowane urządzenia",
@@ -219,19 +215,15 @@
     "signOutDeviceTitle": "Wylogować z urządzenia {device}?"
   },
   "SignedOutSettings": {
-    "title": "Nie zalogowano",
     "description": "Zaloguj się, aby ustawić imię i awatar oraz mieć swoje ustawienia na każdym urządzeniu.",
     "signIn": "Zaloguj się"
   },
   "AppearanceSettings": {
-    "title": "Wygląd",
-    "intro": "Wybierz język i wygląd strony.",
     "language": "Język",
     "languageDescription": "Po zalogowaniu zapisujemy go też na Twoim koncie.",
     "themeDescription": "Zapisywany w tej przeglądarce."
   },
   "PrivacySettings": {
-    "title": "Prywatność",
     "intro": "Wybierz, z jakich plików cookie może korzystać ta strona. Możesz to zmienić w każdej chwili. Więcej przeczytasz w naszej <policy>polityce prywatności</policy>.",
     "necessary": {
       "title": "Niezbędne",
@@ -252,7 +244,7 @@
   "Toast": {
     "close": "Zamknij"
   },
-  "SettingsGroup": {
+  "ListGroup": {
     "clear": "Wyczyść tekst"
   }
 }

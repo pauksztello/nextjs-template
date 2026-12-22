@@ -4,10 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createContext, type PropsWithChildren, use, useState } from "react";
 import { SignInForm } from "@/components/auth/sign-in-form";
-import {
-  ResponsiveDialog,
-  ResponsiveDialogBody,
-} from "@/components/responsive-dialog";
+import { ResponsiveDialog } from "@/components/responsive-dialog";
 import { usePathname } from "@/i18n/navigation";
 
 const OpenSignIn = createContext<(() => void) | null>(null);
@@ -40,12 +37,10 @@ export function SignInDialog({
     <OpenSignIn value={() => setOpen(true)}>
       {children}
       <ResponsiveDialog title={t("title")} open={open} onOpenChange={setOpen}>
-        <ResponsiveDialogBody>
-          <SignInForm
-            google={google}
-            next={search ? `${pathname}?${search}` : pathname}
-          />
-        </ResponsiveDialogBody>
+        <SignInForm
+          google={google}
+          next={search ? `${pathname}?${search}` : pathname}
+        />
       </ResponsiveDialog>
     </OpenSignIn>
   );

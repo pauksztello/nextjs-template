@@ -10,7 +10,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { signOut } from "@/server/auth/actions";
 
-const rowClassName = "gap-2.5 py-1.5";
+const rowClassName = "py-2";
 
 /** An avatar, a title with an optional line under it, and an arrow: the first row of the menu */
 function AccountRow({

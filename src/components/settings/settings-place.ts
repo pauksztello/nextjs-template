@@ -4,9 +4,10 @@ import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
 import { createContext, use } from "react";
 
 /**
- * Places in settings that `?settings=` can open: `account` is the list of all settings on mobile, and each other one a
- * screen opened from it. On larger screens each opens the tab it's in. Steps inside them, like changing the email
- * address, aren't here, so a refresh doesn't bring one back half-done
+ * Places in settings that `?settings=` can open. On mobile `account` is the list of all settings, `consent` is the
+ * privacy settings as a sheet of their own, for the consent banner, and each other one is a screen opened from the list.
+ * On larger screens each opens the tab it's in. Steps inside them, like changing the email address, aren't here, so a
+ * refresh doesn't bring one back half-done
  */
 const settingsPlaces = [
   "account",
@@ -16,6 +17,7 @@ const settingsPlaces = [
   "appearance",
   "language",
   "privacy",
+  "consent",
 ] as const;
 export type SettingsPlace = (typeof settingsPlaces)[number];
 

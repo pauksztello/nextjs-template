@@ -3,10 +3,6 @@
 import { useTranslations } from "next-intl";
 import { type ReactElement, useState, useTransition } from "react";
 import {
-  ResponsiveDialog,
-  ResponsiveDialogFooter,
-} from "@/components/responsive-dialog";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -18,11 +14,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 /**
- * Asks one question before doing something: a dialog, or on mobile an alert like the iPhone's. Closes once `onConfirm`
- * is done, which handles its own errors. Opened by `trigger`, or from outside with `open`
+ * Asks one question before doing something, in an alert like the iPhone's. Closes once `onConfirm` is done, which handles
+ * its own errors. Opened by `trigger`, or from outside with `open`
  */
 export function ConfirmDialog({
   title,
@@ -48,7 +43,6 @@ export function ConfirmDialog({
   onOpenChange?: (open: boolean) => void;
 }) {
   const t = useTranslations("Dialog");
-  const isMobile = useIsMobile();
   const [ownOpen, setOwnOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const open = openProp ?? ownOpen;
@@ -64,35 +58,10 @@ export function ConfirmDialog({
       setOpen(false);
     });
 
-  const confirmButton = (
-    <AlertDialogAction
-      variant={destructive ? "destructive" : "default"}
-      disabled={isPending}
-      onClick={confirm}
-    >
-      {isPending && <Spinner data-icon="inline-start" />}
-      {confirmLabel}
-    </AlertDialogAction>
-  );
-
-  if (!isMobile) {
-    return (
-      <ResponsiveDialog
-        title={title}
-        description={description}
-        trigger={trigger}
-        open={open}
-        onOpenChange={setOpen}
-      >
-        <ResponsiveDialogFooter>{confirmButton}</ResponsiveDialogFooter>
-      </ResponsiveDialog>
-    );
-  }
-
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       {trigger && <AlertDialogTrigger render={trigger} />}
-      <AlertDialogContent variant="mobile">
+      <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && (
@@ -100,10 +69,17 @@ export function ConfirmDialog({
           )}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel variant="secondary" disabled={isPending}>
+          <AlertDialogCancel disabled={isPending}>
             {t("cancel")}
           </AlertDialogCancel>
-          {confirmButton}
+          <AlertDialogAction
+            variant={destructive ? "destructive" : "default"}
+            disabled={isPending}
+            onClick={confirm}
+          >
+            {isPending && <Spinner data-icon="inline-start" />}
+            {confirmLabel}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

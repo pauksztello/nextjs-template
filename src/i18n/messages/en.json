@@ -107,7 +107,6 @@
   "DeleteAccountSettings": {
     "title": "Delete account",
     "description": "Permanently delete your account and everything in it. This can't be undone.",
-    "dialogTitle": "Delete your account?",
     "dialogDescription": "Your profile, handle and everything you've added will be deleted for good. This can't be undone.",
     "sendCode": "Email me a code",
     "codeSent": "To confirm, enter the code we sent to {email}.",
@@ -122,8 +121,6 @@
     "handle": "Handle",
     "handleDescription": "Friends can find you by it.",
     "email": "Email",
-    "changeEmail": "Change",
-    "changeEmailLabel": "Change email address",
     "changeEmailTitle": "Change your email address",
     "changeEmailStart": "We'll send a code to {current} first, then one to the new address.",
     "changeEmailGoogle": "You can still continue with Google. Disconnect it under Sign-in methods if you no longer use it.",
@@ -186,12 +183,11 @@
     "connectTaken": "That Google account already signs in to another account.",
     "connectFailed": "Couldn't connect Google. Try again.",
     "disconnect": "Disconnect",
-    "disconnectTitle": "Disconnect Google?",
+    "disconnectTitle": "Disconnect Google",
     "disconnectDescription": "You'll sign in with a code sent to {email}.",
     "codeSent": "Confirm it's you: enter the code we sent to {email}.",
     "sendCode": "Email me a code",
-    "disconnected": "Google disconnected",
-    "disconnectScreenTitle": "Disconnect Google"
+    "disconnected": "Google disconnected"
   },
   "SessionsSettings": {
     "title": "Where you're signed in",
@@ -219,19 +215,15 @@
     "signOutDeviceTitle": "Sign out of {device}?"
   },
   "SignedOutSettings": {
-    "title": "You're not signed in",
     "description": "Sign in to set your name and avatar, and keep your settings on every device.",
     "signIn": "Sign in"
   },
   "AppearanceSettings": {
-    "title": "Appearance",
-    "intro": "Choose the site's language and how it looks.",
     "language": "Language",
     "languageDescription": "When you're signed in, it's also saved to your account.",
     "themeDescription": "Saved in this browser."
   },
   "PrivacySettings": {
-    "title": "Privacy",
     "intro": "Choose which cookies this site may use. You can change this at any time. Read more in our <policy>privacy policy</policy>.",
     "necessary": {
       "title": "Necessary",
@@ -252,7 +244,7 @@
   "Toast": {
     "close": "Close"
   },
-  "SettingsGroup": {
+  "ListGroup": {
     "clear": "Clear text"
   }
 }

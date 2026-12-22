@@ -7,12 +7,16 @@ import {
 } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useId, useRef } from "react";
 import { Icon } from "@/components/icon";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 
-/** Rows in a rounded card, with a title above and small text below: how settings look on mobile, after the iPhone's. Rules for rows: docs/mobile-style-guide.md */
-export function SettingsGroup({
+/**
+ * Rows in a rounded card, with a title above and small text below, after Apple's settings. What lists and forms are made
+ * of all over the app. It goes on grey: a window, or a page with `bg-grouped`. Rules: docs/style-guide.md
+ */
+export function ListGroup({
   header,
   footer,
   children,
@@ -24,16 +28,16 @@ export function SettingsGroup({
   return (
     <section {...props}>
       {header && (
-        <h3 className="px-(--inset) pb-1.5 font-semibold text-[1.0625rem] text-muted-foreground">
+        <h3 className="px-(--inset) pb-1.5 font-semibold text-base text-muted-foreground">
           {header}
         </h3>
       )}
       {/* The line under each row but the last */}
-      <div className="overflow-hidden rounded-[26px] bg-popover [corner-shape:round] [&>*:last-child_[data-line]]:border-b-0">
+      <div className="overflow-hidden rounded-(--radius-group) bg-popover [&>*:last-child_[data-line]]:border-b-0">
         {children}
       </div>
       {footer && (
-        <div className="flex flex-col gap-1 px-(--inset) pt-[7px] text-[0.8125rem] text-muted-foreground leading-snug **:data-[slot=field-error]:px-0! **:data-[slot=field-error]:text-[0.8125rem] [&_a]:underline [&_a]:underline-offset-4">
+        <div className="flex flex-col gap-1 px-(--inset) pt-2 text-muted-foreground text-xs **:data-[slot=field-error]:text-xs [&_a]:underline [&_a]:underline-offset-4">
           {footer}
         </div>
       )}
@@ -56,7 +60,27 @@ type RowProps = {
 };
 
 const rowClassName =
-  "flex w-full items-center gap-3 pl-(--inset) text-left text-[1.0625rem] leading-snug";
+  "flex w-full items-center gap-3 pl-(--inset) text-left text-base";
+
+/** A white icon on a color, for what opens a place in the app. `tile` is the class with its color */
+export function IconTile({
+  icon,
+  tile,
+}: {
+  icon: React.ComponentProps<typeof Icon>["icon"];
+  tile?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "flex size-7.5 shrink-0 items-center justify-center rounded-md text-white",
+        tile,
+      )}
+    >
+      <Icon icon={icon} className="size-5" />
+    </span>
+  );
+}
 
 /** What every row has: its icon, its label and the line under them, which starts where the label does */
 function RowContent({
@@ -70,27 +94,16 @@ function RowContent({
 }: Omit<RowProps, "destructive"> & { children?: ReactNode }) {
   return (
     <>
-      {icon ? (
-        <span
-          className={cn(
-            "flex size-7.5 shrink-0 items-center justify-center rounded-lg text-white",
-            tile,
-          )}
-        >
-          <Icon icon={icon} className="size-5" />
-        </span>
-      ) : (
-        media
-      )}
+      {icon ? <IconTile icon={icon} tile={tile} /> : media}
       <span
         data-line
-        className="mr-(--inset) flex min-h-13 min-w-0 flex-1 items-center gap-3 border-b py-1.5"
+        className="mr-(--inset) flex min-h-(--row) min-w-0 flex-1 items-center gap-3 border-b py-1.5"
       >
         {label && (
           <span className={detail ? "min-w-0 flex-1" : "shrink-0"}>
             {label}
             {detail && (
-              <span className="block text-[0.9375rem] text-muted-foreground">
+              <span className="block text-muted-foreground text-sm">
                 {detail}
               </span>
             )}
@@ -108,20 +121,52 @@ function RowContent({
 }
 
 /** A row that only shows something, or holds a control as its children */
-export function SettingsRow({
+export function ListRow({
   destructive,
   children,
   ...content
 }: RowProps & { children?: ReactNode }) {
   return (
-    <div className={cn(rowClassName, destructive && "text-destructive")}>
+    <div
+      className={cn(
+        rowClassName,
+        // A field has no border of its own, so on larger screens its row shows that you can type, and where you are
+        "md:has-data-[slot=list-input]:hover:bg-foreground/4 md:has-[[data-slot=list-input]:focus]:bg-foreground/8",
+        destructive && "text-destructive",
+      )}
+    >
       <RowContent {...content}>{children}</RowContent>
     </div>
   );
 }
 
+/** A row with a switch, which its label turns on and off too */
+export function ListSwitchRow({
+  label,
+  ...props
+}: { label: string } & Pick<
+  React.ComponentProps<typeof Switch>,
+  "checked" | "onCheckedChange"
+>) {
+  const id = useId();
+
+  return (
+    <ListRow label={<label htmlFor={id}>{label}</label>}>
+      <span className="ml-auto flex">
+        <Switch
+          id={id}
+          // Base UI: a native button, as the label points at it by id
+          nativeButton
+          render={<button type="button" />}
+          {...props}
+        />
+      </span>
+    </ListRow>
+  );
+}
+
 /** A row to tap: with `chevron` it opens a screen, with `checked` it's a choice in a list, and otherwise it does something */
-export function SettingsButtonRow({
+export function ListButtonRow({
   icon,
   tile,
   media,
@@ -146,7 +191,7 @@ export function SettingsButtonRow({
       {...props}
       className={cn(
         rowClassName,
-        "outline-none active:bg-accent focus-visible:bg-accent",
+        "outline-none hover:bg-foreground/4 active:bg-foreground/8 focus-visible:bg-foreground/8",
         destructive && "text-destructive",
       )}
     >
@@ -184,7 +229,7 @@ function clear(input: HTMLInputElement) {
  * Without `label`, for a screen's only field, `placeholder` says what goes in, and screen readers get it too.
  * While typing, a button at the end clears the text
  */
-export function SettingsInputRow({
+export function ListInputRow({
   id,
   label,
   prefix,
@@ -198,14 +243,14 @@ export function SettingsInputRow({
   prefix?: ReactNode;
   suffix?: ReactNode;
 }) {
-  const t = useTranslations("SettingsGroup");
+  const t = useTranslations("ListGroup");
   const input = useRef<HTMLInputElement>(null);
 
   return (
-    <SettingsRow
+    <ListRow
       label={
         label && (
-          <label htmlFor={id} className="block min-w-24">
+          <label htmlFor={id} className="block min-w-24 md:min-w-40">
             {label}
           </label>
         )
@@ -215,11 +260,12 @@ export function SettingsInputRow({
         {prefix && <span className="text-muted-foreground">{prefix}</span>}
         <input
           ref={input}
+          data-slot="list-input"
           id={id}
           aria-label={label ? undefined : placeholder}
           placeholder={placeholder}
           enterKeyHint="done"
-          className="peer h-10 min-w-0 flex-1 text-ellipsis bg-transparent outline-none placeholder:text-muted-foreground/70"
+          className="peer h-8 min-w-0 flex-1 text-ellipsis bg-transparent outline-none placeholder:text-muted-foreground/70"
           {...props}
         />
         <button
@@ -235,6 +281,6 @@ export function SettingsInputRow({
         </button>
       </span>
       {suffix}
-    </SettingsRow>
+    </ListRow>
   );
 }

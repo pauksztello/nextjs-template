@@ -2,12 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
-import { SettingsInputRow } from "@/components/settings/settings-group";
+import { ListInputRow } from "@/components/list-group";
 import { useSavedValue } from "@/components/settings/use-saved-value";
-import { Field, FieldContent, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useSuccessToast } from "@/hooks/use-success-toast";
 import { updateProfile } from "@/server/auth/actions";
 
@@ -73,33 +70,17 @@ export function NameField({
     });
   };
 
-  const input = {
-    id,
-    value,
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-      setValue(event.target.value),
-    onBlur: save,
-    onKeyDown,
-    readOnly: pending,
-    autoComplete,
-  };
-
-  if (useIsMobile()) {
-    return (
-      <SettingsInputRow
-        label={t(label)}
-        placeholder={t(required ? "required" : "optional")}
-        {...input}
-      />
-    );
-  }
-
   return (
-    <Field variant="settings">
-      <FieldContent>
-        <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
-      </FieldContent>
-      <Input {...input} />
-    </Field>
+    <ListInputRow
+      id={id}
+      label={t(label)}
+      placeholder={t(required ? "required" : "optional")}
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+      onBlur={save}
+      onKeyDown={onKeyDown}
+      readOnly={pending}
+      autoComplete={autoComplete}
+    />
   );
 }

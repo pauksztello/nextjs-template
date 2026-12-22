@@ -1,35 +1,21 @@
 "use client";
 
-import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { CodeConfirmForm } from "@/components/auth/code-confirm-form";
-import { Icon } from "@/components/icon";
+import { ListButtonRow } from "@/components/list-group";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
-import { SettingsButtonRow } from "@/components/settings/settings-group";
-import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { deleteAccountWithCode, sendDeletionCode } from "@/server/auth/actions";
 
-/** The Delete account button, or a row on mobile, opening a dialog that confirms it with a code sent to `email` */
+/** The Delete account row, opening a dialog that confirms it with a code sent to `email` */
 export function DeleteAccountDialog({ email }: { email: string }) {
   const t = useTranslations("DeleteAccountSettings");
-  const isMobile = useIsMobile();
 
   return (
     <ResponsiveDialog
-      title={t(isMobile ? "title" : "dialogTitle")}
+      title={t("title")}
       description={t("dialogDescription")}
-      trigger={
-        isMobile ? (
-          <SettingsButtonRow label={t("title")} destructive />
-        ) : (
-          <Button variant="destructive">
-            <Icon icon={Delete02Icon} data-icon="inline-start" />
-            {t("title")}
-          </Button>
-        )
-      }
+      trigger={<ListButtonRow label={t("title")} destructive />}
     >
       {/* No auto-submit: deleting waits for the button */}
       <CodeConfirmForm

@@ -76,7 +76,7 @@ export function GlyphGrid({
       aria-label={t("chooseAvatar")}
       value={selected}
       onValueChange={(seed) => setSelected(seed)}
-      className="grid grid-cols-4 gap-2 max-md:gap-3"
+      className="grid grid-cols-4 gap-3"
     >
       {tiles.map((seed, index) => (
         <RadioGroupItem

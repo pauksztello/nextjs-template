@@ -3,23 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { GoogleLogo } from "@/components/auth/google-logo";
+import { ListButtonRow, ListGroup, ListRow } from "@/components/list-group";
 import { DisconnectGoogleDialog } from "@/components/settings/disconnect-google-dialog";
-import {
-  SettingsButtonRow,
-  SettingsGroup,
-  SettingsRow,
-} from "@/components/settings/settings-group";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldTitle,
-} from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { FieldError } from "@/components/ui/field";
 import { useRedirectError } from "@/hooks/use-redirect-error";
 import { authClient } from "@/lib/auth-client";
 
@@ -30,7 +16,7 @@ const googleTile = (
   </span>
 );
 
-/** The Google row of Sign-in methods: Connect, which leaves for Google and comes back here, or Disconnect */
+/** The Google group of the sign-in methods: Connect, which leaves for Google and comes back here, or Disconnect */
 export function GoogleSignInMethod({
   connected,
   email,
@@ -40,73 +26,39 @@ export function GoogleSignInMethod({
 }) {
   const t = useTranslations("SignInMethodsSettings");
   const { connect, isPending, failed } = useConnectGoogle();
-  const description = connected
-    ? t("googleConnected")
-    : t("googleNotConnected");
-
-  if (useIsMobile()) {
-    return (
-      <SettingsGroup
-        footer={
-          <>
-            {description}
-            <ConnectError email={email} failed={failed} />
-          </>
-        }
-      >
-        {connected ? (
-          <>
-            <SettingsRow
-              media={googleTile}
-              label="Google"
-              value={t("connected")}
-            />
-            <DisconnectGoogleDialog email={email} />
-          </>
-        ) : (
-          <SettingsButtonRow
-            media={googleTile}
-            label="Google"
-            // No chevron: it leaves for Google, and doesn't open a screen here
-            value={
-              !isPending && (
-                <span className="font-medium text-foreground">
-                  {t("connect")}
-                </span>
-              )
-            }
-            pending={isPending}
-            disabled={isPending}
-            onClick={connect}
-          />
-        )}
-      </SettingsGroup>
-    );
-  }
 
   return (
-    <Field variant="settings">
-      <FieldContent>
-        <FieldTitle>
-          <GoogleLogo className="size-4" />
-          Google
-          {connected && <Badge variant="neutral">{t("connected")}</Badge>}
-        </FieldTitle>
-        {/* Not the pull-up shadcn gives a description followed by an input: here the error follows it */}
-        <FieldDescription className="nth-last-2:mt-0">
-          {description}
-        </FieldDescription>
-        <ConnectError email={email} failed={failed} />
-      </FieldContent>
+    <ListGroup
+      footer={
+        <>
+          {connected ? t("googleConnected") : t("googleNotConnected")}
+          <ConnectError email={email} failed={failed} />
+        </>
+      }
+    >
       {connected ? (
-        <DisconnectGoogleDialog email={email} />
+        <>
+          <ListRow media={googleTile} label="Google" value={t("connected")} />
+          <DisconnectGoogleDialog email={email} />
+        </>
       ) : (
-        <Button variant="outline" disabled={isPending} onClick={connect}>
-          {isPending && <Spinner data-icon="inline-start" />}
-          {t("connect")}
-        </Button>
+        <ListButtonRow
+          media={googleTile}
+          label="Google"
+          // No chevron: it leaves for Google, and doesn't open a screen here
+          value={
+            !isPending && (
+              <span className="font-medium text-foreground">
+                {t("connect")}
+              </span>
+            )
+          }
+          pending={isPending}
+          disabled={isPending}
+          onClick={connect}
+        />
       )}
-    </Field>
+    </ListGroup>
   );
 }
 

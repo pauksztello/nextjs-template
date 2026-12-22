@@ -2,19 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ListButtonRow } from "@/components/list-group";
 import { ChangeEmailDialog } from "@/components/settings/change-email-dialog";
-import { SettingsButtonRow } from "@/components/settings/settings-group";
-import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldTitle,
-} from "@/components/ui/field";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useSuccessToast } from "@/hooks/use-success-toast";
 
-/** The email address row: the address under its label, and a Change button that opens the dialog asking for the new one */
+/** The email address row, which opens the dialog or screen asking for a new one */
 export function EmailField({
   initialValue,
   google,
@@ -35,50 +27,21 @@ export function EmailField({
     setOpen(true);
   };
 
-  const dialog = (
-    <ChangeEmailDialog
-      key={attempt}
-      current={email}
-      google={google}
-      open={open}
-      onClose={() => setOpen(false)}
-      onDone={(newEmail) => {
-        setEmail(newEmail);
-        setOpen(false);
-        successToast(t("emailUpdated"));
-      }}
-    />
-  );
-
-  if (useIsMobile()) {
-    return (
-      <>
-        <SettingsButtonRow
-          label={t("email")}
-          value={email}
-          chevron
-          onClick={start}
-        />
-        {dialog}
-      </>
-    );
-  }
-
   return (
-    <Field variant="settings">
-      <FieldContent>
-        <FieldTitle>{t("email")}</FieldTitle>
-        {/* Under the label, where a long address can wrap */}
-        <FieldDescription className="break-all">{email}</FieldDescription>
-      </FieldContent>
-      <Button
-        variant="outline"
-        onClick={start}
-        aria-label={t("changeEmailLabel")}
-      >
-        {t("changeEmail")}
-      </Button>
-      {dialog}
-    </Field>
+    <>
+      <ListButtonRow label={t("email")} value={email} chevron onClick={start} />
+      <ChangeEmailDialog
+        key={attempt}
+        current={email}
+        google={google}
+        open={open}
+        onClose={() => setOpen(false)}
+        onDone={(newEmail) => {
+          setEmail(newEmail);
+          setOpen(false);
+          successToast(t("emailUpdated"));
+        }}
+      />
+    </>
   );
 }

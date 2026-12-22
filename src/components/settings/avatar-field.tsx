@@ -1,108 +1,108 @@
 "use client";
 
-import {
-  Delete02Icon,
-  Image01Icon,
-  PencilEdit02Icon,
-  ShapesIcon,
-} from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
-import { Icon } from "@/components/icon";
-import { AvatarScreen } from "@/components/settings/avatar-screen";
-import { GlyphPickerDialog } from "@/components/settings/glyph-picker-dialog";
-import { usePhotoUpload } from "@/components/settings/use-photo-upload";
+import { ListButtonRow, ListGroup } from "@/components/list-group";
+import { ResponsiveDialog } from "@/components/responsive-dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { glyphSeedFrom } from "@/lib/glyph";
-import { setAvatar } from "@/server/auth/actions";
+  GlyphGrid,
+  GlyphsCredit,
+  useGlyphPicker,
+} from "@/components/settings/glyph-picker";
+import { RemoveAvatarDialog } from "@/components/settings/remove-avatar-dialog";
+import { usePhotoUpload } from "@/components/settings/use-photo-upload";
+import { Button } from "@/components/ui/button";
+import { DoneButton } from "@/components/window";
+import { glyphSeedForHandle, glyphSeedFrom, glyphUrl } from "@/lib/glyph";
 
 type Props = { account: Account; handle: string };
 
-/**
- * The Profile section's avatar, with a pencil that opens a menu: upload and crop a photo, choose a glyph,
- * or remove the avatar so initials show. On mobile, AvatarScreen instead
- */
+/** The avatar with a button under it, which opens a window with every way to change it, as in Apple's Contacts */
 export function AvatarField(props: Props) {
-  return useIsMobile() ? (
-    <AvatarScreen {...props} />
-  ) : (
-    <AvatarMenu {...props} />
+  const t = useTranslations("ProfileSettings");
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <AccountAvatar account={props.account} className={avatarClassName} />
+      <ResponsiveDialog
+        title={t("avatar")}
+        open={open}
+        onOpenChange={setOpen}
+        trigger={
+          <Button variant="raised" size="sm">
+            {t("editAvatar")}
+          </Button>
+        }
+      >
+        <AvatarChoices {...props} onDone={() => setOpen(false)} />
+      </ResponsiveDialog>
+    </div>
   );
 }
 
-function AvatarMenu({ account, handle }: Props) {
-  const t = useTranslations("ProfileSettings");
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const { choosePhoto, photoUpload } = usePhotoUpload();
-  const [isRemoving, startRemoving] = useTransition();
+const avatarClassName = "size-24 *:data-[slot=avatar-fallback]:text-4xl";
 
-  const remove = () =>
-    startRemoving(async () => {
-      const result = await setAvatar(null).catch(() => ({ ok: false }));
-      toast.add(
-        result.ok
-          ? { title: t("avatarRemoved"), type: "success" }
-          : { title: t("saveError"), type: "error" },
-      );
-    });
+/** Inside the window, so each opening starts with fresh glyphs. Done saves the chosen one; the rest works at once */
+function AvatarChoices({
+  account,
+  handle,
+  onDone,
+}: Props & { onDone: () => void }) {
+  const t = useTranslations("ProfileSettings");
+  const savedSeed = account.image ? glyphSeedFrom(account.image) : undefined;
+  const { shuffle, changed, save, isSaving, ...grid } = useGlyphPicker({
+    firstSeed: savedSeed ?? glyphSeedForHandle(handle),
+    initialSeed: savedSeed ?? null,
+    savedSeed,
+    onSaved: onDone,
+  });
+  const { choosePhoto, photoUpload } = usePhotoUpload(onDone);
 
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={t("editAvatar")}
-          disabled={isRemoving}
-          className="group relative flex w-fit rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <AccountAvatar
-            account={account}
-            className="size-12 *:data-[slot=avatar-fallback]:text-lg"
-          />
-          <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-xs transition-colors group-hover:text-foreground">
-            {isRemoving ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <Icon icon={PencilEdit02Icon} className="size-3.5" />
-            )}
-          </span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-48">
-          <DropdownMenuItem onClick={choosePhoto}>
-            <Icon icon={Image01Icon} />
-            {t("uploadPhoto")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setPickerOpen(true)}>
-            <Icon icon={ShapesIcon} />
-            {t("chooseAvatar")}
-          </DropdownMenuItem>
-          {account.image && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onClick={remove}>
-                <Icon icon={Delete02Icon} />
-                {t("removeAvatar")}
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {photoUpload}
-      <GlyphPickerDialog
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        currentSeed={account.image ? glyphSeedFrom(account.image) : undefined}
-        handle={handle}
+    <div className="flex flex-col gap-7">
+      <DoneButton
+        label={t("save")}
+        pending={isSaving}
+        disabled={!changed}
+        onClick={save}
       />
-    </>
+      <div className="flex justify-center">
+        <AccountAvatar
+          account={
+            changed && grid.selected
+              ? { ...account, image: glyphUrl(grid.selected) }
+              : account
+          }
+          className={avatarClassName}
+        />
+      </div>
+      <ListGroup>
+        <ListButtonRow label={t("uploadPhoto")} onClick={choosePhoto} />
+      </ListGroup>
+      <ListGroup
+        header={t("chooseAvatar")}
+        footer={
+          <p>
+            <GlyphsCredit />
+          </p>
+        }
+      >
+        <div className="mx-(--inset) border-b py-4">
+          <GlyphGrid {...grid} />
+        </div>
+        <ListButtonRow label={t("shuffle")} onClick={shuffle} />
+      </ListGroup>
+      {account.image && (
+        <ListGroup>
+          <RemoveAvatarDialog
+            onRemoved={onDone}
+            trigger={<ListButtonRow label={t("removeAvatar")} destructive />}
+          />
+        </ListGroup>
+      )}
+      {photoUpload}
+    </div>
   );
 }

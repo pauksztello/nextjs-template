@@ -35,6 +35,7 @@ export function NewCodeButton({
     <Button
       type="button"
       variant="ghost"
+      size="lg"
       disabled={disabled || resendIn > 0}
       onClick={() => formAction(newCodeIntent)}
     >
