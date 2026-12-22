@@ -6,9 +6,9 @@ import { createContext, use } from "react";
 
 /**
  * Places in settings that `?settings=` can open. On mobile `account` is the list of all settings, `consent` is the
- * privacy settings as a sheet of their own, for the consent banner, and each other one is a screen opened from the list.
- * On larger screens each opens the tab it's in. Steps inside them, like changing the email address, aren't here, so a
- * refresh doesn't bring one back half-done
+ * privacy settings in a window of their own, for the consent banner, and each other one is a screen opened from the list.
+ * On larger screens each opens the tab it's in. On sign-in, which has no settings, only `consent` opens.
+ * Steps inside them, like changing the email address, aren't here, so a refresh doesn't bring one back half-done
  */
 const settingsPlaces = [
   "account",
@@ -96,14 +96,18 @@ function closeScreen() {
   switchSettings("account");
 }
 
-/** Keeps up with the browser's Back and Forward. Call it on `popstate` */
-export function followHistory() {
+/** Keeps up with the browser's Back and Forward */
+function followHistory() {
   goingBack = false;
   const place = currentPlace();
   saveField();
   // Back is to one of the places under this one. After Forward, what's under it is unknown
   trail = trail.slice(0, Math.max(trail.lastIndexOf(place), 0));
 }
+
+// Here, not in an effect, as the trail is this module's too, and more than one dialog opens from it
+if (typeof window !== "undefined")
+  window.addEventListener("popstate", followHistory);
 
 /** The place settings are open at, for the screens on mobile. Not from the URL: it stays while settings close, so a screen doesn't slide away inside the closing sheet */
 export const SettingsPlaceContext = createContext<SettingsPlace | null>(null);

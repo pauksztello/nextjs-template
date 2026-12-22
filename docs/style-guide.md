@@ -122,6 +122,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 - A `main` with `px-page` and one `h1`, `font-semibold text-3xl tracking-tight`.
 - A form on a page is in a `bg-grouped` card that looks like a window without its X. Its `h1` is `text-2xl`. The sign-in page is the example.
 - The navbar has the site's name at the left, and plain buttons and the avatar at the right. On mobile only the avatar stays, and opens settings.
+- The sign-in page has only what signing in needs: the site's name and the language, on mobile too, with no avatar or settings. It's in the `(auth)` layout, every other page in `(site)`.
 
 ## Windows
 
@@ -133,7 +134,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 - Each opening starts over: keep a window's state in a component inside it.
 - `DoneButton` is disabled until there's something to save. It saves, then closes.
 - A place in settings is in the URL, so links and Back work. Steps inside it, such as changing the email address, aren't.
-- Settings opened from elsewhere, such as Privacy from the cookie banner, are a place of their own, `consent`: a sheet with an X.
+- Settings opened from elsewhere, such as Privacy from the cookie banner, are a place of their own, `consent`: on mobile a sheet with an X. The sign-in page has no settings, so there it's a window on larger screens too.
 
 ## Groups and rows
 

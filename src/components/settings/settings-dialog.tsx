@@ -2,13 +2,12 @@
 
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { IconTile } from "@/components/list-group";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
-import { PrivacySettings } from "@/components/settings/privacy-settings";
+import { PrivacySettingsDialog } from "@/components/settings/privacy-settings-dialog";
 import {
   closeSettings,
-  followHistory,
   openSettings,
   type SettingsPlace,
   SettingsPlaceContext,
@@ -49,8 +48,9 @@ const tabOf: Record<SettingsPlace, SettingsTab> = {
 
 /**
  * Opens while the URL has `?settings=<place>`. On mobile it's a sheet with one list of all settings, which `account`
- * lays out, and a screen for each other place, except `consent`, which is a sheet of its own. On larger screens it's a
- * window with a sidebar. Reads the URL, so render it inside `<Suspense>`. `account` is the Account tab's content, rendered on the server since it needs the signed-in user
+ * lays out, and a screen for each other place, except `consent`, which is the PrivacySettingsDialog. On larger screens
+ * it's a window with a sidebar. Reads the URL, so render it inside `<Suspense>`. `account` is the Account tab's content,
+ * rendered on the server since it needs the signed-in user
  */
 export function SettingsDialog({ account }: { account: React.ReactNode }) {
   const t = useTranslations("SettingsDialog");
@@ -67,11 +67,6 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
     privacy: <PrivacyScreen />,
   };
 
-  useEffect(() => {
-    window.addEventListener("popstate", followHistory);
-    return () => window.removeEventListener("popstate", followHistory);
-  }, []);
-
   const open = place !== null;
   useHotkey(settingsHotkey, () => openSettings("account"), {
     enabled: !open,
@@ -84,21 +79,19 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
   };
 
   if (isMobile) {
-    const isConsent = lastPlace === "consent";
     return (
-      <ResponsiveDialog
-        title={t(isConsent ? "privacy" : "title")}
-        open={open}
-        onOpenChange={onOpenChange}
-      >
-        {isConsent ? (
-          <PrivacySettings />
-        ) : (
+      <>
+        <ResponsiveDialog
+          title={t("title")}
+          open={open && place !== "consent"}
+          onOpenChange={onOpenChange}
+        >
           <SettingsPlaceContext value={lastPlace}>
             {account}
           </SettingsPlaceContext>
-        )}
-      </ResponsiveDialog>
+        </ResponsiveDialog>
+        <PrivacySettingsDialog />
+      </>
     );
   }
 

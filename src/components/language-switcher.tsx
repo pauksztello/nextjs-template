@@ -10,7 +10,7 @@ import { useSwitchingLanguage } from "@/hooks/use-switching-language";
 import { languages } from "@/i18n/languages";
 import { getPathname, usePathname } from "@/i18n/navigation";
 
-/** The header's link to the other language, staying on the same page. Hidden on mobile, where the language is in settings */
+/** The header's link to the other language, staying on the same page */
 export function LanguageSwitcher() {
   const target: Locale = useLocale() === "en" ? "pl" : "en";
   const pathname = usePathname();
@@ -47,7 +47,7 @@ export function LanguageSwitcher() {
       }}
       className={cn(
         buttonVariants({ variant: "ghost" }),
-        "aria-disabled:pointer-events-none aria-disabled:opacity-50 max-md:hidden",
+        "aria-disabled:pointer-events-none aria-disabled:opacity-50",
       )}
     >
       {switching ? <Spinner /> : <Icon icon={LanguagesIcon} />}

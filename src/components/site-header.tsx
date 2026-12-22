@@ -1,12 +1,14 @@
 "use client";
 
 import { type PropsWithChildren, useEffect, useRef, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { recolorSafariBars } from "@/lib/safari-bars";
 
 /** Pixels to scroll in one direction before the header reacts, so small jitters don't toggle it */
 const SCROLL_THRESHOLD = 8;
 
 /**
- * Sticky header that slides away while scrolling down and comes back on scrolling up.
+ * The site's name, with `children` at the right. Sticky: it slides away on scrolling down and comes back on scrolling up.
  * Only a transform animates, so the page isn't laid out again while the header moves
  */
 export function SiteHeader({ children }: PropsWithChildren) {
@@ -37,6 +39,13 @@ export function SiteHeader({ children }: PropsWithChildren) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The device can change its look, which the System theme follows. Here as the header is on every page
+  useEffect(() => {
+    const systemLook = matchMedia("(prefers-color-scheme: dark)");
+    systemLook.addEventListener("change", recolorSafariBars);
+    return () => systemLook.removeEventListener("change", recolorSafariBars);
+  }, []);
+
   return (
     <header
       ref={ref}
@@ -44,7 +53,14 @@ export function SiteHeader({ children }: PropsWithChildren) {
       // Keyboard focus inside the header brings it back
       className="sticky top-0 z-50 flex h-(--header-height) items-center justify-between bg-background px-page transition-transform duration-300 ease-out data-hidden:not-focus-within:-translate-y-full"
     >
-      {children}
+      <Link
+        href="/"
+        // The area to tap is 44 tall
+        className="relative rounded-md font-semibold text-lg tracking-tight outline-none after:absolute after:-inset-y-2.5 after:inset-x-0 focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Cathoclesia
+      </Link>
+      <div className="flex items-center gap-1">{children}</div>
     </header>
   );
 }

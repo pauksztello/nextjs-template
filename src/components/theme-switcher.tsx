@@ -8,11 +8,10 @@ import {
 import type { ResolvedTheme } from "@wrksz/themes/client";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { type Theme, useSwitchTheme } from "@/hooks/use-switch-theme";
-import { recolorSafariBars } from "@/lib/safari-bars";
 
 type Look = ResolvedTheme;
 
@@ -59,20 +58,13 @@ function nextTheme(
   return previous === opposite(theme) ? "system" : opposite(theme);
 }
 
-/** The header's button. Hidden on mobile, where the theme is in settings */
+/** The header's button to switch the theme */
 export function ThemeSwitcher() {
   const t = useTranslations("ThemeSwitcher");
   const { theme, systemTheme, switchTheme } = useSwitchTheme();
   const ready = theme !== undefined && systemTheme !== undefined;
   // The theme before the last click, which decides whether System comes next
   const previous = useRef<Theme>(undefined);
-
-  // The device can change its look too, which System follows. Here as the header is on every page
-  useEffect(() => {
-    const systemLook = matchMedia("(prefers-color-scheme: dark)");
-    systemLook.addEventListener("change", recolorSafariBars);
-    return () => systemLook.removeEventListener("change", recolorSafariBars);
-  }, []);
 
   return (
     <>
@@ -85,7 +77,7 @@ export function ThemeSwitcher() {
         // Clicking works only once React has loaded. Not dimmed while it waits,
         // as it shows the right icon already
         disabled={!ready}
-        className="group/theme disabled:opacity-100 max-md:hidden"
+        className="group/theme disabled:opacity-100"
         aria-label={ready ? t("toggle", { theme: t(theme) }) : t("label")}
         onClick={() => {
           if (!ready) return;
