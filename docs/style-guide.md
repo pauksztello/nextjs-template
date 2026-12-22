@@ -153,7 +153,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 ## Menus and alerts
 
 - Each menu item has an icon, or none does.
-- An item with a keyboard shortcut shows it at the right in one `Kbd`, written as on its platform: `⌘ ,` on a Mac, `Ctrl+,` elsewhere. It also has it in `aria-keyshortcuts`. Both come from the same constant `useHotkey` gets, such as `settingsHotkey`.
+- An item with a keyboard shortcut shows it at the right in one `Kbd`, written as on its platform: `⇧ ⌘ ,` on a Mac, `Ctrl+Shift+,` elsewhere. It also has it in `aria-keyshortcuts`. Both come from the same constant `useHotkey` gets, such as `settingsHotkey`.
 - An alert is for something uncommon that can't be undone. What's easily undone just happens.
 - Its title is the whole question. A `description` only for what that doesn't say, such as what's lost.
 - Its button repeats the title's verb: "Sign out". `destructive` if it deletes something.

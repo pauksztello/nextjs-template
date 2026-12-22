@@ -25,8 +25,11 @@ export type SettingsPlace = (typeof settingsPlaces)[number];
 const settingsPlace = parseAsStringLiteral(settingsPlaces);
 const serialize = createSerializer({ settings: settingsPlace });
 
-/** Opens settings from anywhere: ⌘, on a Mac, as in its apps, and Ctrl+, elsewhere */
-export const settingsHotkey = hotkey("Mod+,");
+/**
+ * Opens settings from anywhere. With Shift, as Safari keeps ⌘, for its own settings. The comma by its place on the
+ * keyboard, as with Shift it types another character, not the same one on each layout
+ */
+export const settingsHotkey = hotkey("Mod+Shift+[Comma]");
 
 /** The place in the URL. Null when settings are closed, as with any other value. Reads the URL, so render it inside `<Suspense>` */
 export const useSettingsPlace = () =>
