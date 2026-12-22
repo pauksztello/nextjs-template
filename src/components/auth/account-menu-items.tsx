@@ -17,7 +17,7 @@ import { signOut } from "@/server/auth/actions";
 const rowClassName = "py-2";
 
 /** An avatar, a title with an optional line under it, and an arrow: the first row of the menu */
-function AccountRow({
+function MenuAccount({
   account,
   title,
   description,
@@ -49,7 +49,7 @@ export function AccountMenuItem({ account }: { account: Account }) {
       onClick={() => openSettings("account")}
       className={rowClassName}
     >
-      <AccountRow
+      <MenuAccount
         account={account}
         title={account.name || account.email}
         description={account.name ? account.email : undefined}
@@ -64,7 +64,7 @@ export function SignInMenuItem() {
 
   return (
     <DropdownMenuItem onClick={useOpenSignIn()} className={rowClassName}>
-      <AccountRow title={t("signIn")} description={t("signInDescription")} />
+      <MenuAccount title={t("signIn")} description={t("signInDescription")} />
     </DropdownMenuItem>
   );
 }

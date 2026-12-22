@@ -86,15 +86,15 @@ Color is for icon tiles, avatars and deleting. The main action is dark on light,
 
 States are the same everywhere:
 
-| State                             | Look                                                                                                                  |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Mouse on it                       | A row `bg-foreground/4`, a filled button a step stronger                                                              |
-| Pressed                           | A row `bg-foreground/8`, a button `opacity-70`                                                                        |
-| Highlighted or selected in a list | `bg-foreground/8`, or a check mark                                                                                    |
-| Focus                             | `focus-visible:ring-2 focus-visible:ring-ring`, with `ring-inset` on a row. A text field has it whenever it's focused |
-| Checked                           | `bg-primary text-primary-foreground`                                                                                  |
-| Invalid                           | The message in red under it. A box of its own has `ring-2 ring-destructive`                                           |
-| Disabled                          | `opacity-50`                                                                                                          |
+| State                             | Look                                                                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mouse on it                       | A row `bg-foreground/4`, a filled button a step stronger                                                                                                          |
+| Pressed                           | A row `bg-foreground/8`, a button `opacity-70`                                                                                                                    |
+| Highlighted or selected in a list | `bg-foreground/8`, or a check mark                                                                                                                                |
+| Focus                             | `focus-visible:ring-2 focus-visible:ring-ring`, with `ring-inset` on a row. A code's box has it whenever it's focused, and so has a text field's row from `md` up |
+| Checked                           | `bg-primary text-primary-foreground`                                                                                                                              |
+| Invalid                           | The message in red under it. A box of its own has `ring-2 ring-destructive`                                                                                       |
+| Disabled                          | `opacity-50`                                                                                                                                                      |
 
 Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 400ms or a little more for what slides. Only `translate`, `scale`, `opacity`, `filter` and colors move. Reduced motion is one rule in `globals.css`, so components do nothing for it.
 

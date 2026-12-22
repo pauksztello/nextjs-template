@@ -124,13 +124,6 @@
   --ring: oklch(0.6 0 0);
 }
 
-/* The cookie banner sits on top of everything by default. Below z-50, the layer of
-   shadcn's dialogs and drawers, it doesn't cover them */
-:root {
-  --consent-banner-z-index: 40;
-  --consent-banner-overlay-z-index: 39;
-}
-
 /* The sticky header's height. Anything that has to clear the header uses it */
 :root {
   --header-height: 3.5rem;
@@ -138,7 +131,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;

@@ -28,7 +28,7 @@ const buttonVariants = {
 /**
  * Asks for consent to cookies, with the look of our alerts on every screen size.
  * c15t's parts decide when it shows and with which buttons, by the visitor's country, and save the choice. Its own
- * styles are off, so all of the look is here. https://c15t.com/docs/frameworks/next/compose
+ * styles are off, so all of the look is here, and it's under dialogs and drawers, which are z-50. https://c15t.com/docs/frameworks/next/compose
  */
 export function ConsentBanner() {
   const t = useTranslations("Consent");
