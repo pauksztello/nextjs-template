@@ -62,29 +62,18 @@ test("a code for a settings action can't be used up over HTTP", async () => {
   expect(response.status).toBe(404);
 });
 
-test("only a sign-in code can be checked over HTTP", async () => {
+test("a code can't be checked over HTTP", async () => {
   const email = newEmail();
-  await signIn(email);
-
-  const settingsCode = await auth.api.createVerificationOTP({
-    body: { email, type: "email-verification" },
-  });
-  const refused = await request("/email-otp/check-verification-otp", {
-    email,
-    type: "email-verification",
-    otp: settingsCode,
-  });
-  expect(refused.ok).toBe(false);
-
-  const signInCode = await auth.api.createVerificationOTP({
+  const otp = await auth.api.createVerificationOTP({
     body: { email, type: "sign-in" },
   });
-  const checked = await request("/email-otp/check-verification-otp", {
+
+  const response = await request("/email-otp/check-verification-otp", {
     email,
     type: "sign-in",
-    otp: signInCode,
+    otp,
   });
-  expect(checked.ok).toBe(true);
+  expect(response.status).toBe(404);
 });
 
 const sessionUser = async (session: Headers) =>
