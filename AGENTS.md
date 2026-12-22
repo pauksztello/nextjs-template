@@ -71,19 +71,20 @@ The app has its own Apple-like style, in two sizes: the iPhone's below `md`, and
 5. Keep `"use client"` only when the file itself needs the client: it calls a React or Base UI hook, or passes a function or class instance into a Base UI part. Base UI's parts already mark themselves as client. `useTranslations` alone doesn't count: next-intl runs it on the server too. See `node_modules/next/dist/docs/app/api-reference/directives/use-client.md`.
 6. Replace `HugeiconsIcon` from `@hugeicons/react` with `Icon` from `@/components/icon`, and drop `strokeWidth={2}`, its default. Biome's linter is off in `src/components/ui/`, so nothing catches this there.
 
-| shadcn's                                              | Ours                                                                       |
-| ----------------------------------------------------- | -------------------------------------------------------------------------- |
-| `bg-card`, `bg-background` on something that floats   | `bg-popover`                                                               |
-| `bg-muted`, `bg-secondary`, `bg-accent`               | `bg-foreground/8`, or `/4` under the mouse                                 |
-| `h-8`, `h-9`, `h-10`                                  | `h-(--control)`, or `min-h-(--row)` for a row                              |
-| `px-3`, `px-4` at a group's or window's sides         | `px-(--inset)`                                                             |
-| `rounded-md`, `rounded-xl` and the like               | The guide's corners                                                        |
-| `border border-input` around a control                | No border, a `bg-input` fill. A checkbox or radio keeps it while unchecked |
-| `ring-3 ring-ring/50`, `border-ring`                  | `ring-2 ring-ring`                                                         |
-| `aria-invalid:border-destructive aria-invalid:ring-…` | `aria-invalid:ring-2 aria-invalid:ring-destructive`                        |
-| `disabled:cursor-not-allowed`                         | Nothing                                                                    |
-| `motion-reduce:`, `motion-safe:`                      | Nothing: one rule in `globals.css`                                         |
-| Something smaller than 44 × 44 on mobile              | The same, with `after:absolute after:-inset-…`                             |
+| shadcn's                                                                      | Ours                                                                                                      |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `bg-card`, `bg-background` on something that floats                           | `bg-popover`                                                                                              |
+| `bg-muted`, `bg-secondary`, `bg-accent`                                       | `bg-foreground/8`, or `/4` under the mouse. `bg-accent` stays only as the hover of something `bg-popover` |
+| `text-card-foreground`, `text-secondary-foreground`, `text-accent-foreground` | Nothing, or `text-foreground`: these colors don't exist here                                              |
+| `h-8`, `h-9`, `h-10`                                                          | `h-(--control)`, or `min-h-(--row)` for a row                                                             |
+| `px-3`, `px-4` at a group's or window's sides                                 | `px-(--inset)`                                                                                            |
+| `rounded-md`, `rounded-xl` and the like                                       | The guide's corners                                                                                       |
+| `border border-input` around a control                                        | No border, a `bg-input` fill. A checkbox or radio keeps it while unchecked                                |
+| `ring-3 ring-ring/50`, `border-ring`                                          | `ring-2 ring-ring`                                                                                        |
+| `aria-invalid:border-destructive aria-invalid:ring-…`                         | `aria-invalid:ring-2 aria-invalid:ring-destructive`                                                       |
+| `disabled:cursor-not-allowed`                                                 | Nothing                                                                                                   |
+| `motion-reduce:`, `motion-safe:`                                              | Nothing: one rule in `globals.css`                                                                        |
+| Something smaller than 44 × 44 on mobile                                      | The same, with `after:absolute after:-inset-…`                                                            |
 
 Done when every state attribute and CSS variable in the file is one Base UI documents for that component, and nothing in the left column is left. Link the pages you relied on in your answer.
 

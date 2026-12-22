@@ -41,9 +41,9 @@ function Window({
       {trigger && <DialogTrigger render={trigger} />}
       <DialogContent
         ref={popup}
-        // Its field, ready to type in, before the X. Not after a tap, which would bring up a tablet's keyboard
-        initialFocus={(openedBy) =>
-          openedBy === "touch" ||
+        // Its field, ready to type in, before the X. Not on a tablet, where that would bring up the keyboard
+        initialFocus={() =>
+          matchMedia("(pointer: coarse)").matches ||
           (popup.current?.querySelector<HTMLElement>(
             "[data-slot=list-input]",
           ) ??

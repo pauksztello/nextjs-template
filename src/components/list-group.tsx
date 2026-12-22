@@ -201,7 +201,7 @@ export function ListButtonRow({
       {...props}
       className={cn(
         rowClassName,
-        "outline-none hover:bg-foreground/4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/8",
+        "outline-none enabled:hover:bg-foreground/4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset enabled:active:bg-foreground/8",
         destructive && "text-destructive",
       )}
     >

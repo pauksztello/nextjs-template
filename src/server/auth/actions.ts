@@ -249,7 +249,10 @@ export async function disconnectGoogleWithCode(
   return {};
 }
 
-/** Signs out another of the signed-in user's sessions, named by ID, then renders the page again without it */
+/**
+ * Signs out another of the signed-in user's sessions, named by ID. The page is rendered again by the caller, once its
+ * window has closed, or here when it failed, as when this device was itself signed out from another one
+ */
 export async function endSession(id: string): Promise<{ ok: boolean }> {
   if (typeof id !== "string") return { ok: false };
 
@@ -261,6 +264,7 @@ export async function endSession(id: string): Promise<{ ok: boolean }> {
     return { ok: false };
   }
 
+  if (!ended) refresh();
   return { ok: ended };
 }
 

@@ -97,8 +97,8 @@
   --muted-foreground: oklch(0.49 0.015 255);
   /* A popover surface under the mouse */
   --accent: oklch(0.925 0.009 250);
-  /* 4.5:1 on the page, for error text */
-  --destructive: oklch(0.555 0.235 27.325);
+  /* 4.5:1 on every surface, and on a button's tint of itself */
+  --destructive: oklch(0.5 0.2 27.325);
   --border: oklch(0.895 0.009 250);
   /* Same 1.48:1 against the page as the dark theme's inputs */
   --input: oklch(0.84 0.012 250);
@@ -118,7 +118,7 @@
   --grouped: var(--background);
   --muted-foreground: oklch(0.72 0 0);
   --accent: oklch(0.31 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.74 0.165 22.216);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
   --ring: oklch(0.6 0 0);

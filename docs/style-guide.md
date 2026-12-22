@@ -11,27 +11,36 @@ For a case this guide doesn't cover, find out how Settings or Contacts on the iP
 3. When a part is missing, add it to the shared component and to this guide.
 4. Go through [the checklist](#checklist).
 
-A window with a group, a form and its button:
+A window with a group, a form and its button. The form is a component of its own, so its state starts over with each opening:
 
 ```tsx
 <ResponsiveDialog
   title={t("title")}
   trigger={<ListButtonRow label={t("title")} chevron />}
 >
-  <form action={formAction} className="contents">
-    <ListGroup footer={t("description")} error={error}>
-      <ListInputRow name="city" placeholder={t("city")} required />
-    </ListGroup>
-    <SubmitButton disabled={isPending}>{t("save")}</SubmitButton>
-  </form>
+  <CityForm />
 </ResponsiveDialog>;
+
+function CityForm() {
+  const t = useTranslations("City");
+  const [error, formAction, isPending] = useActionState(saveCity, undefined);
+
+  return (
+    <form action={formAction} className="contents">
+      <ListGroup footer={t("description")} error={error}>
+        <ListInputRow name="city" placeholder={t("city")} required />
+      </ListGroup>
+      <SubmitButton disabled={isPending}>{t("save")}</SubmitButton>
+    </form>
+  );
+}
 ```
 
 A new place in settings:
 
-1. Add it to `settingsPlaces` in `settings-place.ts`, to `tabOf` in `settings-dialog.tsx`, and its icon to `settings-tiles.ts`.
+1. Add it to `settingsPlaces` in `settings-place.ts`, in kebab-case as in the URL, to `tabOf` in `settings-dialog.tsx`, and its icon to `settings-tiles.ts`, in camelCase as its title's message.
 2. Write its screen with `SettingsScreen`: a row that opens a screen on mobile, a section of its tab on larger screens.
-3. Render it in both lists: `AccountSections` for the account's own, or `SiteSettings` and the tab's panel in `settings-dialog.tsx` for the site's.
+3. Render it on both sizes. One of the account's gets a prop of its own in `AccountSections`, used in both of its layouts and passed from `account-settings.tsx`. One of the site's goes in `SiteSettings`, for mobile, and in a tab in `panels` in `settings-dialog.tsx`. Only what fits no tab gets a new one, in `settingsTabs`.
 
 Its title goes in the `SettingsDialog` messages, the rest in a namespace of its own.
 
@@ -69,7 +78,7 @@ The values are in `globals.css`, which switches them at `md`. Sizes are mobile /
 | Rows, window titles, large buttons                                        | `text-base` (17 / 16)                                                                                   |
 | Second lines, descriptions, buttons                                       | `text-sm` (15 / 14)                                                                                     |
 | A group's footer and its errors                                           | `text-xs` (13)                                                                                          |
-| A section's title, a page's title                                         | `text-lg`, `text-3xl`                                                                                   |
+| A section's title, a page's title                                         | `text-lg`, `text-3xl` (`text-2xl` in a card)                                                            |
 | Titles, buttons                                                           | `font-semibold`, `font-medium`                                                                          |
 | A row's height                                                            | `--row` (52 / 44)                                                                                       |
 | Buttons and menu rows, a window's main button                             | `--control` (44 / 36), `--control-lg` (52 / 44)                                                         |
@@ -94,7 +103,7 @@ States are the same everywhere:
 | Focus                             | `focus-visible:ring-2 focus-visible:ring-ring`, with `ring-inset` on a row. A code's box has it whenever it's focused, and so has a text field's row from `md` up |
 | Checked                           | `bg-primary text-primary-foreground`                                                                                                                              |
 | Invalid                           | The message in red under it. A box of its own has `ring-2 ring-destructive`                                                                                       |
-| Disabled                          | `opacity-50`                                                                                                                                                      |
+| Disabled                          | `opacity-50`. A row only loses its hover and pressed look, as the current language's is one                                                                       |
 
 Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 400ms or a little more for what slides. Only `translate`, `scale`, `opacity`, `filter` and colors move. Reduced motion is one rule in `globals.css`, so components do nothing for it.
 
@@ -110,7 +119,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 ## Pages
 
 - A `main` with `px-page` and one `h1`, `font-semibold text-3xl tracking-tight`.
-- A form on a page is in a `bg-grouped` card that looks like a window without its X. The sign-in page is the example.
+- A form on a page is in a `bg-grouped` card that looks like a window without its X. Its `h1` is `text-2xl`. The sign-in page is the example.
 - The navbar has the site's name at the left, and plain buttons and the avatar at the right. On mobile only the avatar stays, and opens settings.
 
 ## Windows

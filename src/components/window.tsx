@@ -24,7 +24,7 @@ export type WindowProps = PropsWithChildren<{
   trigger?: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Once it has slid in or out */
+  /** Once it has opened or closed. A screen inside a sheet tells only when it has closed */
   onOpenChangeComplete?: (open: boolean) => void;
 }>;
 

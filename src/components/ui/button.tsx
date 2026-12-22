@@ -19,7 +19,7 @@ const buttonVariants = cva(
         // Only text, until the mouse is on it
         ghost: "text-foreground hover:bg-foreground/8",
         destructive:
-          "bg-destructive/12 text-destructive hover:bg-destructive/18 dark:bg-destructive/20 dark:hover:bg-destructive/30",
+          "bg-destructive/8 text-destructive hover:bg-destructive/12 dark:bg-destructive/12 dark:hover:bg-destructive/16",
       },
       size: {
         default: "h-(--control) px-4 text-sm",

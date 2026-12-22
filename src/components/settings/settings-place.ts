@@ -93,7 +93,7 @@ function closeScreen() {
 export function followHistory() {
   goingBack = false;
   const place = currentPlace();
-  if (trail.length > 0) saveField();
+  saveField();
   // Back is to one of the places under this one. After Forward, what's under it is unknown
   trail = trail.slice(0, Math.max(trail.lastIndexOf(place), 0));
 }

@@ -19,15 +19,7 @@ export function SettingsScreen({
   icon,
   tile,
   value,
-  row = (
-    <ListButtonRow
-      icon={icon}
-      tile={tile}
-      label={title}
-      value={value}
-      chevron
-    />
-  ),
+  row,
   children,
 }: PropsWithChildren<{
   place: SettingsPlace;
@@ -41,7 +33,21 @@ export function SettingsScreen({
 
   if (useIsMobile()) {
     return (
-      <ResponsiveDialog title={title} trigger={row} {...screen}>
+      <ResponsiveDialog
+        title={title}
+        trigger={
+          row ?? (
+            <ListButtonRow
+              icon={icon}
+              tile={tile}
+              label={title}
+              value={value}
+              chevron
+            />
+          )
+        }
+        {...screen}
+      >
         {children}
       </ResponsiveDialog>
     );
