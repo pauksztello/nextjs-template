@@ -10,7 +10,7 @@ import { PHOTO_TYPES } from "@/lib/photo";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 /** `choosePhoto` asks for a photo, then opens the dialog that crops and saves it. Render `photoUpload` for both to work */
-export function usePhotoUpload(onSaved?: () => void) {
+export function usePhotoUpload(onSaved: () => void) {
   const t = useTranslations("ProfileSettings");
   const fileInput = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<string>();
@@ -47,7 +47,7 @@ export function usePhotoUpload(onSaved?: () => void) {
         onOpenChange={setCropOpen}
         onSaved={() => {
           setCropOpen(false);
-          onSaved?.();
+          onSaved();
         }}
         onClosed={() => {
           if (photo) URL.revokeObjectURL(photo);

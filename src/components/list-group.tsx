@@ -64,7 +64,6 @@ type RowProps = {
   detail?: ReactNode;
   /** On the right, muted */
   value?: ReactNode;
-  destructive?: boolean;
 };
 
 const rowClassName =
@@ -99,7 +98,7 @@ function RowContent({
   detail,
   value,
   children,
-}: Omit<RowProps, "destructive"> & { children?: ReactNode }) {
+}: RowProps & { children?: ReactNode }) {
   return (
     <>
       {icon ? <IconTile icon={icon} tile={tile} /> : media}
@@ -130,7 +129,6 @@ function RowContent({
 
 /** A row that only shows something, or holds a control as its children */
 export function ListRow({
-  destructive,
   children,
   ...content
 }: RowProps & { children?: ReactNode }) {
@@ -140,7 +138,6 @@ export function ListRow({
         rowClassName,
         // A field has no border of its own, so on larger screens its row shows that you can type, and where you are
         "md:has-data-[slot=list-input]:hover:bg-foreground/4 md:has-[[data-slot=list-input]:focus]:ring-2 md:has-[[data-slot=list-input]:focus]:ring-ring md:has-[[data-slot=list-input]:focus]:ring-inset",
-        destructive && "text-destructive",
       )}
     >
       <RowContent {...content}>{children}</RowContent>
@@ -189,6 +186,7 @@ export function ListButtonRow({
   ...props
 }: Omit<React.ComponentProps<"button">, "className" | "children" | "value"> &
   RowProps & {
+    destructive?: boolean;
     chevron?: boolean;
     checked?: boolean;
     /** What it started is still running: shows a spinner, and stops another tap */

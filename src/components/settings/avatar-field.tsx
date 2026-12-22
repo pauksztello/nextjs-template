@@ -55,7 +55,6 @@ function AvatarChoices({
   const savedSeed = account.image ? glyphSeedFrom(account.image) : undefined;
   const { shuffle, changed, save, isSaving, ...grid } = useGlyphPicker({
     firstSeed: savedSeed ?? glyphSeedForHandle(handle),
-    initialSeed: savedSeed ?? null,
     savedSeed,
     onSaved: onDone,
   });

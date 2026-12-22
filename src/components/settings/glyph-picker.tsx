@@ -21,22 +21,19 @@ function tilesStartingWith(first: string) {
 /** The tiles, the chosen one, and saving it as the avatar */
 export function useGlyphPicker({
   firstSeed,
-  initialSeed,
   savedSeed,
   onSaved,
 }: {
   /** The first tile's */
   firstSeed: string;
-  /** The one chosen from the start, if any */
-  initialSeed: string | null;
-  /** The saved glyph's seed, if the avatar is one. Saving it again would change nothing */
+  /** The saved glyph's seed, if the avatar is one. Chosen from the start, and saving it again would change nothing */
   savedSeed?: string;
   onSaved: () => void;
 }) {
   const t = useTranslations("ProfileSettings");
   const successToast = useSuccessToast();
   const [tiles, setTiles] = useState(() => tilesStartingWith(firstSeed));
-  const [selected, setSelected] = useState(initialSeed);
+  const [selected, setSelected] = useState(savedSeed ?? null);
   const [isSaving, startSaving] = useTransition();
 
   const save = () =>

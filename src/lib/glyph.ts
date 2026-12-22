@@ -35,11 +35,7 @@ export function randomGlyphSeed() {
 
 /** The seed for a handle, which may also have dots. The picker's first tile, so it's the same each time */
 export function glyphSeedForHandle(handle: string) {
-  const seed = handle
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9_]/g, "_")
-    .slice(0, 32);
-  return isGlyphSeed(seed) ? seed : randomGlyphSeed();
+  return handle.replaceAll(".", "_") || randomGlyphSeed();
 }
 
 /** What the Glyphs style remixes. CC BY 4.0, so the picker credits it and says it was changed */

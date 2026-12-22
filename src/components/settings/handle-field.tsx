@@ -116,19 +116,17 @@ export function HandleField({
     });
   };
 
-  const message = problem
-    ? t(problem, { min: HANDLE_MIN_LENGTH, max: HANDLE_MAX_LENGTH })
-    : refusal
-      ? t(refusal)
-      : notSaved
-        ? t("handleNotSaved", {
-            handle: notSaved.handle,
-            reason: t(notSaved.reason, {
-              min: HANDLE_MIN_LENGTH,
-              max: HANDLE_MAX_LENGTH,
-            }),
-          })
-        : undefined;
+  const explain = (reason: Reason) =>
+    t(reason, { min: HANDLE_MIN_LENGTH, max: HANDLE_MAX_LENGTH });
+  const reason = problem ?? refusal;
+  const message = reason
+    ? explain(reason)
+    : notSaved
+      ? t("handleNotSaved", {
+          handle: notSaved.handle,
+          reason: explain(notSaved.reason),
+        })
+      : undefined;
 
   return (
     <ListGroup footer={t("handleDescription")} error={message}>
