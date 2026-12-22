@@ -202,6 +202,10 @@ html:active-view-transition-type(theme) {
   &::view-transition-new(dialog) {
     animation-name: theme-reveal-dialog;
   }
+  /* Hidden as the new one is revealed: its shadow would show through the new one's, twice as dark */
+  &::view-transition-old(dialog) {
+    animation: theme-hide-dialog 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
   /* On iOS it's as tall as the page. Cut to the screen, as the blur darkens where it reaches past the snapshot */
   &::view-transition-group(overlay) {
     animation: none;
@@ -231,12 +235,22 @@ html:active-view-transition-type(theme) {
 }
 
 /* The same edge, moving from the bottom of the screen to its top, for a box in the middle of it: percentages are of the box.
-   The other sides are let out for its ring, which is drawn outside it */
+   The other sides are let out for its shadow, which is drawn outside it */
 @keyframes theme-reveal-dialog {
   from {
-    clip-path: inset(calc(50% + 50vh) -1rem -1rem);
+    clip-path: inset(calc(50% + 50vh) -4rem -5rem);
   }
   to {
-    clip-path: inset(calc(50% - 50vh) -1rem -1rem);
+    clip-path: inset(calc(50% - 50vh) -4rem -5rem);
+  }
+}
+
+/* What's above that edge */
+@keyframes theme-hide-dialog {
+  from {
+    clip-path: inset(-5rem -4rem calc(50% - 50vh));
+  }
+  to {
+    clip-path: inset(-5rem -4rem calc(50% + 50vh));
   }
 }
