@@ -62,23 +62,32 @@ The app has its own Apple-like style, in two sizes: the iPhone's below `md`, and
 
 ## shadcn components
 
-`components.json` uses shadcn's `base-nova` style on Base UI, but many of its components still carry Radix-era patterns. After `shadcn add <component>`:
+`src/components/ui/` has only what the app uses, with the app's look as the default. `components.json` uses shadcn's `base-nova` style on Base UI, but many of its components still carry Radix-era patterns. After `shadcn add <component>`:
 
 1. Read Base UI's page for that component (`https://base-ui.com/react/components/<name>.md`, demos included) and the animation handbook (`https://base-ui.com/react/handbook/animation.md`).
-2. Bring the generated file in line with them: CSS transitions on `data-starting-style` / `data-ending-style` in place of `animate-in` / `animate-out` keyframes, Base UI's own data attributes and CSS variables in place of `data-[state=…]`, and the layout and iOS details the demos handle (viewport, backdrop sizing).
-3. Keep `"use client"` only when the file itself needs the client: it calls a React or Base UI hook (`useState`, `useMemo`, `useContext`, `useToastManager`), or passes a function or class instance into a Base UI part (an event handler, a render function, a manager object like the toast's). Base UI's parts already mark themselves as client, so a wrapper that only adds classes renders fine without it. `useTranslations` alone doesn't count: next-intl runs it on the server too. See `node_modules/next/dist/docs/app/api-reference/directives/use-client.md`.
-4. Replace `HugeiconsIcon` from `@hugeicons/react` with `Icon` from `@/components/icon`, and drop `strokeWidth={2}`, which `Icon` sets by default. Biome flags direct Hugeicons imports elsewhere, but its linter is off in `src/components/ui/`, so nothing catches them there.
-5. Give it the app's look, below. Beyond that, change only what Base UI's docs justify, and offer any other improvement to the user as a suggestion.
+2. Delete the parts, variants, sizes and props nothing uses yet. They can come back from shadcn when something does.
+3. Bring the rest in line with Base UI: CSS transitions on `data-starting-style` / `data-ending-style` in place of `animate-in` / `animate-out` keyframes, Base UI's own data attributes and CSS variables in place of `data-[state=…]`, and the layout and iOS details the demos handle (viewport, backdrop sizing).
+4. Give it the app's look, with the table below and a finished neighbour (`button.tsx`, `switch.tsx`, `radio-group.tsx`, `dropdown-menu.tsx`).
+5. Keep `"use client"` only when the file itself needs the client: it calls a React or Base UI hook, or passes a function or class instance into a Base UI part. Base UI's parts already mark themselves as client. `useTranslations` alone doesn't count: next-intl runs it on the server too. See `node_modules/next/dist/docs/app/api-reference/directives/use-client.md`.
+6. Replace `HugeiconsIcon` from `@hugeicons/react` with `Icon` from `@/components/icon`, and drop `strokeWidth={2}`, its default. Biome's linter is off in `src/components/ui/`, so nothing catches this there.
 
-Done when every animation class, state attribute and CSS variable in the file is one Base UI documents for that component, every icon renders through `Icon`, its colors, sizes and corners come from the style guide's scale, and `"use client"` stays only where step 3 calls for it. Link the pages you relied on in your answer.
+| shadcn's                                              | Ours                                                                       |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| `bg-card`, `bg-background` on something that floats   | `bg-popover`                                                               |
+| `bg-muted`, `bg-secondary`, `bg-accent`               | `bg-foreground/8`, or `/4` under the mouse                                 |
+| `h-8`, `h-9`, `h-10`                                  | `h-(--control)`, or `min-h-(--row)` for a row                              |
+| `px-3`, `px-4` at a group's or window's sides         | `px-(--inset)`                                                             |
+| `rounded-md`, `rounded-xl` and the like               | The guide's corners                                                        |
+| `border border-input` around a control                | No border, a `bg-input` fill. A checkbox or radio keeps it while unchecked |
+| `ring-3 ring-ring/50`, `border-ring`                  | `ring-2 ring-ring`                                                         |
+| `aria-invalid:border-destructive aria-invalid:ring-…` | `aria-invalid:ring-2 aria-invalid:ring-destructive`                        |
+| `disabled:cursor-not-allowed`                         | Nothing                                                                    |
+| `motion-reduce:`, `motion-safe:`                      | Nothing: one rule in `globals.css`                                         |
+| Something smaller than 44 × 44 on mobile              | The same, with `after:absolute after:-inset-…`                             |
 
-### The app's look
+Done when every state attribute and CSS variable in the file is one Base UI documents for that component, and nothing in the left column is left. Link the pages you relied on in your answer.
 
-The components in `src/components/ui/` have the app's look as their default, in place of shadcn's. Restyle a new one to match `docs/style-guide.md` as part of installing it: take its colors, heights, corners and text sizes from the guide's scale, copy a finished neighbour (`button.tsx`, `dropdown-menu.tsx`), and drop the variants nothing uses. For a component that's already here, run `shadcn add` only with `--diff`, and carry over fixes by hand, so the look stays.
-
-A long `className` at the call site that undoes the defaults means a variant is missing: add it to the component, as `Button variant="raised"` is.
-
-Separators in anything with a list in a floating panel are inset from the sides, `variant="inset"`, with shadcn's edge-to-edge kept as `variant="flush"`. `DropdownMenuSeparator` is the example.
+For a component that's already here, run `shadcn add` only with `--diff`, and carry over fixes by hand, so the look stays. A `className` at a call site that undoes the defaults means a variant is missing: add it to the component, as `Button variant="raised"` is.
 
 ### Translated text
 

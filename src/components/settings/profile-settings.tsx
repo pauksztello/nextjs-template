@@ -30,14 +30,14 @@ export function ProfileSettings({
   /** Whether Google is connected, which the email address's dialog mentions */
   google: boolean;
 }) {
-  const t = useTranslations("ProfileSettings");
+  const tDialog = useTranslations("SettingsDialog");
   const id = useId();
   const isMobile = useIsMobile();
 
   return (
     <SettingsScreen
       place="profile"
-      title={t("title")}
+      title={tDialog("profile")}
       row={
         <AccountRow
           account={account}

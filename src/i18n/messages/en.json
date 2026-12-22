@@ -101,10 +101,12 @@
   "SettingsDialog": {
     "title": "Settings",
     "account": "Account",
+    "profile": "Profile",
+    "signInMethods": "Sign-in methods",
+    "devices": "Devices",
     "appearance": "Appearance",
     "language": "Language",
-    "privacy": "Privacy",
-    "devices": "Devices"
+    "privacy": "Privacy"
   },
   "DeleteAccountSettings": {
     "title": "Delete account",
@@ -116,7 +118,6 @@
     "deleted": "Your account was deleted"
   },
   "ProfileSettings": {
-    "title": "Profile",
     "avatar": "Avatar",
     "firstName": "First name",
     "lastName": "Last name",
@@ -171,7 +172,6 @@
     "remove": "Remove"
   },
   "SignInMethodsSettings": {
-    "title": "Sign-in methods",
     "emailCode": "Email",
     "emailCodeDescription": "Sign in with a code sent to your inbox.",
     "alwaysOn": "Always on",

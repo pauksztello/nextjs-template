@@ -8,8 +8,8 @@ import {
   NEW_CODE_INTENT,
   NewCodeButton,
 } from "@/components/auth/new-code-button";
-import { SubmitButton } from "@/components/auth/submit-button";
 import { ListGroup, ListInputRow } from "@/components/list-group";
+import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { getPathname } from "@/i18n/navigation";

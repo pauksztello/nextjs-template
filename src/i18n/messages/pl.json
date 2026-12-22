@@ -101,10 +101,12 @@
   "SettingsDialog": {
     "title": "Ustawienia",
     "account": "Konto",
+    "profile": "Profil",
+    "signInMethods": "Metody logowania",
+    "devices": "Urządzenia",
     "appearance": "Wygląd",
     "language": "Język",
-    "privacy": "Prywatność",
-    "devices": "Urządzenia"
+    "privacy": "Prywatność"
   },
   "DeleteAccountSettings": {
     "title": "Usuń konto",
@@ -116,7 +118,6 @@
     "deleted": "Twoje konto zostało usunięte"
   },
   "ProfileSettings": {
-    "title": "Profil",
     "avatar": "Awatar",
     "firstName": "Imię",
     "lastName": "Nazwisko",
@@ -171,7 +172,6 @@
     "remove": "Usuń"
   },
   "SignInMethodsSettings": {
-    "title": "Metody logowania",
     "emailCode": "E-mail",
     "emailCodeDescription": "Loguj się kodem wysłanym na Twoją skrzynkę.",
     "alwaysOn": "Zawsze włączone",

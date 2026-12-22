@@ -20,11 +20,12 @@ export function SignInMethodsSettings({
   google?: boolean;
 }) {
   const t = useTranslations("SignInMethodsSettings");
+  const tDialog = useTranslations("SettingsDialog");
 
   return (
     <SettingsScreen
       place="sign-in-methods"
-      title={t("title")}
+      title={tDialog("signInMethods")}
       {...settingsTiles.signInMethods}
     >
       <ListGroup footer={t("emailCodeDescription")}>
