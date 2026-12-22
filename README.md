@@ -19,7 +19,7 @@ The Cathoclesia website, built with Next.js.
 - Environment variables checked with [Zod](https://zod.dev), and linting with [Biome](https://biomejs.dev)
 - **Tests** with Bun's test runner, against the local Postgres and Redis
 
-The sign-in page at `/sign-in` also creates accounts. Links to it open the same form in a modal.
+The sign-in page at `/sign-in` also creates accounts. On the site, the same form opens in a dialog.
 
 ## Run it locally
 

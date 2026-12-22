@@ -44,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({
   children,
-  modal,
 }: LayoutProps<"/[locale]">) {
   return (
     <html
@@ -74,7 +73,6 @@ export default async function RootLayout({
                       </div>
                     </SiteHeader>
                     {children}
-                    {modal}
                     <Suspense>
                       <SettingsDialog account={<AccountSettings />} />
                     </Suspense>

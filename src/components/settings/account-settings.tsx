@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { toAccount } from "@/components/auth/account-avatar";
+import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { DeleteAccountSettings } from "@/components/settings/delete-account-settings";
 import { ProfileSettings } from "@/components/settings/profile-settings";
 import { SessionsSettings } from "@/components/settings/sessions-settings";
@@ -12,7 +13,13 @@ import { hasGoogleSignIn } from "@/server/auth/sign-in-methods";
 /** The Account tab: the profile, sign-in methods, sessions and deleting the account, or a way to sign in. Reads the request, so render it inside `<Suspense>` */
 export async function AccountSettings() {
   const user = await getCurrentUser();
-  if (!user) return <SignedOutSettings />;
+  if (!user) {
+    return (
+      <SignInDialog google={googleSignInEnabled}>
+        <SignedOutSettings />
+      </SignInDialog>
+    );
+  }
   // A new database connection draws random bytes for its login, which Next allows only at request time, not in a prefetch.
   // DOCS: node_modules/next/dist/docs/messages/blocking-prerender-crypto.md
   await io();

@@ -2,7 +2,7 @@
 
 import { Login03Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { useSignInHref } from "@/components/auth/use-sign-in-href";
+import { useOpenSignIn } from "@/components/auth/sign-in-dialog";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,12 +13,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Link } from "@/i18n/navigation";
 
-/** The Account tab when signed out: a message and a way to sign in, which comes back to this page */
+/** The Account tab when signed out: a message and a way to sign in. Render it inside a SignInDialog */
 export function SignedOutSettings() {
   const t = useTranslations("SignedOutSettings");
-  const signInHref = useSignInHref();
+  const openSignIn = useOpenSignIn();
 
   return (
     <Empty variant="large" className="min-h-[40vh]">
@@ -30,7 +29,7 @@ export function SignedOutSettings() {
         <EmptyDescription>{t("description")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button nativeButton={false} render={<Link href={signInHref} />}>
+        <Button onClick={openSignIn}>
           <Icon icon={Login03Icon} />
           {t("signIn")}
         </Button>

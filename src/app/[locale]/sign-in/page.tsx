@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), robots: { index: false } };
 }
 
-// Opened from a link on this site, it shows in a modal instead: `@modal/(.)sign-in`
+// For direct links, and where Google sends a failed sign-in. On the site, sign-in opens in SignInDialog instead
 export default function SignInPage() {
   const t = useTranslations("SignInPage");
 

@@ -3,15 +3,11 @@
 import { ArrowRight01Icon, Logout03Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
-import { useSignInHref } from "@/components/auth/use-sign-in-href";
+import { useOpenSignIn } from "@/components/auth/sign-in-dialog";
 import { Icon } from "@/components/icon";
 import { openSettings } from "@/components/settings/settings-dialog";
-import {
-  DropdownMenuItem,
-  DropdownMenuLinkItem,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
-import { Link } from "@/i18n/navigation";
 import { signOut } from "@/server/auth/actions";
 
 const rowClassName = "gap-2.5 py-1.5";
@@ -58,20 +54,14 @@ export function AccountMenuItem({ account }: { account: Account }) {
   );
 }
 
-/** Opens sign-in, which comes back to this page afterwards */
+/** Opens sign-in. Render it inside a SignInDialog */
 export function SignInMenuItem() {
   const t = useTranslations("AccountMenu");
-  const signInHref = useSignInHref();
 
   return (
-    <DropdownMenuLinkItem
-      // The menu stays on screen across client-side navigation
-      closeOnClick
-      render={<Link href={signInHref} />}
-      className={rowClassName}
-    >
+    <DropdownMenuItem onClick={useOpenSignIn()} className={rowClassName}>
       <AccountRow title={t("signIn")} description={t("signInDescription")} />
-    </DropdownMenuLinkItem>
+    </DropdownMenuItem>
   );
 }
 

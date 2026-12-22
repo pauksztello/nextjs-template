@@ -38,10 +38,17 @@ changeEmail.set("intent", "change-email");
 
 /**
  * Sends a code by email, then signs in with it. A new email gets an account, so this is also sign-up.
- * Opens `?next=` afterwards, e.g. `/sign-in?next=/about`, or the home page.
+ * Opens `next` afterwards, a page on this site without the language. Left out, it's the URL's `?next=`, e.g.
+ * `/sign-in?next=/about`, or the home page.
  * With `google`, "Continue with Google" comes first: pass `googleSignInEnabled` from src/server/auth
  */
-export function SignInForm({ google = false }: { google?: boolean }) {
+export function SignInForm({
+  google = false,
+  next,
+}: {
+  google?: boolean;
+  next?: string;
+}) {
   const t = useTranslations("SignInForm");
   const tCode = useTranslations("EmailCode");
   const locale = useLocale();
@@ -85,7 +92,7 @@ export function SignInForm({ google = false }: { google?: boolean }) {
       window.location.replace(
         getPathname({
           locale: data.user.locale,
-          href: currentNextPath(),
+          href: next ?? currentNextPath(),
         }),
       );
       return state;
@@ -138,7 +145,7 @@ export function SignInForm({ google = false }: { google?: boolean }) {
           <>
             {google && (
               <>
-                <GoogleSignInButton disabled={isPending} />
+                <GoogleSignInButton disabled={isPending} next={next} />
                 <FieldSeparator>{t("or")}</FieldSeparator>
               </>
             )}

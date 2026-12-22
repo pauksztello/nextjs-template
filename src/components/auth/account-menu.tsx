@@ -5,6 +5,7 @@ import {
   SignInMenuItem,
   SignOutMenuItem,
 } from "@/components/auth/account-menu-items";
+import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { SettingsMenuItem } from "@/components/settings/settings-menu-item";
 import {
   DropdownMenu,
@@ -12,10 +13,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { googleSignInEnabled } from "@/server/auth";
 import { getCurrentUser } from "@/server/auth/current-user";
 
 /**
- * An avatar opening a menu. Signed in: the account, settings and sign-out. Signed out: sign-in and settings.
+ * An avatar opening a menu. Signed in: the account, settings and sign-out. Signed out: sign-in, in a dialog, and settings.
  * Reads the request, so render it inside `<Suspense fallback={<AccountAvatar />}>`
  */
 export async function AccountMenu() {
@@ -25,7 +27,7 @@ export async function AccountMenu() {
   ]);
   const account = user && toAccount(user);
 
-  return (
+  const menu = (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t("label")}
@@ -45,5 +47,11 @@ export async function AccountMenu() {
         )}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+
+  return account ? (
+    menu
+  ) : (
+    <SignInDialog google={googleSignInEnabled}>{menu}</SignInDialog>
   );
 }

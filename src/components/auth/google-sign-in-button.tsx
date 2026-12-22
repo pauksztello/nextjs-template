@@ -13,10 +13,17 @@ import { googleSignInOptions } from "@/lib/google-sign-in";
 import { currentNextPath } from "@/lib/next-path";
 
 /**
- * "Continue with Google": leaves for Google, which comes back signed in, to `?next=` in the account's language.
+ * "Continue with Google": leaves for Google, which comes back signed in, to `next` in the account's language,
+ * or to the URL's `?next=` when left out.
  * A new Google account gets an account here, as a new email does. Show it only where the server has Google's credentials
  */
-export function GoogleSignInButton({ disabled }: { disabled?: boolean }) {
+export function GoogleSignInButton({
+  disabled,
+  next,
+}: {
+  disabled?: boolean;
+  next?: string;
+}) {
   const t = useTranslations("GoogleSignIn");
   const locale = useLocale();
   const [isPending, startTransition] = useTransition();
@@ -27,7 +34,7 @@ export function GoogleSignInButton({ disabled }: { disabled?: boolean }) {
       setFailed(false);
       const { error } = await authClient.signIn.social({
         provider: "google",
-        ...googleSignInOptions({ locale, next: currentNextPath() }),
+        ...googleSignInOptions({ locale, next: next ?? currentNextPath() }),
       });
       // On success the browser is already on its way to Google
       if (error) setFailed(true);
