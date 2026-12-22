@@ -123,6 +123,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 - A form on a page is in a `bg-grouped` card that looks like a window without its X. Its `h1` is `text-2xl`. The sign-in page is the example.
 - The navbar has the site's name at the left, and plain buttons and the avatar at the right. On mobile only the avatar stays, and opens settings.
 - The sign-in page has only what signing in needs: the site's name and the language, on mobile too, with no avatar or settings. It's in the `(auth)` layout, every other page in `(site)`.
+- A page that fails becomes an `ErrorPage`: `(site)/error.tsx` under the header, and `global-error.tsx` when a layout or the sign-in page fails. What needs the account, on a page that doesn't, has a boundary of its own, as in `account-boundaries.tsx`, so the page stays.
 
 ## Windows
 

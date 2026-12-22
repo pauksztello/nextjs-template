@@ -18,6 +18,11 @@
     "title": "Nie znaleziono strony",
     "home": "Przejdź do strony głównej"
   },
+  "ErrorPage": {
+    "title": "Coś poszło nie tak",
+    "description": "Spróbuj ponownie. Jeśli to się powtarza, wróć później.",
+    "retry": "Spróbuj ponownie"
+  },
   "PrivacyPolicyPage": {
     "title": "Polityka prywatności"
   },

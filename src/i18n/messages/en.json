@@ -18,6 +18,11 @@
     "title": "Page not found",
     "home": "Go to the home page"
   },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "description": "Try again. If it keeps happening, come back later.",
+    "retry": "Try again"
+  },
   "PrivacyPolicyPage": {
     "title": "Privacy policy"
   },
