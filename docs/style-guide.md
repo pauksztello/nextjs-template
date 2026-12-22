@@ -114,6 +114,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 - In a window the buttons are `lg` and full width, the main one first, in a `flex flex-col gap-2`.
 - Labels are verbs: "Send code". A button with only an icon has an `aria-label`.
 - `pending` while what it started runs.
+- An icon goes before the text. The button itself puts it 8px from the text, with 2px less padding on its side.
 - A link that looks like a button takes `buttonVariants`.
 
 ## Pages

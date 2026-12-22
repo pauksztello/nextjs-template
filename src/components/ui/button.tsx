@@ -21,12 +21,13 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/8 text-destructive hover:bg-destructive/12 dark:bg-destructive/12 dark:hover:bg-destructive/16",
       },
+      // Less padding before an icon, which has empty space around it
       size: {
-        default: "h-(--control) px-4 text-sm",
+        default: "h-(--control) px-4 text-sm has-[>svg:first-child]:pl-3.5",
         // The area to tap is 44 tall, the smallest Apple allows
-        sm: "relative h-8 px-3.5 text-sm after:absolute after:-inset-y-1.5 after:inset-x-0",
+        sm: "relative h-8 px-3.5 text-sm has-[>svg:first-child]:pl-3 after:absolute after:-inset-y-1.5 after:inset-x-0",
         // A window's main button, and an alert's
-        lg: "h-(--control-lg) px-5 text-base",
+        lg: "h-(--control-lg) px-5 text-base has-[>svg:first-child]:pl-4.5",
         icon: "size-(--control) [&_svg:not([class*='size-'])]:size-5",
       },
     },
