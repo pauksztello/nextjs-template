@@ -30,6 +30,7 @@ const vercelEnvSchema = sharedEnvSchema.extend({
   NEXT_TELEMETRY_DISABLED: z.literal("1"),
   /** The Vercel Blob store for photos. @vercel/blob pairs it with Vercel's own OIDC token */
   BLOB_STORE_ID: z.string().min(1),
+  EXPOSE_TESTING_API: z.undefined().optional(),
 });
 
 const localEnvSchema = sharedEnvSchema.extend({
@@ -37,6 +38,8 @@ const localEnvSchema = sharedEnvSchema.extend({
   NGROK_URL: z.url().optional(),
   /** The dev Vercel Blob store's read-write token, as there's no OIDC token outside Vercel */
   BLOB_READ_WRITE_TOKEN: z.string().startsWith("vercel_blob_rw_"),
+  /** Lets the browser tests hold back what's rendered per request. Set by playwright.config.ts */
+  EXPOSE_TESTING_API: z.literal("1").optional(),
 });
 
 const envSchema = z

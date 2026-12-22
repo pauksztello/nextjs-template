@@ -1,3 +1,4 @@
+import { isAPIError } from "better-auth/api";
 import { auth } from "@/server/auth";
 import {
   type SessionDevice,
@@ -24,8 +25,14 @@ export type ListedSession = SessionDevice &
 async function userSessions(requestHeaders: Headers) {
   const current = await auth.api.getSession({ headers: requestHeaders });
   if (!current) return null;
-  const sessions = await auth.api.listSessions({ headers: requestHeaders });
-  return { current: current.session, sessions };
+  try {
+    const sessions = await auth.api.listSessions({ headers: requestHeaders });
+    return { current: current.session, sessions };
+  } catch (error) {
+    // The session ended since the line above, like by signing out in another tab
+    if (isAPIError(error) && error.status === "UNAUTHORIZED") return null;
+    throw error;
+  }
 }
 
 /** The signed-in user's sessions, most recently active first, or `null` when signed out */

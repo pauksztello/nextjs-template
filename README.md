@@ -17,7 +17,7 @@ The Cathoclesia website, built with Next.js.
 - **URL state** with [nuqs](https://nuqs.dev)
 - Sitemap, robots.txt and security headers
 - Environment variables checked with [Zod](https://zod.dev), and linting with [Biome](https://biomejs.dev)
-- **Tests** with Bun's test runner, against the local Postgres and Redis
+- **Tests** with Bun's test runner, and browser tests with [Playwright](https://playwright.dev), against the local Postgres and Redis
 
 The sign-in page at `/sign-in` also creates accounts. On the site, the same form opens in a dialog.
 
@@ -77,6 +77,7 @@ Their data lives in `.data/`, which git ignores. The local setup doesn't use Neo
 | `bun run build`       | Build for production                                                                |
 | `bun start`           | Serve the production build                                                          |
 | `bun run test`        | Run the tests against the local databases. Not `bun test`, which skips `.env.local` |
+| `bun run test:e2e`    | Build the site and test it in a browser, on desktop and phone                       |
 | `bun lint`            | Check the code with Biome. Warnings fail too                                        |
 | `bun typecheck`       | Check the types of the app and the tests                                            |
 | `bun format`          | Format the code                                                                     |
@@ -85,6 +86,22 @@ Their data lives in `.data/`, which git ignores. The local setup doesn't use Neo
 | `bun db:studio`       | Browse the database                                                                 |
 | `bun auth:generate`   | Update the auth tables after changing the Better Auth config                        |
 | `bun consent:migrate` | Create or update the cookie consent tables                                          |
+
+### Browser tests
+
+They run in Chrome on a desktop and in Safari's engine as an iPhone. Install both once, and again after updating Playwright:
+
+```bash
+bunx --bun playwright install chromium webkit
+```
+
+`bun run test:e2e` builds the site and serves it at `localhost:3100`, so `bun dev` can stay open. Emails go to a fake inbox, never to Resend. When a test fails, open the report, with a recording of each step:
+
+```bash
+bunx --bun playwright show-report .playwright/report
+```
+
+The build it leaves is for the tests only: run `bun run build` again before `bun start`.
 
 ## Structure
 
@@ -96,7 +113,7 @@ src/
   i18n/         Languages and texts
   lib/          Code shared by the browser and the server
   server/       Server-only code: auth, database, emails, env
-  test/         Tests and their fakes
+  test/         Tests and their fakes; e2e/ is the browser tests
 drizzle/        Migrations
 scripts/        Setup wizards
 docs/           Decisions (adr/) and research

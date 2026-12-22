@@ -1,4 +1,5 @@
-import { afterEach, expect, setSystemTime, test } from "bun:test";
+import { afterEach, expect, setSystemTime, spyOn, test } from "bun:test";
+import { auth } from "@/server/auth";
 import {
   listSessions,
   signOutOtherSessions,
@@ -125,4 +126,20 @@ test("signing out a session that already ended counts as done", async () => {
   await signOutOtherSessions(laptop);
 
   expect(await signOutSession(laptop, phoneId)).toBe(true);
+});
+
+test("a session that ends while the list loads counts as signed out", async () => {
+  const session = await signIn(newEmail());
+  const { getSession } = auth.api;
+  const getSessionThenSignOut = async () => {
+    const found = await getSession({ headers: session });
+    await auth.api.signOut({ headers: session });
+    return found;
+  };
+  const spy = spyOn(auth.api, "getSession").mockImplementationOnce(
+    getSessionThenSignOut as typeof getSession,
+  );
+
+  expect(await listSessions(session)).toBeNull();
+  spy.mockRestore();
 });

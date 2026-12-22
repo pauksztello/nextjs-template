@@ -65,6 +65,8 @@ const nextConfig: NextConfig = {
   logging: { browserToTerminal: true },
   experimental: {
     inlineCss: true,
+    // For the browser tests' `instant()`. Never on a deployment: src/server/env.ts refuses it there
+    exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
   },
 };
 

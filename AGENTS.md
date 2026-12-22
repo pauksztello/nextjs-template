@@ -28,7 +28,13 @@ The site isn't deployed and most of its features are still to come, so the code 
 
 After changing code, run `bun lint` and `bun typecheck`. Done when both pass. `bun lint --write` sorts imports, formats and applies the safe fixes.
 
+After changing sign-in, settings, navigation or what a page loads per request, run `bun run test:e2e` too. It takes about half a minute.
+
 Fix what a rule reports in the code. Where the rule is wrong about it, add a `biome-ignore` comment with the reason, and leave `biome.json` as it is.
+
+## Browser tests
+
+`src/test/e2e/*.e2e.ts`, set up in `playwright.config.ts`. Import `test` and `expect` from `@/test/e2e/test`, which has the signed-in `account` fixture, `newEmail`, and helpers for codes and settings. Each test runs on desktop and phone: branch on `isMobile` where the two differ. Find elements by role and name. To check what a page shows before its per-request parts load, use `instant()` as `home.e2e.ts` does.
 
 ## Agent skills
 

@@ -19,7 +19,9 @@
     "db:migrate": "drizzle-kit migrate",
     "consent:migrate": "bun --env-file=.env.local c15t self-host migrate --config src/server/consent/config.ts --apply",
     "db:studio": "drizzle-kit studio",
-    "test": "bun --env-file=.env.local test"
+    "test": "bun --env-file=.env.local test",
+    "pretest:e2e": "bun db:up",
+    "test:e2e": "bun --env-file=.env.local --bun playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -61,6 +63,8 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@c15t/cli": "^3.3.0",
+    "@next/playwright": "^16.5.3",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
