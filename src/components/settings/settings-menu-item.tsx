@@ -3,7 +3,7 @@
 import { Settings01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/icon";
-import { openSettings } from "@/components/settings/settings-dialog";
+import { openSettings } from "@/components/settings/settings-place";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 /** A menu item that opens the settings dialog */

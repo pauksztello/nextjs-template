@@ -92,7 +92,7 @@ function Field({
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof fieldVariants> & {
-    // settings: a row in the settings dialog, with its control on the right. In the drawer, below
+    // settings: a row in the settings dialog, with its control on the right. On mobile, SettingsGroup's rows instead
     variant?: "default" | "settings";
   }) {
   return (
@@ -106,12 +106,11 @@ function Field({
         fieldVariants({
           orientation: variant === "settings" ? null : orientation,
         }),
-        "data-[variant=settings]:flex-col data-[variant=settings]:gap-3 md:data-[variant=settings]:flex-row md:data-[variant=settings]:items-center",
-        // Text fields and selects full width in the drawer, and one width each beside the label. Anything else keeps its own size
-        "data-[variant=settings]:*:data-[slot=select-trigger]:w-full md:data-[variant=settings]:*:data-[slot=input]:w-64 md:data-[variant=settings]:*:data-[slot=input-group]:w-64 md:data-[variant=settings]:*:data-[slot=select-trigger]:w-48",
-        // An error goes last, so showing it never moves the control: under it in the drawer,
-        // and on a line of its own under the label and control beside it, close to the description
-        "data-[variant=settings]:*:data-[slot=field-error]:-mt-1.5 md:data-[variant=settings]:flex-wrap md:data-[variant=settings]:gap-y-0.5 md:data-[variant=settings]:*:data-[slot=field-error]:mt-0 md:data-[variant=settings]:*:data-[slot=field-error]:basis-full",
+        "data-[variant=settings]:flex-row data-[variant=settings]:items-center data-[variant=settings]:gap-3",
+        // Text fields and selects one width each beside the label. Anything else keeps its own size
+        "data-[variant=settings]:*:data-[slot=input]:w-64 data-[variant=settings]:*:data-[slot=input-group]:w-64 data-[variant=settings]:*:data-[slot=select-trigger]:w-48",
+        // An error goes last, so showing it never moves the control: on a line of its own under it and the label, close to the description
+        "data-[variant=settings]:flex-wrap data-[variant=settings]:gap-y-0.5 data-[variant=settings]:*:data-[slot=field-error]:basis-full",
         className,
       )}
       {...props}

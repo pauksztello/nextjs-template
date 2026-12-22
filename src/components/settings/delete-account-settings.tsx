@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import { DeleteAccountDialog } from "@/components/settings/delete-account-dialog";
 import {
@@ -8,7 +10,7 @@ import {
   FieldTitle,
 } from "@/components/ui/field";
 
-/** The Account tab's last row: deleting the account, in red. Its button opens the dialog that confirms with a code */
+/** The Account tab's last row, on larger screens: deleting the account, in red. Its button opens the dialog that confirms with a code */
 export function DeleteAccountSettings({ email }: { email: string }) {
   const t = useTranslations("DeleteAccountSettings");
 

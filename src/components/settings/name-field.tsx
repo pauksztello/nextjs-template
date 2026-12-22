@@ -2,10 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
+import { SettingsInputRow } from "@/components/settings/settings-group";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import { Field, FieldContent, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { updateProfile } from "@/server/auth/actions";
 
 // Better Auth's `name` holds the first name, and it requires one, so emptying it puts the saved one back
@@ -72,20 +74,25 @@ export function NameField({
     });
   };
 
+  const input = {
+    id,
+    value,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+      setValue(event.target.value),
+    onBlur: save,
+    onKeyDown,
+    readOnly: pending,
+    autoComplete,
+  };
+
+  if (useIsMobile()) return <SettingsInputRow label={t(label)} {...input} />;
+
   return (
     <Field variant="settings">
       <FieldContent>
         <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
       </FieldContent>
-      <Input
-        id={id}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onBlur={save}
-        onKeyDown={onKeyDown}
-        readOnly={pending}
-        autoComplete={autoComplete}
-      />
+      <Input {...input} />
     </Field>
   );
 }

@@ -34,12 +34,13 @@ export default async function proxy(request: NextRequest) {
 /**
  * Where a signed-in visitor goes instead, without the language: `?next=`, or the home page. `/` gives `""`, as `/en/`
  * would redirect again to `/en`. With an `?error=` from Better Auth, like an expired link to Google, they were
- * connecting Google, so the Account tab opens, where the Google row says it failed.
+ * connecting Google, so settings open at the sign-in methods, where the Google row says it failed.
  * Built by hand: `getPathname` from `@/i18n/navigation` doesn't build into the proxy
  */
 function signedInPath(searchParams: URLSearchParams, origin: string) {
   const error = searchParams.get("error");
-  if (error) return `?${new URLSearchParams({ settings: "account", error })}`;
+  if (error)
+    return `?${new URLSearchParams({ settings: "sign-in-methods", error })}`;
 
   const next = nextPath(searchParams, origin);
   return next === "/" ? "" : next;

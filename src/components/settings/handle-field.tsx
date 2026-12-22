@@ -2,6 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
+import {
+  SettingsGroup,
+  SettingsInputRow,
+} from "@/components/settings/settings-group";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import {
   Field,
@@ -18,6 +22,7 @@ import {
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   HANDLE_MAX_LENGTH,
   HANDLE_MIN_LENGTH,
@@ -140,6 +145,46 @@ export function HandleField({
           })
         : null;
 
+  const input = {
+    id,
+    value,
+    // The plugin stores handles in lowercase. A pasted @ is the one already shown
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      setNotSaved(null);
+      setValue(event.target.value.toLowerCase().replace(/^@/, ""));
+    },
+    onBlur: save,
+    onKeyDown,
+    "aria-invalid": !!message,
+    readOnly: pending,
+    autoComplete: "username",
+    spellCheck: false,
+  };
+
+  if (useIsMobile()) {
+    return (
+      <SettingsGroup
+        footer={
+          message ? (
+            <FieldError className="px-0! text-[0.8125rem]">
+              {message}
+            </FieldError>
+          ) : (
+            t("handleDescription")
+          )
+        }
+      >
+        <SettingsInputRow
+          label={t("handle")}
+          prefix="@"
+          suffix={(checking || pending) && <Spinner />}
+          autoCapitalize="none"
+          {...input}
+        />
+      </SettingsGroup>
+    );
+  }
+
   return (
     <Field variant="settings" data-invalid={!!message}>
       <FieldContent>
@@ -147,21 +192,7 @@ export function HandleField({
         <FieldDescription>{t("handleDescription")}</FieldDescription>
       </FieldContent>
       <InputGroup>
-        <InputGroupInput
-          id={id}
-          value={value}
-          // The plugin stores handles in lowercase. A pasted @ is the addon's
-          onChange={(event) => {
-            setNotSaved(null);
-            setValue(event.target.value.toLowerCase().replace(/^@/, ""));
-          }}
-          onBlur={save}
-          onKeyDown={onKeyDown}
-          aria-invalid={!!message}
-          readOnly={pending}
-          autoComplete="username"
-          spellCheck={false}
-        />
+        <InputGroupInput {...input} />
         {/* After the input, as shadcn's docs ask for focus; shown before it */}
         <InputGroupAddon>
           <InputGroupText>@</InputGroupText>

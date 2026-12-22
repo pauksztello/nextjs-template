@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
 import { useOpenSignIn } from "@/components/auth/sign-in-dialog";
 import { Icon } from "@/components/icon";
-import { openSettings } from "@/components/settings/settings-dialog";
+import { openSettings } from "@/components/settings/settings-place";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { signOut } from "@/server/auth/actions";

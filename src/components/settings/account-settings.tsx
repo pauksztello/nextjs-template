@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { toAccount } from "@/components/auth/account-avatar";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
+import { AccountSections } from "@/components/settings/account-sections";
 import { DeleteAccountSettings } from "@/components/settings/delete-account-settings";
 import { ProfileSettings } from "@/components/settings/profile-settings";
 import { SessionsSettings } from "@/components/settings/sessions-settings";
@@ -29,16 +30,20 @@ export async function AccountSettings() {
     : undefined;
 
   return (
-    <div className="flex flex-col gap-12">
-      <ProfileSettings
-        account={toAccount(user)}
-        lastName={user.lastName ?? ""}
-        handle={user.username ?? ""}
-        google={google ?? false}
-      />
-      <SignInMethodsSettings email={user.email} google={google} />
-      <SessionsSettings />
-      <DeleteAccountSettings email={user.email} />
-    </div>
+    <AccountSections
+      profile={
+        <ProfileSettings
+          account={toAccount(user)}
+          lastName={user.lastName ?? ""}
+          handle={user.username ?? ""}
+          google={google ?? false}
+        />
+      }
+      signInMethods={
+        <SignInMethodsSettings email={user.email} google={google} />
+      }
+      sessions={<SessionsSettings />}
+      deleteAccount={<DeleteAccountSettings email={user.email} />}
+    />
   );
 }

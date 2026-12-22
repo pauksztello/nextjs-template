@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { glyphSeedFrom } from "@/lib/glyph";
 import { PHOTO_TYPES } from "@/lib/photo";
 import { setAvatar } from "@/server/auth/actions";
@@ -30,7 +31,7 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 /**
  * The Profile section's avatar, with a pencil that opens a menu: upload and crop a photo, choose a glyph,
- * or remove the avatar so initials show
+ * or remove the avatar so initials show. On mobile, larger and with a button for the menu under it
  */
 export function AvatarField({
   account,
@@ -45,6 +46,8 @@ export function AvatarField({
   const [photo, setPhoto] = useState<string>();
   const [cropOpen, setCropOpen] = useState(false);
   const [isRemoving, startRemoving] = useTransition();
+
+  const isMobile = useIsMobile();
 
   const choosePhoto = (file: File | undefined) => {
     if (!file) return;
@@ -71,24 +74,43 @@ export function AvatarField({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={t("editAvatar")}
-          disabled={isRemoving}
-          className="group relative flex w-fit rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        {isMobile ? (
+          <div className="flex flex-col items-center gap-3">
+            <AccountAvatar
+              account={account}
+              className="size-24 *:data-[slot=avatar-fallback]:text-4xl"
+            />
+            <DropdownMenuTrigger
+              disabled={isRemoving}
+              className="flex h-9 items-center gap-2 rounded-full bg-popover px-4 font-medium text-[0.9375rem] outline-none active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {isRemoving && <Spinner />}
+              {t("editAvatar")}
+            </DropdownMenuTrigger>
+          </div>
+        ) : (
+          <DropdownMenuTrigger
+            aria-label={t("editAvatar")}
+            disabled={isRemoving}
+            className="group relative flex w-fit rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <AccountAvatar
+              account={account}
+              className="size-12 *:data-[slot=avatar-fallback]:text-lg"
+            />
+            <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-xs transition-colors group-hover:text-foreground">
+              {isRemoving ? (
+                <Spinner className="size-3.5" />
+              ) : (
+                <Icon icon={PencilEdit02Icon} className="size-3.5" />
+              )}
+            </span>
+          </DropdownMenuTrigger>
+        )}
+        <DropdownMenuContent
+          align={isMobile ? "center" : "end"}
+          className="w-auto min-w-48"
         >
-          <AccountAvatar
-            account={account}
-            className="size-12 *:data-[slot=avatar-fallback]:text-lg"
-          />
-          <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-xs transition-colors group-hover:text-foreground">
-            {isRemoving ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <Icon icon={PencilEdit02Icon} className="size-3.5" />
-            )}
-          </span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-48">
           <DropdownMenuItem onClick={() => fileInput.current?.click()}>
             <Icon icon={Image01Icon} />
             {t("uploadPhoto")}

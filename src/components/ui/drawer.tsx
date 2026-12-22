@@ -98,9 +98,13 @@ function DrawerSwipeHandle({
 
 function DrawerContent({
   className,
+  variant = "default",
   children,
   ...props
-}: DrawerPrimitive.Popup.Props) {
+}: DrawerPrimitive.Popup.Props & {
+  // grouped: grey, for lighter groups on it. In the dark theme the page's own color does that
+  variant?: "default" | "grouped";
+}) {
   const { hasSnapPoints, modal, hideSwipeHandle, swipeDirection } = useDrawer();
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
@@ -119,7 +123,9 @@ function DrawerContent({
           data-slot="drawer-viewport"
           data-modal={modal}
           data-swipe-direction={swipeDirection}
-          className="pointer-events-none fixed inset-0 z-50 flex select-none data-[modal=true]:pointer-events-auto data-[swipe-direction=down]:flex-col data-[swipe-direction=down]:justify-end data-[swipe-direction=down]:pb-(--drawer-keyboard-inset,0px) data-[swipe-direction=left]:justify-start data-[swipe-direction=right]:justify-end data-[swipe-direction=up]:flex-col data-[swipe-direction=up]:justify-start data-[swipe-direction=down]:after:pointer-events-none data-[swipe-direction=down]:after:fixed data-[swipe-direction=down]:after:inset-x-0 data-[swipe-direction=down]:after:bottom-0 data-[swipe-direction=down]:after:h-[calc(3rem+var(--drawer-keyboard-inset,0px))] data-[swipe-direction=down]:after:bg-(--drawer-bleed-background,var(--color-popover)) data-closed:after:opacity-0"
+          data-variant={variant}
+          // The color is set here, not on the popup: the strip under it (after:) has it too, and Safari tints its bottom bar with that
+          className="group/drawer-viewport data-[variant=grouped]:[--drawer-bleed-background:var(--muted)] dark:data-[variant=grouped]:[--drawer-bleed-background:var(--background)] pointer-events-none fixed inset-0 z-50 flex select-none data-[modal=true]:pointer-events-auto data-[swipe-direction=down]:flex-col data-[swipe-direction=down]:justify-end data-[swipe-direction=down]:pb-(--drawer-keyboard-inset,0px) data-[swipe-direction=left]:justify-start data-[swipe-direction=right]:justify-end data-[swipe-direction=up]:flex-col data-[swipe-direction=up]:justify-start data-[swipe-direction=down]:after:pointer-events-none data-[swipe-direction=down]:after:fixed data-[swipe-direction=down]:after:inset-x-0 data-[swipe-direction=down]:after:bottom-0 data-[swipe-direction=down]:after:h-[calc(3rem+var(--drawer-keyboard-inset,0px))] data-[swipe-direction=down]:after:bg-(--drawer-bleed-background,var(--color-popover)) data-closed:after:opacity-0"
         >
           <DrawerPrimitive.Popup
             data-slot="drawer-popup"
@@ -128,6 +134,8 @@ function DrawerContent({
             className={cn(
               // Base.
               "group/drawer-popup pointer-events-auto relative z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm text-popover-foreground transition-[transform,height,opacity,filter] duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords] data-[swipe-direction=down]:rounded-t-4xl data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-r-4xl data-[swipe-direction=left]:border-r data-[swipe-direction=right]:rounded-l-4xl data-[swipe-direction=right]:border-l data-[swipe-direction=up]:rounded-b-4xl data-[swipe-direction=up]:border-b",
+              // Variant.
+              "group-data-[variant=grouped]/drawer-viewport:bg-(--drawer-bleed-background)",
               // Nested.
               "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
               // Bleed.

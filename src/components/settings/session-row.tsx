@@ -5,6 +5,12 @@ import { useHydrated } from "@wrksz/themes/client";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/icon";
+import { MobileSheet } from "@/components/mobile-sheet";
+import {
+  SettingsButtonRow,
+  SettingsGroup,
+  SettingsRow,
+} from "@/components/settings/settings-group";
 import { SignOutConfirmDialog } from "@/components/settings/sign-out-confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +23,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { endSession, signOut } from "@/server/auth/actions";
 import type { ListedSession } from "@/server/auth/sessions";
 
@@ -55,7 +62,7 @@ function momentOf(date: Date, locale: string, now = new Date()) {
   }).format(date);
 }
 
-/** One session's row: its device, where it signed in from, when, and the day it was last active. Any can be signed out, this one included */
+/** One session's row: its device, where it signed in from, when, and the day it was last active. Any can be signed out, this one included. On mobile, a row that opens the rest */
 export function SessionRow({ session }: { session: ListedSession }) {
   const t = useTranslations("SessionsSettings");
   const locale = useLocale();
@@ -88,6 +95,53 @@ export function SessionRow({ session }: { session: ListedSession }) {
     });
   };
 
+  // Empty until hydrated: the server doesn't know the browser's time zone
+  const signedIn = inBrowser && momentOf(session.signedIn, locale);
+  const lastActive = inBrowser && dayOf(session.lastActive, locale);
+  const confirmDialog = session.current && (
+    <SignOutConfirmDialog
+      title={t("signOutCurrentTitle")}
+      description={t("signOutCurrentDescription")}
+      onConfirm={signOut}
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+    />
+  );
+
+  if (useIsMobile()) {
+    return (
+      <MobileSheet
+        title={device}
+        trigger={
+          <SettingsButtonRow
+            label={device}
+            detail={location}
+            value={session.current ? t("current") : lastActive}
+            chevron
+          />
+        }
+      >
+        <div className="flex flex-col gap-7">
+          <SettingsGroup>
+            <SettingsRow label={t("columns.location")} value={location} />
+            <SettingsRow label={t("columns.signedIn")} value={signedIn} />
+            <SettingsRow label={t("columns.lastActive")} value={lastActive} />
+          </SettingsGroup>
+          <SettingsGroup>
+            <SettingsButtonRow
+              label={t("signOut")}
+              destructive
+              pending={isPending}
+              disabled={isPending}
+              onClick={signOutSession}
+            />
+            {confirmDialog}
+          </SettingsGroup>
+        </div>
+      </MobileSheet>
+    );
+  }
+
   return (
     <TableRow className="group/row">
       <TableCell>
@@ -97,13 +151,8 @@ export function SessionRow({ session }: { session: ListedSession }) {
         </div>
       </TableCell>
       <TableCell className="text-muted-foreground">{location}</TableCell>
-      {/* Empty until hydrated: the server doesn't know the browser's time zone */}
-      <TableCell className="text-muted-foreground">
-        {inBrowser && momentOf(session.signedIn, locale)}
-      </TableCell>
-      <TableCell className="text-muted-foreground">
-        {inBrowser && dayOf(session.lastActive, locale)}
-      </TableCell>
+      <TableCell className="text-muted-foreground">{signedIn}</TableCell>
+      <TableCell className="text-muted-foreground">{lastActive}</TableCell>
       <TableCell className="py-1">
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -122,15 +171,7 @@ export function SessionRow({ session }: { session: ListedSession }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {session.current && (
-          <SignOutConfirmDialog
-            title={t("signOutCurrentTitle")}
-            description={t("signOutCurrentDescription")}
-            onConfirm={signOut}
-            open={confirmOpen}
-            onOpenChange={setConfirmOpen}
-          />
-        )}
+        {confirmDialog}
       </TableCell>
     </TableRow>
   );

@@ -51,7 +51,8 @@
   },
   "Dialog": {
     "close": "Close",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "back": "Back"
   },
   "ThemeSwitcher": {
     "label": "Theme",
@@ -100,7 +101,8 @@
     "title": "Settings",
     "account": "Account",
     "appearance": "Appearance",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "devices": "Devices"
   },
   "DeleteAccountSettings": {
     "title": "Delete account",

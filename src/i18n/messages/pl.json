@@ -51,7 +51,8 @@
   },
   "Dialog": {
     "close": "Zamknij",
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "back": "Wstecz"
   },
   "ThemeSwitcher": {
     "label": "Motyw",
@@ -100,7 +101,8 @@
     "title": "Ustawienia",
     "account": "Konto",
     "appearance": "Wygląd",
-    "privacy": "Prywatność"
+    "privacy": "Prywatność",
+    "devices": "Urządzenia"
   },
   "DeleteAccountSettings": {
     "title": "Usuń konto",

@@ -2,7 +2,7 @@
 
 import { useActiveUI, useSetActiveUI } from "c15t/next";
 import { useEffect } from "react";
-import { openSettings } from "@/components/settings/settings-dialog";
+import { openSettings } from "@/components/settings/settings-place";
 
 /** Wherever c15t opens its preferences dialog, such as the banner's Customize, opens the Privacy tab of our settings instead */
 export function ConsentDialogToSettings() {

@@ -4,6 +4,10 @@ import { cn } from "cn";
 import { type Locale, useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import {
+  SettingsButtonRow,
+  SettingsGroup,
+} from "@/components/settings/settings-group";
+import {
   Field,
   FieldContent,
   FieldDescription,
@@ -30,7 +34,7 @@ import { routing } from "@/i18n/routing";
 
 const themes = ["system", "light", "dark"] as const satisfies Theme[];
 
-/** The Appearance tab: the language, and a card per theme. Each applies as soon as it's picked */
+/** The Appearance tab: the language, and a card per theme. Each applies as soon as it's picked. On mobile, LanguageList and ThemeGroup instead */
 export function AppearanceSettings() {
   const t = useTranslations("AppearanceSettings");
   const tTheme = useTranslations("ThemeSwitcher");
@@ -51,14 +55,13 @@ export function AppearanceSettings() {
           // null: none picked yet. undefined would leave the value to Base UI
           value={theme ?? null}
           onValueChange={(next) => next && switchTheme(next)}
-          className="max-w-2xl grid-cols-3 md:gap-3"
+          className="max-w-2xl grid-cols-3 gap-3"
         >
           {themes.map((option) => (
             <FieldLabel key={option} className="cursor-pointer">
               <Field>
                 <ThemePreview theme={option} />
-                {/* On mobile, the longest names don't fit beside the radio */}
-                <div className="flex flex-col items-center gap-2 md:flex-row">
+                <div className="flex items-center gap-2">
                   <RadioGroupItem value={option} />
                   {tTheme(option)}
                 </div>
@@ -71,13 +74,11 @@ export function AppearanceSettings() {
   );
 }
 
-function LanguageField() {
-  const t = useTranslations("AppearanceSettings");
+/** The page's language, and a way to switch to another */
+function useLanguageChoice() {
   const locale = useLocale();
   const pathname = usePathname();
-  const selectId = useId();
   const [switchingTo, startSwitching] = useSwitchingLanguage();
-  const switching = switchingTo !== null;
 
   const switchLanguage = (next: Locale) => {
     startSwitching(next);
@@ -87,6 +88,70 @@ function LanguageField() {
       getPathname({ href: pathname, locale: next }) + window.location.search,
     );
   };
+
+  return { locale, switchingTo, switchLanguage };
+}
+
+/** On mobile, the languages, the page's own checked */
+export function LanguageList() {
+  const t = useTranslations("AppearanceSettings");
+  const { locale, switchingTo, switchLanguage } = useLanguageChoice();
+
+  return (
+    <SettingsGroup footer={t("languageDescription")}>
+      {routing.locales.map((option) => (
+        <SettingsButtonRow
+          key={option}
+          lang={option}
+          label={languages[option]}
+          aria-current={option === locale}
+          checked={option === locale && !switchingTo}
+          pending={option === switchingTo}
+          // The page is already in it
+          disabled={option === locale || switchingTo !== null}
+          onClick={() => switchLanguage(option)}
+        />
+      ))}
+    </SettingsGroup>
+  );
+}
+
+/** On mobile, a preview per theme in one group, with a check under the chosen one. Each applies as soon as it's picked */
+export function ThemeGroup() {
+  const t = useTranslations("AppearanceSettings");
+  const tTheme = useTranslations("ThemeSwitcher");
+  const { theme, switchTheme } = useSwitchTheme();
+
+  return (
+    <SettingsGroup footer={t("themeDescription")}>
+      <RadioGroup<Theme | null>
+        aria-label={tTheme("label")}
+        // null: none picked yet. undefined would leave the value to Base UI
+        value={theme ?? null}
+        onValueChange={(next) => next && switchTheme(next)}
+        className="grid-cols-3 px-4 py-5"
+      >
+        {themes.map((option) => (
+          // biome-ignore lint/a11y/noLabelWithoutControl: RadioGroupItem is the control
+          <label
+            key={option}
+            className="flex cursor-pointer flex-col items-center gap-2 text-[0.9375rem]"
+          >
+            <ThemePreview theme={option} className="aspect-auto h-26 w-15" />
+            {tTheme(option)}
+            <RadioGroupItem value={option} variant="check" />
+          </label>
+        ))}
+      </RadioGroup>
+    </SettingsGroup>
+  );
+}
+
+function LanguageField() {
+  const t = useTranslations("AppearanceSettings");
+  const selectId = useId();
+  const { locale, switchingTo, switchLanguage } = useLanguageChoice();
+  const switching = switchingTo !== null;
 
   return (
     <Field variant="settings">
@@ -124,11 +189,20 @@ function LanguageField() {
 }
 
 /** A small drawing of the site in a theme's own colors. System is half light, half dark */
-function ThemePreview({ theme }: { theme: Theme }) {
+function ThemePreview({
+  theme,
+  className,
+}: {
+  theme: Theme;
+  className?: string;
+}) {
   return (
     <div
       aria-hidden
-      className="relative aspect-4/3 overflow-hidden rounded-md border md:aspect-video"
+      className={cn(
+        "relative aspect-video overflow-hidden rounded-md border",
+        className,
+      )}
     >
       {theme !== "dark" && <PreviewPage className="light" />}
       {theme !== "light" && (

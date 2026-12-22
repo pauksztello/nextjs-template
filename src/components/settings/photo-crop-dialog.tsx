@@ -75,7 +75,11 @@ function PhotoCropper({ src, onSaved }: { src: string; onSaved: () => void }) {
   return (
     <>
       <ResponsiveDialogBody>
-        <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
+        {/* On mobile, dragging the photo down would swipe the sheet away. DOCS: https://base-ui.com/react/components/drawer.md */}
+        <div
+          data-base-ui-swipe-ignore
+          className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted"
+        >
           <Cropper
             image={src}
             crop={crop}

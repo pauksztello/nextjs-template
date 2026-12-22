@@ -4,6 +4,11 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { GoogleLogo } from "@/components/auth/google-logo";
 import { DisconnectGoogleDialog } from "@/components/settings/disconnect-google-dialog";
+import {
+  SettingsButtonRow,
+  SettingsGroup,
+  SettingsRow,
+} from "@/components/settings/settings-group";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +19,7 @@ import {
   FieldTitle,
 } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useRedirectError } from "@/hooks/use-redirect-error";
 import { authClient } from "@/lib/auth-client";
 
@@ -26,6 +32,46 @@ export function GoogleSignInMethod({
   email: string;
 }) {
   const t = useTranslations("SignInMethodsSettings");
+  const { connect, isPending, failed } = useConnectGoogle();
+  const description = connected
+    ? t("googleConnected")
+    : t("googleNotConnected");
+
+  if (useIsMobile()) {
+    return (
+      <SettingsGroup
+        footer={
+          <>
+            {description}
+            <div className="*:px-0! *:text-[0.8125rem]">
+              <ConnectError email={email} failed={failed} />
+            </div>
+          </>
+        }
+      >
+        {connected ? (
+          <>
+            <SettingsRow
+              media={<GoogleLogo className="size-5" />}
+              label="Google"
+              value={t("connected")}
+            />
+            <DisconnectGoogleDialog email={email} />
+          </>
+        ) : (
+          <SettingsButtonRow
+            media={<GoogleLogo className="size-5" />}
+            label="Google"
+            value={!isPending && t("connect")}
+            pending={isPending}
+            chevron={!isPending}
+            disabled={isPending}
+            onClick={connect}
+          />
+        )}
+      </SettingsGroup>
+    );
+  }
 
   return (
     <Field variant="settings">
@@ -37,22 +83,24 @@ export function GoogleSignInMethod({
         </FieldTitle>
         {/* Not the pull-up shadcn gives a description followed by an input: here the error follows it */}
         <FieldDescription className="nth-last-2:mt-0">
-          {connected ? t("googleConnected") : t("googleNotConnected")}
+          {description}
         </FieldDescription>
-        <ConnectError email={email} />
+        <ConnectError email={email} failed={failed} />
       </FieldContent>
       {connected ? (
         <DisconnectGoogleDialog email={email} />
       ) : (
-        <ConnectGoogleButton />
+        <Button variant="outline" disabled={isPending} onClick={connect}>
+          {isPending && <Spinner data-icon="inline-start" />}
+          {t("connect")}
+        </Button>
       )}
     </Field>
   );
 }
 
 /** Leaves for Google, which links the account and comes back to this page, settings open, with `?error=` if it failed */
-function ConnectGoogleButton() {
-  const t = useTranslations("SignInMethodsSettings");
+function useConnectGoogle() {
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -68,22 +116,14 @@ function ConnectGoogleButton() {
       if (error) setFailed(true);
     });
 
-  return (
-    // Full width in the drawer, like the other rows' buttons
-    <div className="flex flex-col gap-2 md:items-end">
-      <Button variant="outline" disabled={isPending} onClick={connect}>
-        {isPending && <Spinner data-icon="inline-start" />}
-        {t("connect")}
-      </Button>
-      {failed && <FieldError>{t("connectFailed")}</FieldError>}
-    </div>
-  );
+  return { connect, isPending, failed };
 }
 
-/** Why connecting failed, from the error Better Auth adds when sending the browser back */
-function ConnectError({ email }: { email: string }) {
+/** Why connecting failed: before leaving for Google (`failed`), or from the error Better Auth adds when sending the browser back */
+function ConnectError({ email, failed }: { email: string; failed: boolean }) {
   const t = useTranslations("SignInMethodsSettings");
   const error = useRedirectError();
+  if (failed) return <FieldError>{t("connectFailed")}</FieldError>;
   if (!error) return null;
 
   switch (error) {

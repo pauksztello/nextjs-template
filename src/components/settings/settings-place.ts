@@ -1,0 +1,103 @@
+"use client";
+
+import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
+import { createContext, use } from "react";
+
+/**
+ * Places in settings that `?settings=` can open: `account` is the list of all settings on mobile, and each other one a
+ * screen opened from it. On larger screens each opens the tab it's in. Steps inside them, like changing the email
+ * address, aren't here, so a refresh doesn't bring one back half-done
+ */
+const settingsPlaces = [
+  "account",
+  "profile",
+  "sign-in-methods",
+  "devices",
+  "appearance",
+  "language",
+  "privacy",
+] as const;
+export type SettingsPlace = (typeof settingsPlaces)[number];
+
+const settingsPlace = parseAsStringLiteral(settingsPlaces);
+const serialize = createSerializer({ settings: settingsPlace });
+
+/** The place in the URL. Null when settings are closed, as with any other value. Reads the URL, so render it inside `<Suspense>` */
+export const useSettingsPlace = () =>
+  useQueryState("settings", settingsPlace)[0];
+
+/** The place in the URL outside React, for event handlers */
+const currentPlace = () =>
+  settingsPlace.parse(
+    new URLSearchParams(window.location.search).get("settings") ?? "",
+  );
+
+/** The current URL with settings open at a place, or closed */
+const urlWith = (place: SettingsPlace | null) =>
+  serialize(window.location.href, { settings: place });
+
+/**
+ * The places under the current one in the history, as pushed here, null being the page itself. With it, closing goes
+ * back instead of leaving entries behind, and never off the site when settings opened from a link.
+ * Kept here, not in the entries' state, because Next rewrites that state after a Server Action refreshes the page
+ */
+let trail: (SettingsPlace | null)[] = [];
+
+/** While the browser goes back, which takes a moment: a second tap would go back twice */
+let goingBack = false;
+
+const goBack = (steps: number) => {
+  goingBack = true;
+  window.history.go(-steps);
+};
+
+// Next.js: useSearchParams follows the History API, without a server request
+
+/** Opens settings at a place, from an event handler, with a history entry of its own so Back closes it. Not a hook like nuqs' setter, so callers need no `<Suspense>` */
+export function openSettings(place: SettingsPlace) {
+  trail.push(currentPlace());
+  window.history.pushState(null, "", urlWith(place));
+}
+
+/** Moves to a place next to the current one, as tabs do, with no history entry */
+export function switchSettings(place: SettingsPlace) {
+  window.history.replaceState(null, "", urlWith(place));
+}
+
+/** Closes settings from any place in them */
+export function closeSettings() {
+  if (goingBack) return;
+  const page = trail.lastIndexOf(null);
+  if (page !== -1) return goBack(trail.length - page);
+  window.history.replaceState(null, "", urlWith(null));
+}
+
+/** From a screen on mobile to the list of all settings */
+function closeScreen() {
+  if (goingBack) return;
+  if (trail.at(-1) === "account") return goBack(1);
+  switchSettings("account");
+}
+
+/** Keeps up with the browser's Back and Forward. Call it on `popstate` */
+export function followHistory() {
+  goingBack = false;
+  const place = currentPlace();
+  // Fields save when they lose focus, which leaving their screen this way doesn't take from them
+  if (trail.length > 0 && document.activeElement instanceof HTMLElement)
+    document.activeElement.blur();
+  // Back is to one of the places under this one. After Forward, what's under it is unknown
+  trail = trail.slice(0, Math.max(trail.lastIndexOf(place), 0));
+}
+
+/** The place settings are open at, for the screens on mobile. Not from the URL: it stays while settings close, so a screen doesn't slide away inside the closing sheet */
+export const SettingsPlaceContext = createContext<SettingsPlace | null>(null);
+
+/** `open` and `onOpenChange` for the MobileSheet that's the screen of a place */
+export function useSettingsScreen(place: SettingsPlace) {
+  return {
+    open: use(SettingsPlaceContext) === place,
+    onOpenChange: (open: boolean) =>
+      open ? openSettings(place) : closeScreen(),
+  };
+}
