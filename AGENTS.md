@@ -24,6 +24,12 @@ There is no production database yet: only the local one from `compose.yaml`. Not
 
 The site isn't deployed and most of its features are still to come, so the code shows what's built so far, not what's planned. When a recommendation depends on whether a feature will exist (say, whether visitors can save or comment), ask the user, or give the answer for both cases. Build only what's asked for now.
 
+## Checks
+
+After changing code, run `bun lint` and `bun typecheck`. Done when both pass. `bun lint --write` sorts imports, formats and applies the safe fixes.
+
+Fix what a rule reports in the code. Where the rule is wrong about it, add a `biome-ignore` comment with the reason, and leave `biome.json` as it is.
+
 ## Agent skills
 
 ### Issue tracker
@@ -73,7 +79,7 @@ The app has its own Apple-like style, in two sizes: the iPhone's below `md`, and
 3. Bring the rest in line with Base UI: CSS transitions on `data-starting-style` / `data-ending-style` in place of `animate-in` / `animate-out` keyframes, Base UI's own data attributes and CSS variables in place of `data-[state=…]`, and the layout and iOS details the demos handle (viewport, backdrop sizing).
 4. Give it the app's look, with the table below and a finished neighbour (`button.tsx`, `switch.tsx`, `radio-group.tsx`, `dropdown-menu.tsx`).
 5. Keep `"use client"` only when the file itself needs the client: it calls a React or Base UI hook, or passes a function or class instance into a Base UI part. Base UI's parts already mark themselves as client. `useTranslations` alone doesn't count: next-intl runs it on the server too. See `node_modules/next/dist/docs/app/api-reference/directives/use-client.md`.
-6. Replace `HugeiconsIcon` from `@hugeicons/react` with `Icon` from `@/components/icon`, and drop `strokeWidth={2}`, its default. Biome's linter is off in `src/components/ui/`, so nothing catches this there.
+6. Replace `HugeiconsIcon` from `@hugeicons/react` with `Icon` from `@/components/icon`, and drop `strokeWidth={2}`, its default.
 
 | shadcn's                                                                      | Ours                                                                                                      |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |

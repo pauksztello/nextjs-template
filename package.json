@@ -8,7 +8,8 @@
     "ngrok": "bun --env-file=.env.local exec 'if [[ -n $NGROK_URL ]]; then ngrok http 3000 --url=$NGROK_URL; else echo Set NGROK_URL in .env.local; fi'",
     "build": "next build",
     "start": "next start -p 3000",
-    "lint": "biome check",
+    "lint": "biome check --error-on-warnings",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p src/test",
     "format": "biome format --write",
     "auth:generate": "JITI_FS_CACHE=false auth generate --config src/server/auth/index.ts --output src/server/db/auth-schema.ts --yes && biome check --write src/server/db/auth-schema.ts",
     "db:up": "docker compose up -d --wait && bun db:migrate && bun consent:migrate",
@@ -58,7 +59,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@c15t/cli": "^3.3.0",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/bun": "^1.5.0",

@@ -1,7 +1,7 @@
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
-import { cva, type VariantProps } from "class-variance-authority";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { Icon } from "@/components/icon";
 

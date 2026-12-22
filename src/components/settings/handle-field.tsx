@@ -119,14 +119,15 @@ export function HandleField({
   const explain = (reason: Reason) =>
     t(reason, { min: HANDLE_MIN_LENGTH, max: HANDLE_MAX_LENGTH });
   const reason = problem ?? refusal;
-  const message = reason
-    ? explain(reason)
-    : notSaved
-      ? t("handleNotSaved", {
-          handle: notSaved.handle,
-          reason: explain(notSaved.reason),
-        })
-      : undefined;
+  let message: string | undefined;
+  if (reason) {
+    message = explain(reason);
+  } else if (notSaved) {
+    message = t("handleNotSaved", {
+      handle: notSaved.handle,
+      reason: explain(notSaved.reason),
+    });
+  }
 
   return (
     <ListGroup footer={t("handleDescription")} error={message}>

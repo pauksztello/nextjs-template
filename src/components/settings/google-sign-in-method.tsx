@@ -36,17 +36,14 @@ export function GoogleSignInMethod({
   const t = useTranslations("SignInMethodsSettings");
   const { connect, isPending, failed } = useConnectGoogle();
   const redirectError = useRedirectError();
+  const error = failed
+    ? "connectFailed"
+    : redirectError && (connectErrors[redirectError] ?? "connectFailed");
 
   return (
     <ListGroup
       footer={connected ? t("googleConnected") : t("googleNotConnected")}
-      error={
-        failed
-          ? t("connectFailed")
-          : redirectError
-            ? t(connectErrors[redirectError] ?? "connectFailed", { email })
-            : undefined
-      }
+      error={error ? t(error, { email }) : undefined}
     >
       {connected ? (
         <>

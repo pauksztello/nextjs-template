@@ -29,8 +29,8 @@ export function useSwitchTheme() {
       !document.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      update();
-      recolorSafariBars();
+      void update();
+      void recolorSafariBars();
       return;
     }
     // The browser snapshots the old theme, then the CSS in globals.css reveals the new one.
@@ -42,11 +42,11 @@ export function useSwitchTheme() {
     // On window, so these run before the listeners on the document
     for (const type of pressEvents)
       window.addEventListener(type, ignorePressOnPage, true);
-    transition.finished.finally(() => {
+    void transition.finished.finally(() => {
       for (const type of pressEvents)
         window.removeEventListener(type, ignorePressOnPage, true);
       // Not sooner: Safari would look at the snapshot
-      recolorSafariBars();
+      void recolorSafariBars();
     });
   };
 

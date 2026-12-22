@@ -1,7 +1,6 @@
 "use client";
 
 import { useHydrated } from "@wrksz/themes/client";
-import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ListButtonRow, ListGroup, ListRow } from "@/components/list-group";
@@ -10,6 +9,7 @@ import {
   SignOutDeviceRow,
   SignOutRow,
 } from "@/components/settings/sign-out-rows";
+import { useRouter } from "@/i18n/navigation";
 import type { ListedSession } from "@/server/auth/sessions";
 
 /** The year, only when it isn't this one */

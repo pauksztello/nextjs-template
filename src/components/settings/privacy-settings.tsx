@@ -26,7 +26,7 @@ export function PrivacySettings() {
             checked={draft.values.measurement}
             onCheckedChange={(checked) => {
               draft.set("measurement", checked);
-              draft.save();
+              void draft.save();
             }}
           />
         </ListGroup>

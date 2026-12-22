@@ -1,0 +1,10 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+// `noJsxLiterals` covers text between tags. This covers the text people see or hear in attributes.
+// "Google" is a name, the same in every language
+JsxAttribute() as $attr where {
+  $attr <: r"(?s)(?:aria-label|aria-description|placeholder|title|alt|label|description|footer|header)=(?:\{\s*)?[\"'`][^\"'`]*\p{L}.*",
+  $attr <: not r"label=\"Google\"",
+  register_diagnostic(span=$attr, message="Translate this text with `useTranslations`, with keys in `en.json` and `pl.json`.")
+}

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -19,12 +19,25 @@
       "tailwindDirectives": true
     }
   },
+  "tailwind": {
+    "stylesheet": "./src/app/globals.css"
+  },
   "plugins": [
-    { "path": "./biome/class-name-cn.grit", "includes": ["src/**/*.tsx"] },
-    { "path": "./biome/page-export.grit", "includes": ["src/app/**/page.tsx"] },
+    {
+      "path": "./biome/class-name-cn.grit",
+      "includes": ["src/**/*.tsx"]
+    },
+    {
+      "path": "./biome/page-export.grit",
+      "includes": ["src/app/**/page.tsx"]
+    },
     {
       "path": "./biome/layout-export.grit",
       "includes": ["src/app/**/layout.tsx"]
+    },
+    {
+      "path": "./biome/translated-attribute.grit",
+      "includes": ["src/**/*.tsx"]
     }
   ],
   "linter": {
@@ -38,7 +51,21 @@
                 "allowImportNames": ["*"],
                 "message": "Import zod as a namespace: `import * as z from \"zod\"`."
               },
-              "@hugeicons/react": "Use `Icon` from `@/components/icon`, which sets the project's stroke width."
+              "@hugeicons/react": "Use `Icon` from `@/components/icon`, which sets the project's stroke width.",
+              "react": {
+                "importNames": ["useMemo", "useCallback", "memo", "forwardRef"],
+                "message": "React Compiler memoizes by itself, and `ref` is a normal prop."
+              },
+              "next/link": "Import it from `@/i18n/navigation`, which keeps the current language.",
+              "next/navigation": {
+                "importNames": [
+                  "useRouter",
+                  "usePathname",
+                  "redirect",
+                  "permanentRedirect"
+                ],
+                "message": "Import it from `@/i18n/navigation`, which keeps the current language."
+              }
             },
             "patterns": [
               {
@@ -51,6 +78,84 @@
               }
             ]
           }
+        },
+        "noEnum": "error",
+        "noJsxLiterals": {
+          "level": "error",
+          "options": {
+            "allowedStrings": ["Cathoclesia"]
+          }
+        },
+        "noNestedTernary": "error",
+        "noParameterAssign": "error",
+        "noUselessElse": "error",
+        "useCollapsedElseIf": "error",
+        "useCollapsedIf": "error",
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": {
+            "style": "type"
+          }
+        },
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": ["kebab-case"]
+          }
+        }
+      },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "error",
+        "noForEach": "error",
+        "noUselessCatchBinding": "error",
+        "noUselessReturn": "error",
+        "noUselessUndefined": "error",
+        "useMaxParams": "error"
+      },
+      "correctness": {
+        "noNestedComponentDefinitions": "error",
+        "noUndeclaredDependencies": "error"
+      },
+      "performance": {
+        "noBarrelFile": "error",
+        "noReExportAll": "error"
+      },
+      "suspicious": {
+        "noDeprecatedImports": "error",
+        "noImportCycles": "error",
+        "noUnnecessaryConditions": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "noTailwindConflictingClasses": "error",
+        "noTailwindRestrictedClasses": {
+          "level": "error",
+          "options": {
+            "classes": {
+              "bg-card": "This color does not exist here. Use `bg-popover`.",
+              "bg-muted": "This color does not exist here. Use `bg-foreground/8`.",
+              "bg-secondary": "This color does not exist here. Use `bg-foreground/8`.",
+              "text-card-foreground": "This color does not exist here. Use nothing, or `text-foreground`.",
+              "text-secondary-foreground": "This color does not exist here. Use nothing, or `text-foreground`.",
+              "text-accent-foreground": "This color does not exist here. Use nothing, or `text-foreground`.",
+              "rounded-xl": "Use the corners in docs/style-guide.md.",
+              "border-ring": "Use `ring-2 ring-ring`.",
+              "ring-3": "Use `ring-2 ring-ring`.",
+              "cursor-not-allowed": "Remove it: a disabled control has only `opacity-50`.",
+              "animate-in": "Use a CSS transition on `data-starting-style` and `data-ending-style`.",
+              "animate-out": "Use a CSS transition on `data-starting-style` and `data-ending-style`."
+            },
+            "variants": {
+              "motion-reduce": "Remove it: one rule in globals.css handles reduced motion.",
+              "motion-safe": "Remove it: one rule in globals.css handles reduced motion.",
+              "data-[state=open]": "Use Base UI's own data attributes, such as `data-open`.",
+              "data-[state=closed]": "Use Base UI's own data attributes, such as `data-open`.",
+              "data-[state=checked]": "Use Base UI's own data attributes, such as `data-open`.",
+              "data-[state=unchecked]": "Use Base UI's own data attributes, such as `data-open`.",
+              "data-[state=active]": "Use Base UI's own data attributes, such as `data-open`."
+            }
+          }
         }
       }
     }
@@ -58,16 +163,33 @@
   "overrides": [
     {
       "includes": ["public/**/*.svg"],
-      "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noSvgWithoutTitle": "off"
+          }
+        }
+      }
     },
     {
       "includes": ["src/components/icon.tsx"],
-      "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
     },
     {
-      "includes": ["src/components/ui/**"],
-      "linter": { "enabled": false },
-      "assist": { "enabled": false }
+      "includes": ["src/components/**", "src/hooks/**", "src/lib/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "error"
+          }
+        }
+      }
     }
   ],
   "assist": {

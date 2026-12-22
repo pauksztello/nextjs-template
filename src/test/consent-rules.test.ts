@@ -43,7 +43,7 @@ for (const [country, region, rule] of [
 ] as const) {
   test(`a visitor from ${place(country, region)} gets ${rule}, and can turn Measurement off`, async () => {
     const kernel = await visitorFrom(country, region);
-    expect(kernel.getSnapshot().policyRule?.id).toBe(rule);
+    expect(kernel.getSnapshot().policyRule.id).toBe(rule);
 
     // What the Privacy tab does: src/components/settings/privacy-settings.tsx
     const draft = createPreferenceDraft(kernel);

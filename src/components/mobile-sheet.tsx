@@ -215,7 +215,7 @@ function Screen({
     }
     let reopened = false;
     // None with reduced motion, so it's gone at once
-    Promise.allSettled(
+    void Promise.allSettled(
       screen.getAnimations().map((animation) => animation.finished),
     ).then(() => !reopened && finishClosing());
     return () => {

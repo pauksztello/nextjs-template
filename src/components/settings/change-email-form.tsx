@@ -56,6 +56,7 @@ export function ChangeEmailForm({ current, google, onDone }: Props) {
   const codeText = useTranslations("EmailCode");
 
   const [state, formAction, isPending] = useActionState<State, FormData>(
+    // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: the steps read in order, and share their state
     async (state, formData) => {
       const code = String(formData.get("code"));
       try {

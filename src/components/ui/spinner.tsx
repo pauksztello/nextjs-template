@@ -1,10 +1,13 @@
 import { Loading03Icon } from "@hugeicons/core-free-icons";
-import type { HugeiconsIconProps } from "@hugeicons/react";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
 import { Icon } from "@/components/icon";
 
-function Spinner({ className, ...props }: Omit<HugeiconsIconProps, "icon">) {
+function Spinner({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Icon>, "icon">) {
   const t = useTranslations("Spinner");
 
   return (

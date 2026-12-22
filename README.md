@@ -77,7 +77,8 @@ Their data lives in `.data/`, which git ignores. The local setup doesn't use Neo
 | `bun run build`       | Build for production                                                                |
 | `bun start`           | Serve the production build                                                          |
 | `bun run test`        | Run the tests against the local databases. Not `bun test`, which skips `.env.local` |
-| `bun lint`            | Check the code with Biome                                                           |
+| `bun lint`            | Check the code with Biome. Warnings fail too                                        |
+| `bun typecheck`       | Check the types of the app and the tests                                            |
 | `bun format`          | Format the code                                                                     |
 | `bun db:generate`     | Create a migration after changing the database schema                               |
 | `bun db:migrate`      | Apply migrations                                                                    |
