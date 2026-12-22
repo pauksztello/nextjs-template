@@ -165,7 +165,12 @@
     "changeEmailNew": "New email address",
     "emailSame": "That's already your email address.",
     "emailInvalid": "Enter a valid email address.",
-    "save": "Save"
+    "save": "Save",
+    "required": "Required",
+    "optional": "Optional",
+    "removeAvatarTitle": "Remove your avatar?",
+    "removeAvatarDescription": "Your initials will show instead.",
+    "remove": "Remove"
   },
   "SignInMethodsSettings": {
     "title": "Sign-in methods",
@@ -185,7 +190,8 @@
     "disconnectDescription": "You'll sign in with a code sent to {email}.",
     "codeSent": "Confirm it's you: enter the code we sent to {email}.",
     "sendCode": "Email me a code",
-    "disconnected": "Google disconnected"
+    "disconnected": "Google disconnected",
+    "disconnectScreenTitle": "Disconnect Google"
   },
   "SessionsSettings": {
     "title": "Where you're signed in",
@@ -209,7 +215,8 @@
       "signedIn": "Signed in",
       "lastActive": "Last active",
       "actions": "Actions"
-    }
+    },
+    "signOutDeviceTitle": "Sign out of {device}?"
   },
   "SignedOutSettings": {
     "title": "You're not signed in",
@@ -228,7 +235,8 @@
     "intro": "Choose which cookies this site may use. You can change this at any time. Read more in our <policy>privacy policy</policy>.",
     "necessary": {
       "title": "Necessary",
-      "description": "Keep the site working, such as signing in and saving your cookie choices. Always on."
+      "description": "Keep the site working, such as signing in and saving your cookie choices.",
+      "alwaysOn": "Always on"
     },
     "measurement": {
       "title": "Measurement",
@@ -243,5 +251,8 @@
   },
   "Toast": {
     "close": "Close"
+  },
+  "SettingsGroup": {
+    "clear": "Clear text"
   }
 }

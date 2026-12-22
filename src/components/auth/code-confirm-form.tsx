@@ -19,6 +19,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { type CodeError, nextResendAt } from "@/lib/email-code";
 
 type State = {
@@ -62,6 +63,7 @@ export function CodeConfirmForm({
 }: Props) {
   const t = useTranslations("EmailCode");
   const inputId = useId();
+  const isMobile = useIsMobile();
   // Its own transition, so only its button shows the spinner
   const [isSendingNewCode, startSendingNewCode] = useTransition();
 
@@ -87,6 +89,16 @@ export function CodeConfirmForm({
     { codeSent: false },
   );
 
+  // On mobile under the main button, which follows the code there
+  const newCodeButton = state.codeSent && (
+    <NewCodeButton
+      resendAt={state.resendAt}
+      sending={isSendingNewCode}
+      disabled={isPending}
+      formAction={(formData) => startSendingNewCode(() => formAction(formData))}
+    />
+  );
+
   return (
     // Lays out its body and footer as the dialog's own
     <form action={formAction} className="contents">
@@ -104,14 +116,7 @@ export function CodeConfirmForm({
                   readOnly={isPending}
                 />
               </Field>
-              <NewCodeButton
-                resendAt={state.resendAt}
-                sending={isSendingNewCode}
-                disabled={isPending}
-                formAction={(formData) =>
-                  startSendingNewCode(() => formAction(formData))
-                }
-              />
+              {!isMobile && newCodeButton}
             </>
           )}
           <FieldError>{state.error && t(state.error)}</FieldError>
@@ -128,6 +133,7 @@ export function CodeConfirmForm({
           )}
           {state.codeSent ? confirmLabel : submitLabel}
         </Button>
+        {isMobile && newCodeButton}
       </ResponsiveDialogFooter>
     </form>
   );

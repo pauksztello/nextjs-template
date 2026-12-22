@@ -3,6 +3,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 /** Better Auth's emailOTP default, which src/server/auth/index.ts keeps */
 const CODE_LENGTH = 6;
@@ -21,6 +22,8 @@ export function CodeInput({
   /** While the form submits, so a paste can't submit it again. Unlike `disabled`, keeps the focus */
   readOnly?: boolean;
 }) {
+  const isMobile = useIsMobile();
+
   return (
     <InputOTP
       id={id}
@@ -37,8 +40,8 @@ export function CodeInput({
             key={index}
             index={index}
             aria-invalid={invalid || undefined}
-            // It appears once a code is sent, so typing it can start right away
-            autoFocus={index === 0}
+            // It appears once a code is sent, so typing it can start right away. On mobile the keyboard waits for a tap
+            autoFocus={index === 0 && !isMobile}
           />
         ))}
       </InputOTPGroup>

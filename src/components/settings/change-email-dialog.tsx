@@ -12,6 +12,10 @@ import {
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
 } from "@/components/responsive-dialog";
+import {
+  SettingsGroup,
+  SettingsInputRow,
+} from "@/components/settings/settings-group";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -21,6 +25,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { emailAddress } from "@/lib/email-address";
 import { type CodeError, nextResendAt } from "@/lib/email-code";
 import {
@@ -76,6 +81,7 @@ export function ChangeEmailDialog({
   const t = useTranslations("ProfileSettings");
   const codeText = useTranslations("EmailCode");
   const inputId = useId();
+  const isMobile = useIsMobile();
   const [isSendingNewCode, startSendingNewCode] = useTransition();
 
   const [state, formAction, isPending] = useActionState<State, FormData>(
@@ -83,10 +89,11 @@ export function ChangeEmailDialog({
       const code = String(formData.get("code"));
       try {
         if (state.step === "address") {
-          const parsed = emailAddress.safeParse(
-            String(formData.get("email")).trim().toLowerCase(),
-          );
-          if (!parsed.success) return { ...state, error: "invalid" };
+          const typed = String(formData.get("email")).trim().toLowerCase();
+          const parsed = emailAddress.safeParse(typed);
+          // Kept in the field, to fix a typo in it
+          if (!parsed.success)
+            return { ...state, pendingEmail: typed, error: "invalid" };
           const pendingEmail = parsed.data;
           if (pendingEmail === current)
             return { ...state, pendingEmail, error: "same" };
@@ -137,6 +144,31 @@ export function ChangeEmailDialog({
       ? t(addressErrors[error as AddressError])
       : codeText(error as CodeError));
 
+  const input = {
+    id: inputId,
+    name: "email",
+    type: "email",
+    required: true,
+    defaultValue: state.pendingEmail,
+    "aria-invalid": !!error,
+    readOnly: isPending,
+    autoComplete: "email",
+    spellCheck: false,
+    // On mobile the keyboard would come up while the screen slides in
+    autoFocus: !isMobile,
+  };
+
+  // Only for the current address: a new code for the pending one needs a new one from the current first.
+  // On mobile under the main button, which follows the code there
+  const newCodeButton = step === "currentCode" && (
+    <NewCodeButton
+      resendAt={state.resendAt}
+      sending={isSendingNewCode}
+      disabled={isPending}
+      formAction={(formData) => startSendingNewCode(() => formAction(formData))}
+    />
+  );
+
   return (
     <ResponsiveDialog
       title={t("changeEmailTitle")}
@@ -146,21 +178,25 @@ export function ChangeEmailDialog({
       {/* Lays out its body and footer as the dialog's own. A new step is a new form, with an empty code field */}
       <form key={step} action={formAction} className="contents">
         <ResponsiveDialogBody>
-          {step === "address" ? (
+          {step === "address" && isMobile ? (
+            <SettingsGroup
+              footer={
+                error ? (
+                  <FieldError>{errorText}</FieldError>
+                ) : (
+                  <>
+                    <p>{t("changeEmailStart", { current })}</p>
+                    {google && <p>{t("changeEmailGoogle")}</p>}
+                  </>
+                )
+              }
+            >
+              <SettingsInputRow placeholder={t("changeEmailNew")} {...input} />
+            </SettingsGroup>
+          ) : step === "address" ? (
             <Field>
               <FieldLabel htmlFor={inputId}>{t("changeEmailNew")}</FieldLabel>
-              <Input
-                id={inputId}
-                name="email"
-                type="email"
-                required
-                defaultValue={state.pendingEmail}
-                aria-invalid={!!error}
-                readOnly={isPending}
-                autoComplete="email"
-                spellCheck={false}
-                autoFocus
-              />
+              <Input {...input} />
               <FieldDescription>
                 {t("changeEmailStart", { current })}
               </FieldDescription>
@@ -187,18 +223,10 @@ export function ChangeEmailDialog({
               </Field>
             </>
           )}
-          {/* Only for the current address: a new code for the pending one needs a new one from the current first */}
-          {step === "currentCode" && (
-            <NewCodeButton
-              resendAt={state.resendAt}
-              sending={isSendingNewCode}
-              disabled={isPending}
-              formAction={(formData) =>
-                startSendingNewCode(() => formAction(formData))
-              }
-            />
+          {!isMobile && newCodeButton}
+          {!(step === "address" && isMobile) && (
+            <FieldError>{errorText}</FieldError>
           )}
-          <FieldError>{errorText}</FieldError>
         </ResponsiveDialogBody>
         <ResponsiveDialogFooter>
           <Button type="submit" disabled={isPending}>
@@ -213,6 +241,7 @@ export function ChangeEmailDialog({
               }[step]
             }
           </Button>
+          {isMobile && newCodeButton}
         </ResponsiveDialogFooter>
       </form>
     </ResponsiveDialog>

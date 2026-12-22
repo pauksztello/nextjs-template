@@ -1,6 +1,5 @@
 "use client";
 
-import { Logout03Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { SettingsButtonRow } from "@/components/settings/settings-group";
 import { SignOutConfirmDialog } from "@/components/settings/sign-out-confirm-dialog";
@@ -15,13 +14,7 @@ export function SignOutRow() {
       title={t("signOutCurrentTitle")}
       description={t("signOutCurrentDescription")}
       onConfirm={signOut}
-      trigger={
-        <SettingsButtonRow
-          icon={Logout03Icon}
-          tile="bg-zinc-500"
-          label={t("signOut")}
-        />
-      }
+      trigger={<SettingsButtonRow label={t("signOut")} destructive />}
     />
   );
 }

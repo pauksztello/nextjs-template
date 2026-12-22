@@ -61,18 +61,25 @@ export function PrivacySettings() {
       <div className="flex flex-col gap-7">
         {shown.map((category) => (
           <SettingsGroup key={category} footer={t(`${category}.description`)}>
-            <SettingsRow
-              label={
-                <label htmlFor={`${id}-${category}`}>
-                  {t(`${category}.title`)}
-                </label>
-              }
-            >
-              <span className="ml-auto flex">{switchFor(category)}</span>
-            </SettingsRow>
+            {category === "necessary" ? (
+              <SettingsRow
+                label={t("necessary.title")}
+                value={t("necessary.alwaysOn")}
+              />
+            ) : (
+              <SettingsRow
+                label={
+                  <label htmlFor={`${id}-${category}`}>
+                    {t(`${category}.title`)}
+                  </label>
+                }
+              >
+                <span className="ml-auto flex">{switchFor(category)}</span>
+              </SettingsRow>
+            )}
           </SettingsGroup>
         ))}
-        <p className="px-4 text-[0.8125rem] text-muted-foreground leading-snug [&_a]:underline [&_a]:underline-offset-4">
+        <p className="px-(--inset) text-[0.8125rem] text-muted-foreground leading-snug [&_a]:underline [&_a]:underline-offset-4">
           {intro}
         </p>
       </div>
@@ -93,6 +100,7 @@ export function PrivacySettings() {
               </FieldLabel>
               <FieldDescription>
                 {t(`${category}.description`)}
+                {category === "necessary" && ` ${t("necessary.alwaysOn")}.`}
               </FieldDescription>
             </FieldContent>
             {switchFor(category)}

@@ -2,7 +2,6 @@
 
 import { Key01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { Icon } from "@/components/icon";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { GoogleSignInMethod } from "@/components/settings/google-sign-in-method";
 import {
@@ -55,7 +54,8 @@ export function SignInMethodsSettings({
         <div className="flex flex-col gap-7">
           <SettingsGroup footer={t("emailCodeDescription")}>
             <SettingsRow
-              media={<Icon icon={Mail01Icon} className="size-5" />}
+              icon={Mail01Icon}
+              tile="bg-blue-600"
               label={t("emailCode")}
               value={t("alwaysOn")}
             />

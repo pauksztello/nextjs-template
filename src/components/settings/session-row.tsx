@@ -24,6 +24,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSuccessToast } from "@/hooks/use-success-toast";
 import { endSession, signOut } from "@/server/auth/actions";
 import type { ListedSession } from "@/server/auth/sessions";
 
@@ -82,33 +83,25 @@ export function SessionRow({ session }: { session: ListedSession }) {
     [session.city, country].filter(Boolean).join(", ") || t("unknownLocation");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  // Another session signs out at once; this one asks first, then signs out like the account menu
+  const successToast = useSuccessToast();
+
+  const endThisSession = async () => {
+    const { ok } = await endSession(session.id).catch(() => ({ ok: false }));
+    if (ok) successToast(t("signedOut", { device }));
+    else toast.add({ title: t("signOutFailed"), type: "error" });
+  };
+  // Another session signs out at once; this one asks first, then signs out like the account menu. On mobile, both ask
   const signOutSession = () => {
     if (session.current) return setConfirmOpen(true);
-    startTransition(async () => {
-      const { ok } = await endSession(session.id).catch(() => ({ ok: false }));
-      toast.add(
-        ok
-          ? { title: t("signedOut", { device }), type: "success" }
-          : { title: t("signOutFailed"), type: "error" },
-      );
-    });
+    startTransition(endThisSession);
   };
 
   // Empty until hydrated: the server doesn't know the browser's time zone
   const signedIn = inBrowser && momentOf(session.signedIn, locale);
   const lastActive = inBrowser && dayOf(session.lastActive, locale);
-  const confirmDialog = session.current && (
-    <SignOutConfirmDialog
-      title={t("signOutCurrentTitle")}
-      description={t("signOutCurrentDescription")}
-      onConfirm={signOut}
-      open={confirmOpen}
-      onOpenChange={setConfirmOpen}
-    />
-  );
 
   if (useIsMobile()) {
+    const signOutRow = <SettingsButtonRow label={t("signOut")} destructive />;
     return (
       <MobileSheet
         title={device}
@@ -128,14 +121,20 @@ export function SessionRow({ session }: { session: ListedSession }) {
             <SettingsRow label={t("columns.lastActive")} value={lastActive} />
           </SettingsGroup>
           <SettingsGroup>
-            <SettingsButtonRow
-              label={t("signOut")}
-              destructive
-              pending={isPending}
-              disabled={isPending}
-              onClick={signOutSession}
-            />
-            {confirmDialog}
+            {session.current ? (
+              <SignOutConfirmDialog
+                title={t("signOutCurrentTitle")}
+                description={t("signOutCurrentDescription")}
+                onConfirm={signOut}
+                trigger={signOutRow}
+              />
+            ) : (
+              <SignOutConfirmDialog
+                title={t("signOutDeviceTitle", { device })}
+                onConfirm={endThisSession}
+                trigger={signOutRow}
+              />
+            )}
           </SettingsGroup>
         </div>
       </MobileSheet>
@@ -171,7 +170,15 @@ export function SessionRow({ session }: { session: ListedSession }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {confirmDialog}
+        {session.current && (
+          <SignOutConfirmDialog
+            title={t("signOutCurrentTitle")}
+            description={t("signOutCurrentDescription")}
+            onConfirm={signOut}
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+          />
+        )}
       </TableCell>
     </TableRow>
   );

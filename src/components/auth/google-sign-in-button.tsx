@@ -46,6 +46,8 @@ export function GoogleSignInButton({
         type="button"
         variant="outline"
         disabled={disabled || isPending}
+        // Like the groups on a mobile sheet, which its own grey would blend into
+        className="in-data-[slot=drawer-content]:border-transparent! in-data-[slot=drawer-content]:bg-popover!"
         onClick={signIn}
       >
         {isPending ? (

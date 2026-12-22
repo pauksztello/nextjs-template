@@ -165,7 +165,12 @@
     "changeEmailNew": "Nowy adres e-mail",
     "emailSame": "To już jest Twój adres e-mail.",
     "emailInvalid": "Wpisz poprawny adres e-mail.",
-    "save": "Zapisz"
+    "save": "Zapisz",
+    "required": "Wymagane",
+    "optional": "Opcjonalnie",
+    "removeAvatarTitle": "Usunąć awatar?",
+    "removeAvatarDescription": "Zamiast niego pokażą się Twoje inicjały.",
+    "remove": "Usuń"
   },
   "SignInMethodsSettings": {
     "title": "Metody logowania",
@@ -185,7 +190,8 @@
     "disconnectDescription": "Będziesz logować się kodem wysyłanym na {email}.",
     "codeSent": "Potwierdź, że to Ty: wpisz kod wysłany na {email}.",
     "sendCode": "Wyślij mi kod",
-    "disconnected": "Odłączono Google"
+    "disconnected": "Odłączono Google",
+    "disconnectScreenTitle": "Odłącz Google"
   },
   "SessionsSettings": {
     "title": "Zalogowane urządzenia",
@@ -209,7 +215,8 @@
       "signedIn": "Zalogowano",
       "lastActive": "Ostatnia aktywność",
       "actions": "Akcje"
-    }
+    },
+    "signOutDeviceTitle": "Wylogować z urządzenia {device}?"
   },
   "SignedOutSettings": {
     "title": "Nie zalogowano",
@@ -228,7 +235,8 @@
     "intro": "Wybierz, z jakich plików cookie może korzystać ta strona. Możesz to zmienić w każdej chwili. Więcej przeczytasz w naszej <policy>polityce prywatności</policy>.",
     "necessary": {
       "title": "Niezbędne",
-      "description": "Zapewniają działanie strony, na przykład logowanie i zapisanie Twoich wyborów dotyczących plików cookie. Zawsze włączone."
+      "description": "Zapewniają działanie strony, na przykład logowanie i zapisanie Twoich wyborów dotyczących plików cookie.",
+      "alwaysOn": "Zawsze włączone"
     },
     "measurement": {
       "title": "Statystyki",
@@ -243,5 +251,8 @@
   },
   "Toast": {
     "close": "Zamknij"
+  },
+  "SettingsGroup": {
+    "clear": "Wyczyść tekst"
   }
 }

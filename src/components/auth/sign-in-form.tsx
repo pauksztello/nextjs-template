@@ -8,6 +8,11 @@ import {
   NEW_CODE_INTENT,
   NewCodeButton,
 } from "@/components/auth/new-code-button";
+import { useInMobileSheet } from "@/components/mobile-sheet";
+import {
+  SettingsGroup,
+  SettingsInputRow,
+} from "@/components/settings/settings-group";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -53,6 +58,7 @@ export function SignInForm({
   const tCode = useTranslations("EmailCode");
   const locale = useLocale();
   const inputId = useId();
+  const inSheet = useInMobileSheet();
   // Its own transition, so only its button shows the spinner
   const [isSendingNewCode, startSendingNewCode] = useTransition();
 
@@ -99,6 +105,15 @@ export function SignInForm({
     },
     { email: "", codeSent: false },
   );
+
+  const input = {
+    id: inputId,
+    name: "email",
+    type: "email",
+    required: true,
+    autoComplete: "email",
+    defaultValue: state.email,
+  };
 
   return (
     // React clears the fields after each submit, so the email comes back from `state`
@@ -149,18 +164,19 @@ export function SignInForm({
                 <FieldSeparator>{t("or")}</FieldSeparator>
               </>
             )}
-            <FieldDescription>{t("description")}</FieldDescription>
-            <Field>
-              <FieldLabel htmlFor={inputId}>{t("email")}</FieldLabel>
-              <Input
-                id={inputId}
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                defaultValue={state.email}
-              />
-            </Field>
+            {inSheet ? (
+              <SettingsGroup footer={t("description")}>
+                <SettingsInputRow placeholder={t("email")} {...input} />
+              </SettingsGroup>
+            ) : (
+              <>
+                <FieldDescription>{t("description")}</FieldDescription>
+                <Field>
+                  <FieldLabel htmlFor={inputId}>{t("email")}</FieldLabel>
+                  <Input {...input} />
+                </Field>
+              </>
+            )}
             <Button type="submit" disabled={isPending}>
               {isPending && <Spinner data-icon="inline-start" />}
               {t("sendCode")}

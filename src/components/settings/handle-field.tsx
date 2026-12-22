@@ -23,6 +23,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSuccessToast } from "@/hooks/use-success-toast";
 import {
   HANDLE_MAX_LENGTH,
   HANDLE_MIN_LENGTH,
@@ -78,6 +79,7 @@ export function HandleField({
     handle: string;
     reason: Reason;
   } | null>(null);
+  const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
   const problem = changed ? problemWith(value) : null;
@@ -127,7 +129,7 @@ export function HandleField({
       }
       // The action already rendered the page again
       setSaved(value);
-      toast.add({ title: t("handleUpdated"), type: "success" });
+      successToast(t("handleUpdated"));
     });
   };
 
@@ -165,17 +167,12 @@ export function HandleField({
     return (
       <SettingsGroup
         footer={
-          message ? (
-            <FieldError className="px-0! text-[0.8125rem]">
-              {message}
-            </FieldError>
-          ) : (
-            t("handleDescription")
-          )
+          message ? <FieldError>{message}</FieldError> : t("handleDescription")
         }
       >
         <SettingsInputRow
           label={t("handle")}
+          placeholder={t("required")}
           prefix="@"
           suffix={(checking || pending) && <Spinner />}
           autoCapitalize="none"

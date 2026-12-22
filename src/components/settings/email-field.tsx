@@ -11,8 +11,8 @@ import {
   FieldDescription,
   FieldTitle,
 } from "@/components/ui/field";
-import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSuccessToast } from "@/hooks/use-success-toast";
 
 /** The email address row: the address under its label, and a Change button that opens the dialog asking for the new one */
 export function EmailField({
@@ -24,6 +24,7 @@ export function EmailField({
   google: boolean;
 }) {
   const t = useTranslations("ProfileSettings");
+  const successToast = useSuccessToast();
   const [email, setEmail] = useState(initialValue);
   const [open, setOpen] = useState(false);
   // A new dialog each time it opens, so it starts over
@@ -44,7 +45,7 @@ export function EmailField({
       onDone={(newEmail) => {
         setEmail(newEmail);
         setOpen(false);
-        toast.add({ title: t("emailUpdated"), type: "success" });
+        successToast(t("emailUpdated"));
       }}
     />
   );

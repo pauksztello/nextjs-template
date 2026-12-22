@@ -8,6 +8,7 @@ import { Field, FieldContent, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSuccessToast } from "@/hooks/use-success-toast";
 import { updateProfile } from "@/server/auth/actions";
 
 // Better Auth's `name` holds the first name, and it requires one, so emptying it puts the saved one back
@@ -43,6 +44,7 @@ export function NameField({
   const { label, updated, autoComplete, required } = fields[field];
   const { saved, setSaved, value, setValue, onKeyDown } =
     useSavedValue(initialValue);
+  const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
   const save = () => {
@@ -67,10 +69,7 @@ export function NameField({
       // The action already rendered the page again, so places like the account menu show the new name
       setSaved(next);
       setValue(next);
-      toast.add({
-        title: t(next ? updated : "lastNameRemoved"),
-        type: "success",
-      });
+      successToast(t(next ? updated : "lastNameRemoved"));
     });
   };
 
@@ -85,7 +84,15 @@ export function NameField({
     autoComplete,
   };
 
-  if (useIsMobile()) return <SettingsInputRow label={t(label)} {...input} />;
+  if (useIsMobile()) {
+    return (
+      <SettingsInputRow
+        label={t(label)}
+        placeholder={t(required ? "required" : "optional")}
+        {...input}
+      />
+    );
+  }
 
   return (
     <Field variant="settings">

@@ -14,19 +14,15 @@ import { deleteAccountWithCode, sendDeletionCode } from "@/server/auth/actions";
 /** The Delete account button, or a row on mobile, opening a dialog that confirms it with a code sent to `email` */
 export function DeleteAccountDialog({ email }: { email: string }) {
   const t = useTranslations("DeleteAccountSettings");
+  const isMobile = useIsMobile();
 
   return (
     <ResponsiveDialog
-      title={t("dialogTitle")}
+      title={t(isMobile ? "title" : "dialogTitle")}
       description={t("dialogDescription")}
       trigger={
-        useIsMobile() ? (
-          <SettingsButtonRow
-            icon={Delete02Icon}
-            tile="bg-red-600"
-            label={t("title")}
-            destructive
-          />
+        isMobile ? (
+          <SettingsButtonRow label={t("title")} destructive />
         ) : (
           <Button variant="destructive">
             <Icon icon={Delete02Icon} data-icon="inline-start" />

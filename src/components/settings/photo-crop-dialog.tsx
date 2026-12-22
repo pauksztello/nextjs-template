@@ -6,12 +6,11 @@ import Cropper, { type Area } from "react-easy-crop";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
-  ResponsiveDialogFooter,
+  ResponsiveDialogSave,
 } from "@/components/responsive-dialog";
-import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { useSuccessToast } from "@/hooks/use-success-toast";
 import { PHOTO_SIZE } from "@/lib/photo";
 import { uploadPhoto } from "@/server/auth/actions";
 
@@ -49,6 +48,7 @@ async function cropPhoto(src: string, area: Area) {
 /** The cropper, zoom and Save. Inside the dialog, so each photo starts centred */
 function PhotoCropper({ src, onSaved }: { src: string; onSaved: () => void }) {
   const t = useTranslations("ProfileSettings");
+  const successToast = useSuccessToast();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Area>();
@@ -68,7 +68,7 @@ function PhotoCropper({ src, onSaved }: { src: string; onSaved: () => void }) {
         toast.add({ title: t("saveError"), type: "error" });
         return;
       }
-      toast.add({ title: t("photoUpdated"), type: "success" });
+      successToast(t("photoUpdated"));
       onSaved();
     });
 
@@ -104,12 +104,12 @@ function PhotoCropper({ src, onSaved }: { src: string; onSaved: () => void }) {
           onValueChange={setZoom}
         />
       </ResponsiveDialogBody>
-      <ResponsiveDialogFooter>
-        <Button type="button" onClick={save} disabled={isSaving || !area}>
-          {isSaving && <Spinner data-icon="inline-start" />}
-          {t("save")}
-        </Button>
-      </ResponsiveDialogFooter>
+      <ResponsiveDialogSave
+        label={t("save")}
+        pending={isSaving}
+        disabled={!area}
+        onClick={save}
+      />
     </>
   );
 }
@@ -119,12 +119,15 @@ export function PhotoCropDialog({
   src,
   open,
   onOpenChange,
+  onSaved,
   onClosed,
 }: {
   /** The chosen file, as an object URL */
   src: string | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Closes it too */
+  onSaved: () => void;
   /** Once the closing animation ends, so `src` can go */
   onClosed: () => void;
 }) {
@@ -138,7 +141,7 @@ export function PhotoCropDialog({
       onOpenChange={onOpenChange}
       onOpenChangeComplete={(open) => !open && onClosed()}
     >
-      {src && <PhotoCropper src={src} onSaved={() => onOpenChange(false)} />}
+      {src && <PhotoCropper src={src} onSaved={onSaved} />}
     </ResponsiveDialog>
   );
 }

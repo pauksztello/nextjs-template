@@ -23,6 +23,13 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useRedirectError } from "@/hooks/use-redirect-error";
 import { authClient } from "@/lib/auth-client";
 
+/** The logo at the size of the other rows' icons */
+const googleTile = (
+  <span className="flex size-7.5 shrink-0 items-center justify-center rounded-lg border bg-white">
+    <GoogleLogo className="size-4.5" />
+  </span>
+);
+
 /** The Google row of Sign-in methods: Connect, which leaves for Google and comes back here, or Disconnect */
 export function GoogleSignInMethod({
   connected,
@@ -43,16 +50,14 @@ export function GoogleSignInMethod({
         footer={
           <>
             {description}
-            <div className="*:px-0! *:text-[0.8125rem]">
-              <ConnectError email={email} failed={failed} />
-            </div>
+            <ConnectError email={email} failed={failed} />
           </>
         }
       >
         {connected ? (
           <>
             <SettingsRow
-              media={<GoogleLogo className="size-5" />}
+              media={googleTile}
               label="Google"
               value={t("connected")}
             />
@@ -60,11 +65,17 @@ export function GoogleSignInMethod({
           </>
         ) : (
           <SettingsButtonRow
-            media={<GoogleLogo className="size-5" />}
+            media={googleTile}
             label="Google"
-            value={!isPending && t("connect")}
+            // No chevron: it leaves for Google, and doesn't open a screen here
+            value={
+              !isPending && (
+                <span className="font-medium text-foreground">
+                  {t("connect")}
+                </span>
+              )
+            }
             pending={isPending}
-            chevron={!isPending}
             disabled={isPending}
             onClick={connect}
           />

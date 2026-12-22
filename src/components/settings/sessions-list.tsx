@@ -49,12 +49,14 @@ export function SessionsList({ sessions }: { sessions: ListedSession[] }) {
           />
         }
       >
-        <SettingsGroup header={t("title")}>{rows}</SettingsGroup>
-        {sessions.length > 1 && (
-          <SettingsGroup>
-            <SignOutOtherSessionsButton />
-          </SettingsGroup>
-        )}
+        <div className="flex flex-col gap-7">
+          <SettingsGroup header={t("title")}>{rows}</SettingsGroup>
+          {sessions.length > 1 && (
+            <SettingsGroup>
+              <SignOutOtherSessionsButton />
+            </SettingsGroup>
+          )}
+        </div>
       </MobileSheet>
     );
   }

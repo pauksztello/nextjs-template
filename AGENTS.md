@@ -56,6 +56,10 @@ Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`
 
 A feature's components go in `src/components/<feature>/`, named like its folder in `src/server/` when it has one (`auth`, `consent`). Only components shared across the whole site, such as `site-header.tsx`, sit directly in `src/components/`. `src/components/ui/` is for shadcn components. Keep file names full (`settings/settings-dialog.tsx`, not `settings/dialog.tsx`), so they stay distinct in search.
 
+## Mobile screens
+
+Below `md`, dialogs, settings and forms follow the newest iPhone's Settings app. Read `docs/mobile-style-guide.md` before adding or changing anything shown in a `MobileSheet`, `ResponsiveDialog` or `ConfirmDialog`: which pattern fits, sizes, wording, confirmations and feedback. A new pattern goes into the guide with the change.
+
 ## shadcn components
 
 `components.json` uses shadcn's `base-nova` style on Base UI, but many of its components still carry Radix-era patterns. After `shadcn add <component>`:
