@@ -1,5 +1,6 @@
 import { type DefaultTheme, useTheme } from "@wrksz/themes/client";
 import { flushSync } from "react-dom";
+import { recolorSafariBars } from "@/lib/safari-bars";
 
 export type Theme = DefaultTheme;
 
@@ -27,8 +28,11 @@ export function useSwitchTheme() {
       nextLook === resolvedTheme ||
       !document.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return update();
+    ) {
+      update();
+      recolorSafariBars();
+      return;
+    }
     // The browser snapshots the old theme, then the CSS in globals.css reveals the new one.
     // The theme has to be on the page by the end of the callback, hence flushSync
     const transition = document.startViewTransition({
@@ -41,6 +45,8 @@ export function useSwitchTheme() {
     transition.finished.finally(() => {
       for (const type of pressEvents)
         window.removeEventListener(type, ignorePressOnPage, true);
+      // Not sooner: Safari would look at the snapshot
+      recolorSafariBars();
     });
   };
 

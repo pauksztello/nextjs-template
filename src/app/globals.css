@@ -152,12 +152,49 @@
    Only a clip animates, so the page isn't laid out or painted again for each frame.
    With reduced motion, use-switch-theme.ts switches instantly instead */
 html:active-view-transition-type(theme) {
-  &::view-transition-old(root) {
+  &::view-transition-old(root),
+  &::view-transition-old(drawer),
+  &::view-transition-old(dialog) {
     animation: none;
   }
-  &::view-transition-new(root) {
+  &::view-transition-new(root),
+  &::view-transition-new(drawer),
+  &::view-transition-new(dialog) {
     mix-blend-mode: normal;
     animation: theme-reveal 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Safari leaves backdrop blur out of snapshots. A layer with a name of its own keeps it, live over the page,
+     but then the drawer or dialog needs one too, to stay above it */
+  [data-slot="drawer-overlay"],
+  [data-slot="dialog-overlay"] {
+    view-transition-name: overlay;
+  }
+  /* It fills the screen, so its reveal lines up with the page's */
+  [data-slot="drawer-viewport"] {
+    view-transition-name: drawer;
+  }
+  [data-slot="dialog-content"] {
+    view-transition-name: dialog;
+  }
+  &::view-transition-new(dialog) {
+    animation-name: theme-reveal-dialog;
+  }
+  /* On iOS it's as tall as the page. Cut to the screen, as the blur darkens where it reaches past the snapshot */
+  &::view-transition-group(overlay) {
+    animation: none;
+    transform: none;
+    width: 100%;
+    height: 100%;
+  }
+  /* It looks the same in both themes. The old one, as the new one is live and would blur a second time */
+  &::view-transition-old(overlay) {
+    height: 100%;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-new(overlay) {
+    display: none;
   }
 }
 
@@ -168,5 +205,16 @@ html:active-view-transition-type(theme) {
   }
   to {
     clip-path: inset(0);
+  }
+}
+
+/* The same edge, moving from the bottom of the screen to its top, for a box in the middle of it: percentages are of the box.
+   The other sides are let out for its ring, which is drawn outside it */
+@keyframes theme-reveal-dialog {
+  from {
+    clip-path: inset(calc(50% + 50vh) -1rem -1rem);
+  }
+  to {
+    clip-path: inset(calc(50% - 50vh) -1rem -1rem);
   }
 }

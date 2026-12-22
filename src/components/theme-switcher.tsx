@@ -8,10 +8,11 @@ import {
 import type { ResolvedTheme } from "@wrksz/themes/client";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { type Theme, useSwitchTheme } from "@/hooks/use-switch-theme";
+import { recolorSafariBars } from "@/lib/safari-bars";
 
 type Look = ResolvedTheme;
 
@@ -64,6 +65,13 @@ export function ThemeSwitcher() {
   const ready = theme !== undefined && systemTheme !== undefined;
   // The theme before the last click, which decides whether System comes next
   const previous = useRef<Theme>(undefined);
+
+  // The device can change its look too, which System follows. Here as the header is on every page
+  useEffect(() => {
+    const systemLook = matchMedia("(prefers-color-scheme: dark)");
+    systemLook.addEventListener("change", recolorSafariBars);
+    return () => systemLook.removeEventListener("change", recolorSafariBars);
+  }, []);
 
   return (
     <>
