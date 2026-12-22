@@ -1,6 +1,6 @@
 # Redesign review: findings and plan
 
-Status: ready-for-agent
+Status: resolved
 
 Reviews everything since `83d91f4`. Each finding was checked in the running app (375, 430, 800 and 1100 wide, both themes, both languages), in the installed packages' source, or in their docs.
 
@@ -92,3 +92,7 @@ Merged: `sign-out-confirm-dialog` + `sign-out-row` + `sign-out-other-sessions-ro
 - _A sheet test suite?_ There's no browser test setup here, and adding one wasn't asked for.
 - _Keep `accent`?_ Yes, the one surface for a white button under the mouse. The other overlapping colors go.
 - _Could `useIsMobile` branches go too?_ `AccountSections` and `SettingsDialog` differ in structure, not in size, so they stay.
+
+## Comments
+
+Built on `redesign-cleanup`: `a5ad04f`, `27e495c`, `8f35a77`, `045c010`, `c1d258b`.
