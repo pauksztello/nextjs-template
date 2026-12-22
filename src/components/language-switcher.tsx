@@ -10,7 +10,7 @@ import { useSwitchingLanguage } from "@/hooks/use-switching-language";
 import { languages } from "@/i18n/languages";
 import { getPathname, usePathname } from "@/i18n/navigation";
 
-/** Switches to the other language, staying on the same page */
+/** The header's link to the other language, staying on the same page. Hidden on mobile, where the language is in settings */
 export function LanguageSwitcher() {
   const target: Locale = useLocale() === "en" ? "pl" : "en";
   const pathname = usePathname();
@@ -27,8 +27,6 @@ export function LanguageSwitcher() {
       href={getPathname({ href: pathname, locale: target })}
       hrefLang={target}
       lang={target}
-      // Screen readers would spell the short code out letter by letter
-      aria-label={languages[target]}
       aria-disabled={switching || undefined}
       onClick={(event) => {
         if (switching) {
@@ -49,7 +47,7 @@ export function LanguageSwitcher() {
       }}
       className={cn(
         buttonVariants({ variant: "ghost" }),
-        "aria-disabled:pointer-events-none aria-disabled:opacity-50",
+        "aria-disabled:pointer-events-none aria-disabled:opacity-50 max-md:hidden",
       )}
     >
       {switching ? (
@@ -57,8 +55,7 @@ export function LanguageSwitcher() {
       ) : (
         <Icon icon={LanguagesIcon} data-icon="inline-start" />
       )}
-      <span className="sm:hidden">{target}</span>
-      <span className="hidden sm:inline">{languages[target]}</span>
+      {languages[target]}
     </a>
   );
 }

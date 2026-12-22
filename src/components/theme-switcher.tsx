@@ -59,6 +59,7 @@ function nextTheme(
   return previous === opposite(theme) ? "system" : opposite(theme);
 }
 
+/** The header's button. Hidden on mobile, where the theme is in settings */
 export function ThemeSwitcher() {
   const t = useTranslations("ThemeSwitcher");
   const { theme, systemTheme, switchTheme } = useSwitchTheme();
@@ -84,7 +85,7 @@ export function ThemeSwitcher() {
         // Clicking works only once React has loaded. Not dimmed while it waits,
         // as it shows the right icon already
         disabled={!ready}
-        className="group/theme disabled:opacity-100"
+        className="group/theme disabled:opacity-100 max-md:hidden"
         aria-label={ready ? t("toggle", { theme: t(theme) }) : t("label")}
         onClick={() => {
           if (!ready) return;

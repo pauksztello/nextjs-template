@@ -1,6 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { AccountAvatar, toAccount } from "@/components/auth/account-avatar";
 import {
+  AccountButton,
+  avatarButtonClassName,
+} from "@/components/auth/account-button";
+import {
   AccountMenuItem,
   SignInMenuItem,
   SignOutMenuItem,
@@ -17,7 +21,7 @@ import { googleSignInEnabled } from "@/server/auth";
 import { getCurrentUser } from "@/server/auth/current-user";
 
 /**
- * An avatar opening a menu. Signed in: the account, settings and sign-out. Signed out: sign-in, in a dialog, and settings.
+ * An avatar opening a menu, or settings on mobile. In the menu, signed in: the account, settings and sign-out. Signed out: sign-in, in a dialog, and settings.
  * Reads the request, so render it inside `<Suspense fallback={<AccountAvatar />}>`
  */
 export async function AccountMenu() {
@@ -31,7 +35,7 @@ export async function AccountMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t("label")}
-        className="flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className={avatarButtonClassName}
       >
         <AccountAvatar account={account} />
       </DropdownMenuTrigger>
@@ -49,9 +53,13 @@ export async function AccountMenu() {
     </DropdownMenu>
   );
 
-  return account ? (
-    menu
-  ) : (
-    <SignInDialog google={googleSignInEnabled}>{menu}</SignInDialog>
+  return (
+    <AccountButton account={account}>
+      {account ? (
+        menu
+      ) : (
+        <SignInDialog google={googleSignInEnabled}>{menu}</SignInDialog>
+      )}
+    </AccountButton>
   );
 }
