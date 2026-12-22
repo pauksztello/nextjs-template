@@ -1,5 +1,6 @@
 "use client";
 
+import { hotkey } from "@tanstack/react-hotkeys";
 import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
 import { createContext, use } from "react";
 
@@ -23,6 +24,9 @@ export type SettingsPlace = (typeof settingsPlaces)[number];
 
 const settingsPlace = parseAsStringLiteral(settingsPlaces);
 const serialize = createSerializer({ settings: settingsPlace });
+
+/** Opens settings from anywhere: ⌘, on a Mac, as in its apps, and Ctrl+, elsewhere */
+export const settingsHotkey = hotkey("Mod+,");
 
 /** The place in the URL. Null when settings are closed, as with any other value. Reads the URL, so render it inside `<Suspense>` */
 export const useSettingsPlace = () =>

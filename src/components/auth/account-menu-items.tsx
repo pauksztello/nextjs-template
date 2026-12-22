@@ -5,16 +5,36 @@ import {
   Logout03Icon,
   Settings01Icon,
 } from "@hugeicons/core-free-icons";
+import { useFormatForAria, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { useTranslations } from "next-intl";
+import { type PropsWithChildren, useState } from "react";
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
 import { useOpenSignIn } from "@/components/auth/sign-in-dialog";
 import { Icon } from "@/components/icon";
-import { openSettings } from "@/components/settings/settings-place";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  openSettings,
+  settingsHotkey,
+  useSettingsPlace,
+} from "@/components/settings/settings-place";
+import { DropdownMenu, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Kbd } from "@/components/ui/kbd";
 import { toast } from "@/components/ui/toast";
 import { signOut } from "@/server/auth/actions";
 
 const rowClassName = "py-2";
+
+/** The menu's root, which closes when settings open: their shortcut works in the menu too. Reads the URL, so render it inside `<Suspense>` */
+export function AccountMenuRoot({ children }: PropsWithChildren) {
+  const [open, setOpen] = useState(false);
+  const inSettings = useSettingsPlace() !== null;
+  if (open && inSettings) setOpen(false);
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      {children}
+    </DropdownMenu>
+  );
+}
 
 /** An avatar, a title with an optional line under it, and an arrow: the first row of the menu */
 function MenuAccount({
@@ -71,11 +91,20 @@ export function SignInMenuItem() {
 
 export function SettingsMenuItem() {
   const t = useTranslations("SettingsDialog");
+  const formatForAria = useFormatForAria();
+  const formatForDisplay = useFormatForDisplay();
 
   return (
-    <DropdownMenuItem onClick={() => openSettings("account")}>
+    <DropdownMenuItem
+      onClick={() => openSettings("account")}
+      aria-keyshortcuts={formatForAria(settingsHotkey)}
+    >
       <Icon icon={Settings01Icon} />
       {t("title")}
+      {/* Hidden from screen readers, which read the attribute above */}
+      <Kbd aria-hidden className="ml-auto">
+        {formatForDisplay(settingsHotkey)}
+      </Kbd>
     </DropdownMenuItem>
   );
 }

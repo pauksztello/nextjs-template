@@ -6,13 +6,13 @@ import {
 } from "@/components/auth/account-button";
 import {
   AccountMenuItem,
+  AccountMenuRoot,
   SettingsMenuItem,
   SignInMenuItem,
   SignOutMenuItem,
 } from "@/components/auth/account-menu-items";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import {
-  DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -32,7 +32,7 @@ export async function AccountMenu() {
   const account = user && toAccount(user);
 
   const menu = (
-    <DropdownMenu>
+    <AccountMenuRoot>
       <DropdownMenuTrigger
         aria-label={t("label")}
         className={avatarButtonClassName}
@@ -50,7 +50,7 @@ export async function AccountMenu() {
           </>
         )}
       </DropdownMenuContent>
-    </DropdownMenu>
+    </AccountMenuRoot>
   );
 
   return (

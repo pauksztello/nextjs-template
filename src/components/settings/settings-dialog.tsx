@@ -1,5 +1,6 @@
 "use client";
 
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { IconTile } from "@/components/list-group";
@@ -8,8 +9,10 @@ import { PrivacySettings } from "@/components/settings/privacy-settings";
 import {
   closeSettings,
   followHistory,
+  openSettings,
   type SettingsPlace,
   SettingsPlaceContext,
+  settingsHotkey,
   switchSettings,
   useSettingsPlace,
 } from "@/components/settings/settings-place";
@@ -70,6 +73,11 @@ export function SettingsDialog({ account }: { account: React.ReactNode }) {
   }, []);
 
   const open = place !== null;
+  useHotkey(settingsHotkey, () => openSettings("account"), {
+    enabled: !open,
+    // Also while they're open: the browser has settings of its own on this key
+    preventDefault: "always",
+  });
   // Kept while it closes, so what's on the sheet stays
   const [lastPlace, setLastPlace] = useState(place);
   if (place && place !== lastPlace) setLastPlace(place);

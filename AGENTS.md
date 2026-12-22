@@ -48,6 +48,10 @@ Library knowledge from training is stale here: dependencies run on recent majors
 
 Done when every API you use is confirmed by one of those sources. Link the pages you relied on in your answer.
 
+### Keyboard shortcuts
+
+For shortcuts, use `@tanstack/react-hotkeys`. Before adding or changing one, read the skills in its package: `node_modules/@tanstack/react-hotkeys/skills/react-hotkeys/SKILL.md` and `node_modules/@tanstack/hotkeys/skills/hotkeys-core/SKILL.md`.
+
 ### Versions
 
 Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`). Exact versions in `package.json` are the user's deliberate pins: keep them exact, and change them only when asked. `drizzle-orm` and `drizzle-kit` are pinned because of bugs in other releases.
