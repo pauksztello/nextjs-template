@@ -159,7 +159,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 - An alert is for something uncommon that can't be undone. What's easily undone just happens.
 - Its title is the whole question. A `description` only for what that doesn't say, such as what's lost.
 - Its button repeats the title's verb: "Sign out". `destructive` if it deletes something.
-- The cookie banner has an alert's look, but leaves the page usable. Accept and Reject look the same.
+- The cookie banner has an alert's look, but leaves the page usable: what it covers can be scrolled clear of it. Accept and Reject look the same.
 - What needs an emailed code is a window: [ADR 0007](adr/0007-a-code-gates-sensitive-settings-actions.md).
 
 ## Feedback

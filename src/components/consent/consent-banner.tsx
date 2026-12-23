@@ -29,6 +29,7 @@ const buttonVariants = {
  * Asks for consent to cookies, with the look of our alerts on every screen size.
  * c15t's parts decide when it shows and with which buttons, by the visitor's country, and save the choice. Its own
  * styles are off, so all of the look is here, and it's under dialogs and drawers, which are z-50. https://c15t.com/docs/frameworks/next/compose
+ * Sticky, not fixed: it takes up room after the page, so what it covers can be scrolled clear of it
  */
 export function ConsentBanner() {
   const t = useTranslations("Consent");
@@ -44,7 +45,7 @@ export function ConsentBanner() {
   return (
     <C15tBanner.Root
       noStyle
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 transition-[translate,opacity] duration-400 ease-apple sm:right-auto sm:w-96 starting:translate-y-8 starting:opacity-0"
+      className="sticky bottom-(--gap) z-40 mx-4 mb-(--gap) transition-[translate,opacity] duration-400 ease-apple [--gap:max(1rem,env(safe-area-inset-bottom))] sm:w-96 starting:translate-y-8 starting:opacity-0"
     >
       <C15tBanner.Card className={alertStyles.card}>
         <C15tBanner.Header className={alertStyles.header}>

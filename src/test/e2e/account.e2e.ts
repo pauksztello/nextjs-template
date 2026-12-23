@@ -51,11 +51,11 @@ test("keeps the sign-in form when the connection drops", async ({
   const email = newEmail();
   await page.goto("/en/sign-in");
   const field = page.getByRole("textbox", { name: "Email" });
+  const sendCode = page.getByRole("button", { name: "Send code" });
   await field.fill(email);
 
   await context.setOffline(true);
-  // Not the button: on a phone the cookie banner covers it
-  await field.press("Enter");
+  await sendCode.click();
   await expect(
     page.getByText("Something went wrong. Try again."),
   ).toBeVisible();
@@ -63,7 +63,7 @@ test("keeps the sign-in form when the connection drops", async ({
 
   // Trying again works once it's back
   await context.setOffline(false);
-  await field.press("Enter");
+  await sendCode.click();
   await expect(page.getByRole("textbox", { name: "Code" })).toBeVisible();
 });
 
