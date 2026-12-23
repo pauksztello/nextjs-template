@@ -243,7 +243,7 @@ test("an account is emailed at most 10 codes an hour, so a session alone can't k
   const session = await signIn(current);
 
   for (let sent = 1; sent <= 10; sent++) {
-    expect(await sendCurrentCode(session)).toEqual({ codeSent: true });
+    expect(await sendCurrentCode(session)).toEqual({});
   }
   const emailed = sentCodes.length;
 

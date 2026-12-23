@@ -130,13 +130,10 @@ export async function uploadPhoto(
 
 // Deleting the account takes two calls from its dialog: sendDeletionCode, then deleteAccountWithCode. So deleting
 // needs the inbox as well as the session. Both are called from the server, which Better Auth's rate limit doesn't
-// cover, so emailUserCode counts the codes it sends (src/server/auth/user-code.ts)
-
-/** What starting an action that needs a code returns: `codeSent` when it emailed one, nothing when it's done */
-type CodeStart = { codeSent?: true; error?: CodeError };
+// cover, so emailUserCode counts the codes it sends (src/server/auth/code-limit.ts)
 
 /** Emails the signed-in user a code to confirm deleting their account */
-export async function sendDeletionCode(): Promise<CodeStart> {
+export async function sendDeletionCode(): Promise<{ error?: CodeError }> {
   const session = await currentSession();
   if (!session) return { error: "error" };
   return emailUserCode(session.user, "delete-account");
@@ -166,57 +163,34 @@ export async function deleteAccountWithCode(
   return {};
 }
 
-// Disconnecting Google is like deleting: disconnectGoogle emails a code, and disconnectGoogleWithCode finishes with
-// it. Each renders the page again once Google is gone, so the Sign-in methods row shows it
-
-/** The signed-in user's Google sign-in method, if one is connected. Unlinking names it by its own ID, not Google's */
-async function googleAccount(sessionHeaders: Headers) {
-  const accounts = await auth.api.listUserAccounts({ headers: sessionHeaders });
-  return accounts.find((account) => account.providerId === "google");
-}
-
 /**
- * Emails the signed-in user a code to confirm disconnecting Google: see disconnectGoogleWithCode.
- * Done, with no code, when Google is disconnected already, from another tab, say
+ * Disconnects Google from the signed-in account, then renders the page again. The session is enough, with no code: the
+ * account can still sign in with an email code (docs/adr/0007-a-code-gates-sensitive-settings-actions.md).
+ * Also done when Google was disconnected already, from another tab, say
  */
-export async function disconnectGoogle(): Promise<CodeStart> {
-  const session = await currentSession();
-  if (!session) return { error: "error" };
-  if (await googleAccount(session.requestHeaders)) {
-    return emailUserCode(session.user, "disconnect-google");
-  }
-  refresh();
-  return {};
-}
-
-/**
- * Disconnects Google from the signed-in account with the code disconnectGoogle sent. The account can still sign in
- * with an email code
- */
-export async function disconnectGoogleWithCode(
-  code: string,
-): Promise<{ error?: CodeError }> {
-  const session = await currentSession();
-  if (!session) return { error: "error" };
-  const confirmed = await confirmUserCode(session.user, code);
-  if (confirmed.error) return confirmed;
-
-  const google = await googleAccount(session.requestHeaders);
-  if (google) {
-    try {
-      await auth.api.unlinkAccount({
-        body: { accountId: google.id },
-        headers: session.requestHeaders,
-      });
-    } catch (error) {
-      if (!isAPIError(error)) throw error;
-      // The code is used up by now, so trying again needs a new one
-      return { error: "newCodeNeeded" };
-    }
+export async function disconnectGoogle(): Promise<{ ok: boolean }> {
+  const requestHeaders = await headers();
+  try {
+    const accounts = await auth.api.listUserAccounts({
+      headers: requestHeaders,
+    });
+    // There can be two: after an email change, signing in with the new address's Google account connects that one too
+    const google = accounts.filter(({ providerId }) => providerId === "google");
+    await Promise.all(
+      google.map(({ id }) =>
+        auth.api.unlinkAccount({
+          body: { accountId: id },
+          headers: requestHeaders,
+        }),
+      ),
+    );
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return { ok: false };
   }
 
   refresh();
-  return {};
+  return { ok: true };
 }
 
 /**
@@ -256,7 +230,7 @@ export async function endOtherSessions(): Promise<{ ok: boolean }> {
 // (src/server/auth/email-change.ts)
 
 /** Emails the signed-in user a code to their current address, to start changing it */
-export async function sendEmailChangeCode(): Promise<CodeStart> {
+export async function sendEmailChangeCode(): Promise<{ error?: CodeError }> {
   const session = await currentSession();
   if (!session) return { error: "error" };
   // Better Auth checks the current address's code as the same type emailUserCode makes, with `verifyCurrentEmail`

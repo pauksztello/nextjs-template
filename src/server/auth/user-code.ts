@@ -2,20 +2,17 @@ import { isAPIError } from "better-auth/api";
 import type { Locale } from "next-intl";
 import { type CodeError, toCodeError } from "@/lib/email-code";
 import { auth } from "@/server/auth";
-import { secondaryStorage } from "@/server/auth/secondary-storage";
+import { tooManyUserCodes } from "@/server/auth/code-limit";
 import {
   type CodeEmailPurpose,
   sendCodeEmail,
 } from "@/server/email/code-email";
 
-/** How many codes one account can be emailed in an hour. Also what `EmailCode.tooManyCodes` tells the person */
-const CODES_PER_HOUR = 10;
-
-// A signed-in person's code, for what a session alone mustn't do: deleting the account, disconnecting Google, changing
-// the email address. Made and checked here only, by our Server Actions, never over HTTP, and it can't sign in:
-// Better Auth stores it as an `email-verification` code, apart from sign-in codes
-// (docs/adr/0007-a-code-gates-sensitive-settings-actions.md). One type for all of them, so a code sent for one
-// confirms another, and a new code replaces the last. Either takes the same session and the same inbox
+// A signed-in person's code, for what a session alone mustn't do: deleting the account and changing the email address.
+// Made and checked here only, by our Server Actions, never over HTTP, and it can't sign in: Better Auth stores it as an
+// `email-verification` code, apart from sign-in codes (docs/adr/0007-a-code-gates-sensitive-settings-actions.md).
+// One type for both, so a code sent for one confirms the other, and a new code replaces the last. Either takes the same
+// session and the same inbox
 
 /**
  * Emails a signed-in user a code to their email address, in their account's language, or says they've had too many.
@@ -24,20 +21,14 @@ const CODES_PER_HOUR = 10;
 export async function emailUserCode(
   user: { id: string; email: string; locale: Locale },
   purpose: CodeEmailPurpose,
-): Promise<{ codeSent: true } | { error: "tooManyCodes" }> {
-  // Better Auth's rate limit covers HTTP only, and each new code brings 3 new guesses. So the sends are counted here,
-  // or a session alone could keep asking and guessing
-  const sent = await secondaryStorage.increment(
-    `user-codes:${user.id}`,
-    60 * 60,
-  );
-  if (sent > CODES_PER_HOUR) return { error: "tooManyCodes" };
+): Promise<{ error?: CodeError }> {
+  if (await tooManyUserCodes(user.id)) return { error: "tooManyCodes" };
 
   const code = await auth.api.createVerificationOTP({
     body: { email: user.email, type: "email-verification" },
   });
   await sendCodeEmail({ to: user.email, code, locale: user.locale, purpose });
-  return { codeSent: true };
+  return {};
 }
 
 /**

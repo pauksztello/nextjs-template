@@ -19,36 +19,34 @@ type State = {
 };
 
 type Props = {
-  /** Sent first, and for a new code: does the thing, or emails a code (`codeSent`) when it needs one */
-  start: () => Promise<{ codeSent?: true; error?: CodeError }>;
+  /** Emails the code, first and for a new one */
+  sendCode: () => Promise<{ error?: CodeError }>;
   /** Does the thing with the emailed code */
   confirm: (code: string) => Promise<{ error?: CodeError }>;
   /** Shown once it's done. The action rendered the page again, so the dialog this sits in usually goes */
   onDone: () => void;
   /** Above the code field, e.g. where the code went */
   codeSentText: string;
-  submitLabel: string;
+  /** The button before a code was sent */
+  sendLabel: string;
   /** The button once a code was sent */
   confirmLabel: string;
   /** Makes that button red, for what can't be undone */
   destructive?: boolean;
-  /** Confirms as soon as the code is typed in. Not for what can't be undone */
-  autoSubmit?: boolean;
 };
 
 /**
- * A dialog's form for an action confirmed with an emailed code: its button starts it, and when a code was sent, a code
- * field confirms it. Inside the dialog, so closing it starts over
+ * A dialog's form for an action confirmed with an emailed code: its button sends the code, then a code field confirms
+ * it, on its button and not as soon as it's typed in. Inside the dialog, so closing it starts over
  */
 export function CodeConfirmForm({
-  start,
+  sendCode,
   confirm,
   onDone,
   codeSentText,
-  submitLabel,
+  sendLabel,
   confirmLabel,
   destructive,
-  autoSubmit,
 }: Props) {
   const t = useTranslations("EmailCode");
 
@@ -56,13 +54,12 @@ export function CodeConfirmForm({
     async (state, formData) => {
       try {
         if (!state.codeSent || formData.get("intent") === NEW_CODE_INTENT) {
-          const { codeSent, error } = await start();
+          const { error } = await sendCode();
           if (error) return { ...state, error };
-          if (codeSent) return { codeSent, resendAt: nextResendAt() };
-        } else {
-          const { error } = await confirm(String(formData.get("code")));
-          if (error) return { ...state, error };
+          return { codeSent: true, resendAt: nextResendAt() };
         }
+        const { error } = await confirm(String(formData.get("code")));
+        if (error) return { ...state, error };
       } catch {
         // The server couldn't be reached, or failed
         return { ...state, error: "error" };
@@ -82,7 +79,6 @@ export function CodeConfirmForm({
         <CodeField
           description={codeSentText}
           error={error}
-          autoSubmit={autoSubmit}
           readOnly={isPending}
         />
       ) : (
@@ -93,7 +89,7 @@ export function CodeConfirmForm({
           variant={destructive && state.codeSent ? "destructive" : "default"}
           disabled={isPending}
         >
-          {state.codeSent ? confirmLabel : submitLabel}
+          {state.codeSent ? confirmLabel : sendLabel}
         </SubmitButton>
         {state.codeSent && (
           <NewCodeButton

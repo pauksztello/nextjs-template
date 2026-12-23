@@ -72,11 +72,6 @@
     "description": "Wpisz ten kod, aby usunąć konto. Działa tylko raz i wygasa po 5 minutach.",
     "ignore": "Jeśli nie chcesz usuwać konta, zignoruj tę wiadomość. Nic się nie zmieni."
   },
-  "DisconnectGoogleCodeEmail": {
-    "title": "Twój kod do odłączenia Google w {host}",
-    "description": "Wpisz ten kod, aby odłączyć Google od konta. Działa tylko raz i wygasa po 5 minutach.",
-    "ignore": "Jeśli nie chcesz odłączać Google, zignoruj tę wiadomość. Nic się nie zmieni."
-  },
   "SignInCodeEmail": {
     "title": "Twój kod logowania do {host}",
     "description": "Wpisz ten kod, aby się zalogować. Działa tylko raz i wygasa po 5 minutach.",
@@ -189,10 +184,9 @@
     "connectTaken": "To konto Google jest już połączone z innym kontem.",
     "connectFailed": "Nie udało się połączyć z Google. Spróbuj ponownie.",
     "disconnect": "Odłącz",
-    "disconnectTitle": "Odłącz Google",
-    "disconnectDescription": "Będziesz logować się kodem wysyłanym na {email}.",
-    "codeSent": "Potwierdź, że to Ty: wpisz kod wysłany na {email}.",
-    "sendCode": "Wyślij mi kod",
+    "disconnectTitle": "Odłączyć Google?",
+    "disconnectDescription": "Będziesz logować się kodem wysyłanym na {email}. Google połączysz ponownie tylko kontem z tym adresem.",
+    "disconnectFailed": "Nie udało się odłączyć Google. Spróbuj ponownie.",
     "disconnected": "Odłączono Google"
   },
   "SessionsSettings": {

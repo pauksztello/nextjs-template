@@ -37,7 +37,7 @@ The address someone asked to change their email address to, before they've enter
 _Avoid_: New email, unverified email
 
 **Code**:
-The six digits emailed to prove someone reads a mailbox: to sign in, delete the account, disconnect Google, or change the email address, which takes two, one from each address. A code works once, for 5 minutes and 3 tries.
+The six digits emailed to prove someone reads a mailbox: to sign in, delete the account, or change the email address, which takes two, one from each address. A code works once, for 5 minutes and 3 tries.
 _Avoid_: OTP (except for Better Auth's API), PIN, password
 
 **Sign-in method**:

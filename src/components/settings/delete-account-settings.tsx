@@ -18,13 +18,12 @@ export function DeleteAccountSettings({ email }: { email: string }) {
         description={t("dialogDescription")}
         trigger={<ListButtonRow label={t("title")} destructive />}
       >
-        {/* No auto-submit: deleting waits for the button */}
         <CodeConfirmForm
-          start={sendDeletionCode}
+          sendCode={sendDeletionCode}
           confirm={deleteAccountWithCode}
           onDone={() => toast.add({ title: t("deleted"), type: "success" })}
           codeSentText={t("codeSent", { email })}
-          submitLabel={t("sendCode")}
+          sendLabel={t("sendCode")}
           confirmLabel={t("confirm")}
           destructive
         />

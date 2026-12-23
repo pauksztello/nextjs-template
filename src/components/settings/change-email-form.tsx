@@ -49,7 +49,7 @@ type Props = {
  * Changes the email address from `current`: asks for the new one, then confirms with a code from each, the current
  * address first. Inside a window, so closing that starts over.
  * Like CodeConfirmForm, but with two codes and an address to ask for: stretching that form to steps would
- * complicate deleting and disconnecting Google, which need one code
+ * complicate deleting the account, which needs one code
  */
 export function ChangeEmailForm({ current, google, onDone }: Props) {
   const t = useTranslations("ProfileSettings");

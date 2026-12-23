@@ -7,8 +7,10 @@ import { after } from "next/server";
 import * as z from "zod";
 import { localeOrDefault, routing } from "@/i18n/routing";
 import { canonicalEmail, EMAIL_SPELLING_TAKEN } from "@/lib/canonical-email";
+import { emailAddress } from "@/lib/email-address";
 import { HANDLE_MAX_LENGTH, HANDLE_MIN_LENGTH } from "@/lib/handle-rules";
 import { deletePhotos } from "@/server/auth/avatar-photos";
+import { tooManySignInCodes } from "@/server/auth/code-limit";
 import { isAllowedHandle } from "@/server/auth/handle-check";
 import { mailboxTaken } from "@/server/auth/mailbox-taken";
 import { secondaryStorage } from "@/server/auth/secondary-storage";
@@ -77,11 +79,21 @@ export const auth = betterAuth({
 
       // The sign-in form asks for sign-in codes only. Any other type, like the current address's code for changing
       // the email address, our Server Actions make themselves: asked for here, it would replace one already sent
-      if (
-        ctx.path === "/email-otp/send-verification-otp" &&
-        ctx.body?.type !== "sign-in"
-      ) {
-        throw new APIError("BAD_REQUEST", { message: "Invalid OTP type" });
+      if (ctx.path === "/email-otp/send-verification-otp") {
+        if (ctx.body?.type !== "sign-in") {
+          throw new APIError("BAD_REQUEST", { message: "Invalid OTP type" });
+        }
+        // Hooks run before Better Auth checks the body
+        const email = emailAddress.safeParse(ctx.body.email);
+        if (!email.success) {
+          throw new APIError("BAD_REQUEST", { message: "Invalid email" });
+        }
+        // Here, and not in `sendVerificationOTP`, which runs once the new code has replaced the last one
+        if (await tooManySignInCodes(email.data)) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: "Too many codes",
+          });
+        }
       }
 
       const allowed = httpBodyKeys[ctx.path];
@@ -171,8 +183,8 @@ export const auth = betterAuth({
     },
   },
   session: {
-    // Off: a code from the inbox, not how long ago the session signed in, is what deleting the account and
-    // disconnecting Google ask for (docs/adr/0007-a-code-gates-sensitive-settings-actions.md)
+    // Off: a code from the inbox, not how long ago the session signed in, is what deleting the account asks for, and
+    // disconnecting Google needs neither (docs/adr/0007-a-code-gates-sensitive-settings-actions.md)
     freshAge: 0,
     // Set by the `session.create` hook above, from Vercel's headers. Sessions live in Upstash only, so no columns
     additionalFields: {
@@ -227,7 +239,7 @@ export const auth = betterAuth({
       storeOTP: "encrypted",
       expiresIn: 5 * 60, // Also stated in the email
       // Per IP and route, for sending codes and entering them alike, over HTTP and in production only. Up from 3,
-      // so people on a shared network don't run out as easily
+      // so people on a shared network don't run out as easily. Codes are counted per mailbox too, in `hooks.before`
       rateLimit: { window: 60, max: 5 },
 
       // Changing the email address takes a code from the current address, then one from the pending email address.

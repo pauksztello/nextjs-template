@@ -46,6 +46,9 @@ export default defineConfig({
         // The Resend package sends here instead of to Resend. The key is fake too, so no real email can go out
         RESEND_BASE_URL: INBOX_URL,
         RESEND_API_KEY: "re_test",
+        // Shows the Google sign-in method. No test goes to Google, so any client will do
+        GOOGLE_CLIENT_ID: "test.apps.googleusercontent.com",
+        GOOGLE_CLIENT_SECRET: "test",
         EXPOSE_TESTING_API: "1",
       },
     },

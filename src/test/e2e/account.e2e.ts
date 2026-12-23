@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/test/e2e/servers";
 import {
   emailedCode,
   enterCode,
@@ -5,6 +6,7 @@ import {
   openProfile,
   test,
 } from "@/test/e2e/test";
+import { connectGoogle } from "@/test/users";
 
 test("signs in with a code, then out", async ({ page, isMobile, newEmail }) => {
   const email = newEmail();
@@ -138,4 +140,47 @@ test("changes the email address with a code from each", async ({
   await expect(profile.getByRole("button", { name: next })).toBeVisible();
   await page.reload();
   await expect(profile.getByRole("button", { name: next })).toBeVisible();
+});
+
+test("disconnects Google after asking", async ({ page, account }) => {
+  await connectGoogle(account);
+  await page.goto("/en?settings=sign-in-methods");
+  await page.getByRole("button", { name: "Disconnect" }).click();
+
+  const question = page.getByRole("alertdialog", {
+    name: "Disconnect Google?",
+  });
+  await expect(question).toContainText(account);
+  await question.getByRole("button", { name: "Disconnect" }).click();
+
+  await expect(question).toBeHidden();
+  await expect(page.getByRole("button", { name: "Google" })).toContainText(
+    "Connect",
+  );
+});
+
+test("says when an address was sent too many sign-in codes", async ({
+  page,
+  newEmail,
+}) => {
+  const email = newEmail();
+  // From an IP each, as Better Auth's own limit stops one after 5
+  for (let sent = 1; sent <= 10; sent++) {
+    const [a, b] = crypto.getRandomValues(new Uint8Array(2));
+    const response = await page.request.post(
+      "/api/auth/email-otp/send-verification-otp",
+      {
+        data: { email, type: "sign-in" },
+        headers: { Origin: SITE_URL, "X-Forwarded-For": `198.19.${a}.${b}` },
+      },
+    );
+    expect(response.ok()).toBe(true);
+  }
+
+  await page.goto("/en/sign-in");
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(
+    page.getByText("Too many codes. Try again later."),
+  ).toBeVisible();
 });

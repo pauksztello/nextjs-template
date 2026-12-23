@@ -10,7 +10,7 @@ The Cathoclesia website, built with Next.js.
 - **Database**: Postgres on [Neon](https://neon.com) with [Drizzle](https://orm.drizzle.team)
 - **Sign-in codes by email** with [Better Auth](https://www.better-auth.com), with sessions in [Upstash Redis](https://upstash.com)
 - **Google sign-in**, on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set, and connected or disconnected in settings
-- **Account settings**: name, handle, avatar (a photo in [Vercel Blob](https://vercel.com/docs/vercel-blob), re-encoded with [sharp](https://sharp.pixelplumbing.com), or a [DiceBear](https://www.dicebear.com) glyph), changing the email address with a code from each address, the sessions you're signed in with, sign-in methods, and deleting the account. Deleting the account and disconnecting Google are confirmed with a code by email
+- **Account settings**: name, handle, avatar (a photo in [Vercel Blob](https://vercel.com/docs/vercel-blob), re-encoded with [sharp](https://sharp.pixelplumbing.com), or a [DiceBear](https://www.dicebear.com) glyph), changing the email address with a code from each address, the sessions you're signed in with, sign-in methods, and deleting the account. Deleting the account is confirmed with a code by email
 - **Emails** with [Resend](https://resend.com) and [React Email](https://react.email)
 - **Cookie consent** with [c15t](https://c15t.com), which loads Google Analytics only once the visitor's region allows it: after they accept in Europe, Switzerland, Québec and where the location is unknown
 - **Visits and page speed** with [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights), which don't wait for consent. Enable both in the Vercel dashboard

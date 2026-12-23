@@ -26,16 +26,12 @@ mock.module("next/cache", () => ({
 
 // Imported after the fakes, so they see them
 const { auth } = await import("@/server/auth");
-const {
-  deleteAccountWithCode,
-  disconnectGoogle,
-  disconnectGoogleWithCode,
-  sendDeletionCode,
-} = await import("@/server/auth/actions");
+const { deleteAccountWithCode, disconnectGoogle, sendDeletionCode } =
+  await import("@/server/auth/actions");
 const { listSessions } = await import("@/server/auth/sessions");
 const { signInWithGoogle } = await import("@/test/google");
 const { signIn, signInResponse } = await import("@/test/sign-in");
-const { deleteUsers } = await import("@/test/users");
+const { connectGoogle, deleteUsers } = await import("@/test/users");
 
 const ORIGIN = "http://localhost:3000";
 
@@ -86,7 +82,7 @@ test("an account is deleted with the code from its inbox, however long ago it si
   browser = await signIn(email);
   setSystemTime(Date.now() + 2 * 24 * 60 * 60 * 1000);
 
-  expect(await sendDeletionCode()).toEqual({ codeSent: true });
+  expect(await sendDeletionCode()).toEqual({});
   expect(sentCodes).toEqual([
     expect.objectContaining({ to: email, purpose: "delete-account" }),
   ]);
@@ -135,44 +131,35 @@ test("the code to delete an account doesn't sign in", async () => {
   expect(response.ok).toBe(false);
 });
 
-test("disconnecting Google asks for a code, even right after signing in", async () => {
-  const email = newEmail();
-  await signInBrowserWithGoogle(email);
+test("Google is disconnected without a code, however long ago the session signed in", async () => {
+  await signInBrowserWithGoogle(newEmail());
+  setSystemTime(Date.now() + 2 * 24 * 60 * 60 * 1000);
 
-  expect(await disconnectGoogle()).toEqual({ codeSent: true });
-  expect(sentCodes).toEqual([
-    expect.objectContaining({ to: email, purpose: "disconnect-google" }),
-  ]);
-  expect(await hasGoogle()).toBe(true);
-});
+  expect(await disconnectGoogle()).toEqual({ ok: true });
 
-test("Google is disconnected with the code, and this browser stays signed in once", async () => {
-  const email = newEmail();
-  await signInBrowserWithGoogle(email);
-  await disconnectGoogle();
-
-  expect(await disconnectGoogleWithCode(lastCodeTo(email))).toEqual({});
-
+  expect(sentCodes).toEqual([]);
   expect(await hasGoogle()).toBe(false);
   expect(await listSessions(browser)).toHaveLength(1);
 });
 
-test("a wrong code leaves Google connected", async () => {
+test("disconnecting Google leaves none connected, even when an email change led to two", async () => {
   const email = newEmail();
   await signInBrowserWithGoogle(email);
-  await disconnectGoogle();
+  await connectGoogle(email);
 
-  expect(await disconnectGoogleWithCode(wrongCodeFor(email))).toEqual({
-    error: "wrongCode",
-  });
-  expect(await hasGoogle()).toBe(true);
+  expect(await disconnectGoogle()).toEqual({ ok: true });
+
+  expect(await hasGoogle()).toBe(false);
 });
 
-test("with Google already disconnected, from another tab, say, there's nothing to confirm", async () => {
+test("with Google already disconnected, from another tab, say, there's nothing left to do", async () => {
   browser = await signIn(newEmail());
 
-  expect(await disconnectGoogle()).toEqual({});
-  expect(sentCodes).toEqual([]);
+  expect(await disconnectGoogle()).toEqual({ ok: true });
+});
+
+test("signed out, there's no Google to disconnect", async () => {
+  expect(await disconnectGoogle()).toEqual({ ok: false });
 });
 
 test("after its account is deleted, an email address signs up as a new account", async () => {

@@ -3,10 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { GoogleLogo } from "@/components/auth/google-logo";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ListButtonRow, ListGroup, ListRow } from "@/components/list-group";
-import { DisconnectGoogleDialog } from "@/components/settings/disconnect-google-dialog";
+import { toast } from "@/components/ui/toast";
 import { useRedirectError } from "@/hooks/use-redirect-error";
+import { useSuccessToast } from "@/hooks/use-success-toast";
 import { authClient } from "@/lib/auth-client";
+import { disconnectGoogle } from "@/server/auth/actions";
 
 /** The logo at the size of the other rows' icons */
 const googleTile = (
@@ -48,7 +51,7 @@ export function GoogleSignInMethod({
       {connected ? (
         <>
           <ListRow media={googleTile} label="Google" value={t("connected")} />
-          <DisconnectGoogleDialog email={email} />
+          <DisconnectGoogleRow email={email} />
         </>
       ) : (
         <ListButtonRow
@@ -67,6 +70,28 @@ export function GoogleSignInMethod({
         />
       )}
     </ListGroup>
+  );
+}
+
+/** Disconnects Google, after asking. The account then signs in with a code sent to `email` */
+function DisconnectGoogleRow({ email }: { email: string }) {
+  const t = useTranslations("SignInMethodsSettings");
+  const successToast = useSuccessToast();
+
+  const disconnect = async () => {
+    const { ok } = await disconnectGoogle().catch(() => ({ ok: false }));
+    if (!ok) return toast.add({ title: t("disconnectFailed"), type: "error" });
+    successToast(t("disconnected"));
+  };
+
+  return (
+    <ConfirmDialog
+      title={t("disconnectTitle")}
+      description={t("disconnectDescription", { email })}
+      confirmLabel={t("disconnect")}
+      onConfirm={disconnect}
+      trigger={<ListButtonRow label={t("disconnect")} destructive />}
+    />
   );
 }
 

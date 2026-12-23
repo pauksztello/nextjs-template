@@ -2,7 +2,7 @@ import { EMAIL_SPELLING_TAKEN } from "@/lib/canonical-email";
 
 /**
  * When "Send a new code" works again, as a `Date.now()` time: in 20 seconds. Only a guard against clicking it over
- * and over. On sign-in, abuse is up to Better Auth's rate limit (src/server/auth/index.ts)
+ * and over. The server limits abuse itself (src/server/auth/code-limit.ts)
  */
 export function nextResendAt() {
   return Date.now() + 20 * 1000;
@@ -16,8 +16,8 @@ export type CodeError =
   "wrongCode" | "newCodeNeeded" | "tooManyCodes" | "spellingTaken" | "error";
 
 /**
- * Maps a Better Auth error from sending or entering a code. 429 is its rate limit, in production.
- * Codes last 5 minutes and allow 3 tries, after which a new one is needed
+ * Maps a Better Auth error from sending or entering a code. 429 is its rate limit, in production, or ours
+ * (src/server/auth/code-limit.ts). Codes last 5 minutes and allow 3 tries, after which a new one is needed
  */
 export function toCodeError(error: {
   status?: number;
