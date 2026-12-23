@@ -20,6 +20,23 @@ import { sendCodeEmail } from "@/server/email/code-email";
 import { trustedOrigins } from "@/server/trusted-origins";
 
 /**
+ * The only Better Auth paths open over HTTP: what the browser and src/proxy.ts call. Any other answers 404, so one a
+ * plugin or an upgrade adds stays closed until it's listed. Our Server Actions call the rest through `auth.api`, which
+ * this doesn't touch, and ask first for what Better Auth doesn't, like a code before deleting the account
+ * (docs/adr/0007-a-code-gates-sensitive-settings-actions.md)
+ */
+const httpPaths = new Set([
+  "/get-session",
+  "/email-otp/send-verification-otp",
+  "/sign-in/email-otp",
+  "/sign-in/social",
+  "/link-social",
+  "/callback/:id",
+  "/is-username-available",
+  "/update-user",
+]);
+
+/**
  * What a browser may send in the body of the two HTTP paths that write to a user. Everything else about a user (names,
  * handle, avatar) changes only through our Server Actions, which check what they set, so a field added later is
  * closed here until it's listed. `/update-user` is open for the language switcher, `/sign-in/email-otp` signs up
@@ -37,24 +54,6 @@ export const googleSignInEnabled = Boolean(clientId && clientSecret);
 export const auth = betterAuth({
   baseURL: process.env.NEXT_PUBLIC_ORIGIN,
   trustedOrigins,
-  // Signing in with a username needs a password, and accounts here have none.
-  // Deleting goes through the settings dialog's Server Actions, which ask for a code first (src/server/auth/actions.ts).
-  // So does changing the email address, whose actions also say when the new address is taken
-  // (src/server/auth/email-change.ts). Listing sessions, unlinking and using up a code Better Auth guards only with
-  // the session's age, which `freshAge: 0` below turns off, so they're for our server alone too.
-  // Checking a code without using it up needs no session at all, and nothing here asks for it.
-  // These paths only close the HTTP routes: `auth.api` calls skip them
-  disabledPaths: [
-    "/sign-in/username",
-    "/delete-user",
-    "/delete-user/callback",
-    "/email-otp/request-email-change",
-    "/email-otp/change-email",
-    "/email-otp/verify-email",
-    "/email-otp/check-verification-otp",
-    "/list-sessions",
-    "/unlink-account",
-  ],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -70,9 +69,14 @@ export const auth = betterAuth({
   },
   secondaryStorage,
   hooks: {
-    // The sign-in form asks for sign-in codes only. Any other type, like the current address's code for changing
-    // the email address, our Server Actions make themselves: asked for here, it would replace one already sent
     before: createAuthMiddleware(async (ctx) => {
+      // Our own `auth.api` calls come with no request
+      if (ctx.request && !httpPaths.has(ctx.path)) {
+        throw new APIError("NOT_FOUND");
+      }
+
+      // The sign-in form asks for sign-in codes only. Any other type, like the current address's code for changing
+      // the email address, our Server Actions make themselves: asked for here, it would replace one already sent
       if (
         ctx.path === "/email-otp/send-verification-otp" &&
         ctx.body?.type !== "sign-in"
@@ -80,7 +84,6 @@ export const auth = betterAuth({
         throw new APIError("BAD_REQUEST", { message: "Invalid OTP type" });
       }
 
-      // Over HTTP only: our own `auth.api` calls come with no request
       const allowed = httpBodyKeys[ctx.path];
       if (
         allowed &&
@@ -228,7 +231,7 @@ export const auth = betterAuth({
       rateLimit: { window: 60, max: 5 },
 
       // Changing the email address takes a code from the current address, then one from the pending email address.
-      // Started only by our Server Actions (src/server/auth/email-change.ts): the HTTP paths are disabled above
+      // Started only by our Server Actions (src/server/auth/email-change.ts): the HTTP paths are closed above
       changeEmail: { enabled: true, verifyCurrentEmail: true },
 
       sendVerificationOTP: async ({ email, otp, type }, ctx) => {

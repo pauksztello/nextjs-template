@@ -61,6 +61,32 @@ test("saves a new first name", async ({ page, isMobile, account }) => {
   await expect(firstName).toHaveValue("Jadwiga");
 });
 
+test("checks a handle while typing, and saves a free one", async ({
+  page,
+  isMobile,
+  account,
+}) => {
+  await page.goto("/en");
+  const profile = await openProfile(page, isMobile);
+  await expect(profile.getByRole("button", { name: account })).toBeVisible();
+
+  const handle = profile.getByRole("textbox", { name: "Handle" });
+  await handle.fill("admin");
+  await expect(profile.getByText("This handle isn't available.")).toBeVisible();
+
+  const free = `free_${Date.now()}`;
+  await handle.fill(free);
+  await expect(profile.getByText("This handle isn't available.")).toBeHidden();
+  const saved = page.waitForResponse(
+    (response) => "next-action" in response.request().headers(),
+  );
+  await handle.press("Enter");
+  await saved;
+
+  await page.reload();
+  await expect(handle).toHaveValue(free);
+});
+
 test("changes the email address with a code from each", async ({
   page,
   isMobile,

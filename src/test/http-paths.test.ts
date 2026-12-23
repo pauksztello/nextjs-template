@@ -32,6 +32,9 @@ function request(path: string, body?: object, session?: Headers) {
   );
 }
 
+const sessionUser = async (session: Headers) =>
+  (await auth.api.getSession({ headers: session }))?.user;
+
 test("a session can't list its account's sessions, with their tokens, over HTTP", async () => {
   const session = await signIn(newEmail());
 
@@ -76,8 +79,36 @@ test("a code can't be checked over HTTP", async () => {
   expect(response.status).toBe(404);
 });
 
-const sessionUser = async (session: Headers) =>
-  (await auth.api.getSession({ headers: session }))?.user;
+test.each([
+  "/delete-user",
+  "/email-otp/change-email",
+  "/email-otp/reset-password",
+  "/get-access-token",
+  "/revoke-sessions",
+])(
+  "%s, which nothing here calls over HTTP, is closed to a session",
+  async (path) => {
+    const session = await signIn(newEmail());
+
+    expect((await request(path, {}, session)).status).toBe(404);
+    expect(await sessionUser(session)).toBeDefined();
+  },
+);
+
+test("anyone can ask whether a handle is free, and a reserved one is refused", async () => {
+  const check = (username: string) =>
+    request("/is-username-available", { username });
+  const session = await signIn(newEmail());
+  const taken = (await sessionUser(session))?.username ?? "";
+
+  expect(await (await check(taken)).json()).toEqual({ available: false });
+  expect(await (await check(`free_${Date.now()}`)).json()).toEqual({
+    available: true,
+  });
+  expect(await (await check("admin")).json()).toMatchObject({
+    code: "INVALID_USERNAME",
+  });
+});
 
 test("over HTTP a session can change its account's language, and nothing else", async () => {
   const session = await signIn(newEmail(), { locale: "en" });

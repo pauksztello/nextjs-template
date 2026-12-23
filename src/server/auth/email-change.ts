@@ -7,7 +7,7 @@ import { sendEmailChangedEmail } from "@/server/email/email-changed-email";
 
 // Changing the email address takes three steps: a code to the current address (sendEmailChangeCode in actions.ts),
 // then requestEmailChange with that code, then confirmEmailChange with the code sent to the pending email address.
-// Server-only: our Server Actions call these, and Better Auth's HTTP paths for it are disabled
+// Server-only: our Server Actions call these, and Better Auth's HTTP paths for it are closed
 
 /** Why a step of the change didn't work: a code's error, or the pending email address already has an account */
 export type EmailChangeError = CodeError | "taken";

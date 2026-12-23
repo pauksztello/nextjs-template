@@ -7,16 +7,15 @@ import { useSavedValue } from "@/components/settings/use-saved-value";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useSuccessToast } from "@/hooks/use-success-toast";
+import { authClient } from "@/lib/auth-client";
 import {
   HANDLE_MAX_LENGTH,
   HANDLE_MIN_LENGTH,
   HANDLE_PATTERN,
-} from "@/lib/handle-rules";
-import {
-  checkHandle,
   type HandleRefusal,
-  updateProfile,
-} from "@/server/auth/actions";
+  toHandleRefusal,
+} from "@/lib/handle-rules";
+import { updateProfile } from "@/server/auth/actions";
 
 /** The plugin's rules, checked here first so the server is only asked about handles it could accept */
 function problemWith(handle: string) {
@@ -36,6 +35,15 @@ const refusalMessages = {
 type Reason =
   | NonNullable<ReturnType<typeof problemWith>>
   | (typeof refusalMessages)[HandleRefusal];
+
+/** Whether a handle can be had. A request, not a Server Action: those run one at a time, so a save would wait for it */
+async function checkHandle(
+  username: string,
+): Promise<"available" | HandleRefusal> {
+  const { data, error } = await authClient.isUsernameAvailable({ username });
+  if (error) return toHandleRefusal(error.code);
+  return data.available ? "available" : "taken";
+}
 
 /**
  * The handle row: Better Auth's `username` after a muted @. Says whether a handle is free as you type, and saves it
@@ -67,14 +75,19 @@ export function HandleField({
 
   const problem = changed ? problemWith(value) : null;
 
-  // Asks after a pause in typing. A dropped connection ends the spinner too
+  // Asks after a pause in typing. A dropped connection ends the spinner too. An answer that comes after more typing
+  // is ignored, or it could replace a newer one
   useEffect(() => {
     if (!changed || problem) return;
+    let ignore = false;
     const timeout = setTimeout(async () => {
       const answer = await checkHandle(value).catch(() => "failed" as const);
-      setChecked({ handle: value, answer });
+      if (!ignore) setChecked({ handle: value, answer });
     }, 400);
-    return () => clearTimeout(timeout);
+    return () => {
+      ignore = true;
+      clearTimeout(timeout);
+    };
   }, [value, changed, problem]);
 
   // Until the answer is about what's in the input

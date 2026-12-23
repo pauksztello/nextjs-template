@@ -8,6 +8,7 @@ import * as z from "zod";
 import { emailAddress } from "@/lib/email-address";
 import type { CodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
+import { type HandleRefusal, toHandleRefusal } from "@/lib/handle-rules";
 import { auth } from "@/server/auth";
 import { deletePhoto, savePhoto } from "@/server/auth/avatar-photos";
 import { CURRENT_USER_TAG } from "@/server/auth/current-user";
@@ -32,26 +33,8 @@ const profileUpdate = z.union([
   z.strictObject({ username: z.string() }),
 ]);
 
-/** Why a handle can't be had: someone has it, it breaks the rules or the word check, or the server failed */
-export type HandleRefusal = "taken" | "invalid" | "failed";
-
 export type ProfileUpdateResult =
   { ok: true } | { ok: false; error: HandleRefusal };
-
-/** Better Auth's error, as one of ours. Anything that isn't Better Auth's is a real error and goes on up */
-function refusalFor(error: unknown): HandleRefusal {
-  if (!isAPIError(error)) throw error;
-  switch (error.body?.code) {
-    case "USERNAME_IS_ALREADY_TAKEN":
-      return "taken";
-    case "USERNAME_TOO_SHORT":
-    case "USERNAME_TOO_LONG":
-    case "INVALID_USERNAME":
-      return "invalid";
-    default:
-      return "failed";
-  }
-}
 
 /**
  * Saves one profile field for the signed-in user, then renders the page again with it, in the same response.
@@ -69,7 +52,8 @@ export async function updateProfile(
   try {
     await auth.api.updateUser({ body: parsed.data, headers: await headers() });
   } catch (error) {
-    return { ok: false, error: refusalFor(error) };
+    if (!isAPIError(error)) throw error;
+    return { ok: false, error: toHandleRefusal(error.body?.code) };
   }
 
   // Renders the page again, like refresh(), and keeps the next load from showing the user from before
@@ -142,20 +126,6 @@ export async function uploadPhoto(
   // The photo just stored is no one's avatar
   if (!saved) after(deletePhoto(session.user.id, url));
   return { ok: saved };
-}
-
-/** Whether a handle can be had, as the handle field asks while typing. Reads only, so no refresh */
-export async function checkHandle(
-  username: string,
-): Promise<"available" | HandleRefusal> {
-  try {
-    const { available } = await auth.api.isUsernameAvailable({
-      body: { username },
-    });
-    return available ? "available" : "taken";
-  } catch (error) {
-    return refusalFor(error);
-  }
 }
 
 // Deleting the account takes two calls from its dialog: sendDeletionCode, then deleteAccountWithCode. So deleting
