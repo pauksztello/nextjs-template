@@ -8,7 +8,7 @@ const publicEnv = createPublicEnv(validateEnv());
 const nextConfig: NextConfig = {
   env: publicEnv,
   allowedDevOrigins: [new URL(publicEnv.NEXT_PUBLIC_ORIGIN).hostname],
-  // TODO: Fix when resolved. Bundling it fails on database drivers we don't use: https://github.com/c15t/c15t/issues/1727
+  // TODO: Remove when resolved. Turbopack can't bundle it once a Server Component imports it: https://github.com/c15t/c15t/issues/1763
   serverExternalPackages: ["@c15t/backend"],
   poweredByHeader: false,
   async headers() {

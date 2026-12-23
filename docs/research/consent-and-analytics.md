@@ -10,6 +10,8 @@ How to read it:
 
 **What was built** differs from the research below in places. The banner and the visitor's consent are streamed from the server: `getConsent` in `src/server/consent/index.ts` calls the backend in the same process instead of sending a request to ourselves, so the browser-loaded layout recommended below isn't used. Withdrawing Measurement does not reload the page: `c15t.config.ts` sets `reloadOnConsentRevoked: false` and turns on Google's `ga-disable-<id>` flag instead, which stops a loaded tag from sending anything. A script added later must be able to stop itself the same way, or the reload has to come back. The world default is `worldOptOutNoPrompt()`, in place of the `world_none` rule that ends c15t's recommended pack, under which c15t saves no choice (`src/server/consent/config.ts`). The categories are Necessary and Measurement; c15t finds Measurement from the Google tag's script, so no `consentCategories` list is set.
 
+**Since c15t 3.4.0** ([changelog](https://github.com/c15t/c15t/blob/main/changelog/3.4.0.mdx)), `crossSubdomain` works on hosts such as `.vercel.app`, and the backend no longer fails to bundle on missing database drivers. `serverExternalPackages` is still needed: without it, `next build` now fails on `@c15t/browser`'s CSS file instead (tested, [issue](https://github.com/c15t/c15t/issues/1763)). `@effect/sql-pg` still has to be exactly `4.0.0`: c15t names that version as its peer, and a newer one brings a second copy of Effect. It can't be removed either: without it migrations fail and the consent backend answers 500 (tested).
+
 ## Summary
 
 - c15t can run inside this app, on our own Postgres, as one catch-all route. Tested: banner in English and Polish, saving, withdrawal, and recovery after a database outage.
