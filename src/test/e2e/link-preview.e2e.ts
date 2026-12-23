@@ -17,6 +17,7 @@ test("previews a shared link in the page's language", async ({
     "content",
     "Polityka prywatności",
   );
+  await expect(preview("locale")).toHaveAttribute("content", "pl_PL");
   await expect(preview("image")).toHaveAttribute(
     "content",
     new RegExp(`^${SITE_URL}/pl/opengraph-image`),

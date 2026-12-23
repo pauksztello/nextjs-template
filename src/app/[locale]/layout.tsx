@@ -3,7 +3,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@wrksz/themes/next";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
+import { type Locale, NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Consent } from "@/components/consent/consent";
@@ -22,14 +22,19 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/** Open Graph wants a territory too */
+const openGraphLocales: Record<Locale, string> = { en: "en_US", pl: "pl_PL" };
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
 
-  // No `openGraph` titles: link previews take each page's own `title`, and one set here would replace it
   return {
     metadataBase: process.env.NEXT_PUBLIC_ORIGIN,
     title: t("title"),
     description: t("description"),
+    // No title here: link previews take each page's own `title`, and this one would replace it.
+    // A page with its own `openGraph` replaces all of this, so it has to repeat it
+    openGraph: { type: "website", locale: openGraphLocales[await getLocale()] },
   };
 }
 
