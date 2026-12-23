@@ -48,43 +48,48 @@ export function SignInForm({
 
   const [state, formAction, isPending] = useActionState<State, FormData>(
     async (state, formData) => {
+      // Only the first step has the email field
+      const email = String(formData.get("email") ?? state.email);
+
       // Back to the email, filled in, e.g. to fix a typo
       if (formData.get("intent") === "change-email") {
-        return { email: state.email, codeSent: false };
+        return { email, codeSent: false };
       }
 
-      if (!state.codeSent || formData.get("intent") === NEW_CODE_INTENT) {
-        const email = state.codeSent
-          ? state.email
-          : String(formData.get("email"));
-        const { error } = await authClient.emailOtp.sendVerificationOtp(
-          { email, type: "sign-in" },
-          // The email is written in this language
-          { headers: { "Accept-Language": locale } },
-        );
-        if (error) return { ...state, error: toCodeError(error) };
-        return {
+      try {
+        if (!state.codeSent || formData.get("intent") === NEW_CODE_INTENT) {
+          const { error } = await authClient.emailOtp.sendVerificationOtp(
+            { email, type: "sign-in" },
+            // The email is written in this language
+            { headers: { "Accept-Language": locale } },
+          );
+          if (error) return { ...state, email, error: toCodeError(error) };
+          return {
+            email,
+            codeSent: true,
+            resendAt: nextResendAt(),
+          };
+        }
+
+        const { data, error } = await authClient.signIn.emailOtp({
           email,
-          codeSent: true,
-          resendAt: nextResendAt(),
-        };
+          otp: String(formData.get("code")),
+          locale, // Saved for new users only
+        });
+        if (error) return { ...state, error: toCodeError(error) };
+
+        // A full page load: the account's language may differ, and each language has its own layout.
+        // Replacing takes `/sign-in` out of history, so Back doesn't show it to a signed-in visitor
+        window.location.replace(
+          getPathname({
+            locale: data.user.locale,
+            href: next ?? currentNextPath(),
+          }),
+        );
+      } catch {
+        // The server couldn't be reached
+        return { ...state, email, error: "error" };
       }
-
-      const { data, error } = await authClient.signIn.emailOtp({
-        email: state.email,
-        otp: String(formData.get("code")),
-        locale, // Saved for new users only
-      });
-      if (error) return { ...state, error: toCodeError(error) };
-
-      // A full page load: the account's language may differ, and each language has its own layout.
-      // Replacing takes `/sign-in` out of history, so Back doesn't show it to a signed-in visitor
-      window.location.replace(
-        getPathname({
-          locale: data.user.locale,
-          href: next ?? currentNextPath(),
-        }),
-      );
       return state;
     },
     { email: "", codeSent: false },

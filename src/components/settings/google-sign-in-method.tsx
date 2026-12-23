@@ -79,12 +79,17 @@ function useConnectGoogle() {
     startTransition(async () => {
       setFailed(false);
       const here = window.location.pathname + window.location.search;
-      const { error } = await authClient.linkSocial({
-        provider: "google",
-        callbackURL: here,
-        errorCallbackURL: here,
-      });
-      if (error) setFailed(true);
+      try {
+        const { error } = await authClient.linkSocial({
+          provider: "google",
+          callbackURL: here,
+          errorCallbackURL: here,
+        });
+        if (error) setFailed(true);
+      } catch {
+        // The server couldn't be reached
+        setFailed(true);
+      }
     });
 
   return { connect, isPending, failed };

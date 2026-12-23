@@ -43,6 +43,30 @@ test("signs in with a code, then out", async ({ page, isMobile, newEmail }) => {
   }
 });
 
+test("keeps the sign-in form when the connection drops", async ({
+  page,
+  context,
+  newEmail,
+}) => {
+  const email = newEmail();
+  await page.goto("/en/sign-in");
+  const field = page.getByRole("textbox", { name: "Email" });
+  await field.fill(email);
+
+  await context.setOffline(true);
+  // Not the button: on a phone the cookie banner covers it
+  await field.press("Enter");
+  await expect(
+    page.getByText("Something went wrong. Try again."),
+  ).toBeVisible();
+  await expect(field).toHaveValue(email);
+
+  // Trying again works once it's back
+  await context.setOffline(false);
+  await field.press("Enter");
+  await expect(page.getByRole("textbox", { name: "Code" })).toBeVisible();
+});
+
 test("saves a new first name", async ({ page, isMobile, account }) => {
   await page.goto("/en");
   const profile = await openProfile(page, isMobile);

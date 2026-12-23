@@ -31,12 +31,17 @@ export function GoogleSignInButton({
   const signIn = () =>
     startTransition(async () => {
       setFailed(false);
-      const { error } = await authClient.signIn.social({
-        provider: "google",
-        ...googleSignInOptions({ locale, next: next ?? currentNextPath() }),
-      });
-      // On success the browser is already on its way to Google
-      if (error) setFailed(true);
+      try {
+        const { error } = await authClient.signIn.social({
+          provider: "google",
+          ...googleSignInOptions({ locale, next: next ?? currentNextPath() }),
+        });
+        // On success the browser is already on its way to Google
+        if (error) setFailed(true);
+      } catch {
+        // The server couldn't be reached
+        setFailed(true);
+      }
     });
 
   return (
