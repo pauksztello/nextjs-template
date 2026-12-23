@@ -25,7 +25,12 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
 
-  return { title: t("title"), description: t("description") };
+  // No `openGraph` titles: link previews take each page's own `title`, and one set here would replace it
+  return {
+    metadataBase: process.env.NEXT_PUBLIC_ORIGIN,
+    title: t("title"),
+    description: t("description"),
+  };
 }
 
 export default async function RootLayout({

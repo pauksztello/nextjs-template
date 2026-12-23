@@ -15,7 +15,7 @@ The Cathoclesia website, built with Next.js.
 - **Cookie consent** with [c15t](https://c15t.com), which loads Google Analytics only once the visitor's region allows it: after they accept in Europe, Switzerland, Québec and where the location is unknown
 - **Visits and page speed** with [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights), which don't wait for consent. Enable both in the Vercel dashboard
 - **URL state** with [nuqs](https://nuqs.dev)
-- Sitemap, robots.txt and security headers
+- Sitemap, robots.txt, link previews and security headers
 - Environment variables checked with [Zod](https://zod.dev), and linting with [Biome](https://biomejs.dev)
 - **Tests** with Bun's test runner, and browser tests with [Playwright](https://playwright.dev), against the local Postgres and Redis
 
