@@ -16,14 +16,6 @@ mock.module("next/headers", () => ({
   cookies: async () => ({ set: () => {} }),
 }));
 
-// `refresh()` and `updateTag()` need a request Next is serving too
-const nextCache = await import("next/cache");
-mock.module("next/cache", () => ({
-  ...nextCache,
-  refresh: () => {},
-  updateTag: () => {},
-}));
-
 // Imported after the fakes, so they see them
 const { auth } = await import("@/server/auth");
 const { deleteAccountWithCode, disconnectGoogle, sendDeletionCode } =

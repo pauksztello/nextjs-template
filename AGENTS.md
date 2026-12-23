@@ -68,6 +68,14 @@ For shortcuts, use `@tanstack/react-hotkeys`. Before adding or changing one, rea
 
 Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`). Exact versions in `package.json` are the user's deliberate pins: keep them exact, and change them only when asked. `drizzle-orm` and `drizzle-kit` are pinned because of bugs in other releases.
 
+## Changing the account
+
+Call Better Auth from the browser with `authClient`, then `router.refresh()` if the page shows what changed. Write a Server Action only for steps Better Auth has no endpoint for, such as checking a code before deleting the account, telling the old address about an email change, or storing a photo. It wraps `auth.api`.
+
+- Rules about user data go in Better Auth's config (`src/server/auth/index.ts`: `databaseHooks`, a field's `validator`), so they hold however the data is saved.
+- A path or body field the browser needs is closed until it's in `httpPaths` or `httpBodyKeys` there. Before opening a path, read `docs/adr/0007-a-code-gates-sensitive-settings-actions.md`: the session's age guards nothing here.
+- Whatever changes the user clears `CURRENT_USER_TAG`. A hook does it for `/update-user`. A Server Action calls `updateTag`, and another path opened to the browser joins the hook.
+
 ## Component folders
 
 A feature's components go in `src/components/<feature>/`, named like its folder in `src/server/` when it has one (`auth`, `consent`). Only components shared across the whole site, such as `list-group.tsx`, sit directly in `src/components/`. `src/components/ui/` is for shadcn components. Keep file names full (`settings/settings-dialog.tsx`, not `settings/dialog.tsx`), so they stay distinct in search.

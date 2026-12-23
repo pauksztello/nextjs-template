@@ -6,7 +6,8 @@ import { ListInputRow } from "@/components/list-group";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import { toast } from "@/components/ui/toast";
 import { useSuccessToast } from "@/hooks/use-success-toast";
-import { updateProfile } from "@/server/auth/actions";
+import { useRouter } from "@/i18n/navigation";
+import { authClient } from "@/lib/auth-client";
 
 // Better Auth's `name` holds the first name, and it requires one, so emptying it puts the saved one back
 const fields = {
@@ -41,6 +42,7 @@ export function NameField({
   const { label, updated, autoComplete, required } = fields[field];
   const { saved, setSaved, value, setValue, onKeyDown } =
     useSavedValue(initialValue);
+  const router = useRouter();
   const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
@@ -54,16 +56,17 @@ export function NameField({
 
     // A dropped connection rejects the call, and is a failed save like any other
     startSaving(async () => {
-      const result = await updateProfile(
-        field === "name" ? { name: next } : { lastName: next },
-      ).catch(() => ({ ok: false }));
+      const { error } = await authClient
+        .updateUser(field === "name" ? { name: next } : { lastName: next })
+        .catch(() => ({ error: true }));
 
-      if (!result.ok) {
+      if (error) {
         setValue(saved);
         toast.add({ title: t("saveError"), type: "error" });
         return;
       }
-      // The action already rendered the page again, so places like the account menu show the new name
+      // So places like the account menu show the new name
+      router.refresh();
       setSaved(next);
       setValue(next);
       successToast(t(next ? updated : "lastNameRemoved"));

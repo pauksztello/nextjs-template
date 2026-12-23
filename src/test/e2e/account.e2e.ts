@@ -76,14 +76,20 @@ test("saves a new first name", async ({ page, isMobile, account }) => {
 
   const firstName = profile.getByRole("textbox", { name: "First name" });
   await firstName.fill("Jadwiga");
-  // Saved by a Server Action, which a phone doesn't confirm with a toast
-  const saved = page.waitForResponse(
-    (response) => "next-action" in response.request().headers(),
-  );
   await firstName.press("Enter");
-  await saved;
 
-  await page.reload();
+  // The rest of the page shows it without a reload
+  if (isMobile) {
+    // The profile's row, in the list of settings under its screen
+    await expect(page.getByRole("button", { name: "Jadwiga" })).toBeVisible();
+  } else {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(page.getByRole("menu")).toContainText("Jadwiga");
+  }
+
+  await page.goto("/en");
+  await openProfile(page, isMobile);
   await expect(firstName).toHaveValue("Jadwiga");
 });
 
@@ -103,9 +109,7 @@ test("checks a handle while typing, and saves a free one", async ({
   const free = `free_${Date.now()}`;
   await handle.fill(free);
   await expect(profile.getByText("This handle isn't available.")).toBeHidden();
-  const saved = page.waitForResponse(
-    (response) => "next-action" in response.request().headers(),
-  );
+  const saved = page.waitForResponse("**/api/auth/update-user");
   await handle.press("Enter");
   await saved;
 

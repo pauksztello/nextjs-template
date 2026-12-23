@@ -4,14 +4,11 @@ import { isAPIError } from "better-auth/api";
 import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
-import * as z from "zod";
 import { emailAddress } from "@/lib/email-address";
 import type { CodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
-import { type HandleRefusal, toHandleRefusal } from "@/lib/handle-rules";
-import { auth } from "@/server/auth";
+import { auth, CURRENT_USER_TAG } from "@/server/auth";
 import { deletePhoto, savePhoto } from "@/server/auth/avatar-photos";
-import { CURRENT_USER_TAG } from "@/server/auth/current-user";
 import {
   confirmEmailChange,
   type EmailChangeError,
@@ -25,41 +22,9 @@ export async function signOut() {
   await auth.api.signOut({ headers: await headers() });
 }
 
-// One field per call, as the profile saves each on its own. `name` is the first name, `username` the handle.
-// The username plugin checks handles itself, so only their type is checked here
-const profileUpdate = z.union([
-  z.strictObject({ name: z.string().trim().min(1).max(100) }),
-  z.strictObject({ lastName: z.string().trim().max(100) }),
-  z.strictObject({ username: z.string() }),
-]);
-
-export type ProfileUpdateResult =
-  { ok: true } | { ok: false; error: HandleRefusal };
-
-/**
- * Saves one profile field for the signed-in user, then renders the page again with it, in the same response.
- * Better Auth reads the session from the request's cookies, so a signed-out call fails.
- *
- * The actions here resolve with what Better Auth refuses, and reject for anything else, as any call over
- * the network can. Callers catch, and treat a rejection as a failure of their own
- */
-export async function updateProfile(
-  update: z.input<typeof profileUpdate>,
-): Promise<ProfileUpdateResult> {
-  const parsed = profileUpdate.safeParse(update);
-  if (!parsed.success) return { ok: false, error: "invalid" };
-
-  try {
-    await auth.api.updateUser({ body: parsed.data, headers: await headers() });
-  } catch (error) {
-    if (!isAPIError(error)) throw error;
-    return { ok: false, error: toHandleRefusal(error.body?.code) };
-  }
-
-  // Renders the page again, like refresh(), and keeps the next load from showing the user from before
-  updateTag(CURRENT_USER_TAG);
-  return { ok: true };
-}
+// The actions here resolve with what Better Auth refuses, and reject for anything else, as any call over the network
+// can. Callers catch, and treat a rejection as a failure of their own.
+// The profile's names and handle need none: the browser saves them with `authClient.updateUser`
 
 /** The signed-in session and the request's headers, which Better Auth's calls need back */
 async function currentSession() {

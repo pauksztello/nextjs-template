@@ -7,6 +7,7 @@ import { useSavedValue } from "@/components/settings/use-saved-value";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useSuccessToast } from "@/hooks/use-success-toast";
+import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import {
   HANDLE_MAX_LENGTH,
@@ -15,7 +16,6 @@ import {
   type HandleRefusal,
   toHandleRefusal,
 } from "@/lib/handle-rules";
-import { updateProfile } from "@/server/auth/actions";
 
 /** The plugin's rules, checked here first so the server is only asked about handles it could accept */
 function problemWith(handle: string) {
@@ -70,6 +70,7 @@ export function HandleField({
     handle: string;
     reason: Reason;
   } | null>(null);
+  const router = useRouter();
   const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
@@ -109,21 +110,23 @@ export function HandleField({
 
     // A dropped connection rejects the call, and is a failed save like any other
     startSaving(async () => {
-      const result = await updateProfile({ username: value }).catch(
-        () => ({ ok: false, error: "failed" }) as const,
-      );
+      const { error } = await authClient
+        .updateUser({ username: value })
+        .catch(() => ({ error: { code: undefined } }));
 
-      if (!result.ok) {
-        if (result.error === "failed") {
+      if (error) {
+        const refused = toHandleRefusal(error.code);
+        if (refused === "failed") {
           setValue(saved);
           toast.add({ title: t("saveError"), type: "error" });
         } else {
           // Taken, or refused, before the check could say so
-          keepSaved(refusalMessages[result.error]);
+          keepSaved(refusalMessages[refused]);
         }
         return;
       }
-      // The action already rendered the page again
+      // So the account's row in settings shows the new handle
+      router.refresh();
       setSaved(value);
       successToast(t("handleUpdated"));
     });

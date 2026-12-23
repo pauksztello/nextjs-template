@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP, username } from "better-auth/plugins";
+import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import * as z from "zod";
 import { localeOrDefault, routing } from "@/i18n/routing";
@@ -39,14 +40,33 @@ const httpPaths = new Set([
 ]);
 
 /**
- * What a browser may send in the body of the two HTTP paths that write to a user. Everything else about a user (names,
- * handle, avatar) changes only through our Server Actions, which check what they set, so a field added later is
- * closed here until it's listed. `/update-user` is open for the language switcher, `/sign-in/email-otp` signs up
+ * What a browser may send in the body of the two HTTP paths that write to a user, so a field added later is closed
+ * until it's listed. The avatar isn't: it changes only through our Server Actions, which check what they set.
+ * `/update-user` saves the profile and the language, `/sign-in/email-otp` signs up
  */
 const httpBodyKeys: Record<string, string[] | undefined> = {
-  "/update-user": ["locale"],
+  "/update-user": ["locale", "name", "lastName", "username"],
   "/sign-in/email-otp": ["email", "otp", "locale"],
 };
+
+/**
+ * The tag on the cached signed-in user (current-user.ts), cleared by whatever changes the user: the hook below, or
+ * `updateTag` in a Server Action. `refresh()` alone keeps cached data, and development would then serve the old user
+ * to the next page load (node_modules/next/dist/docs/app/api-reference/functions/refresh.md)
+ */
+export const CURRENT_USER_TAG = "current-user";
+
+/**
+ * What a saved profile field must be, however it's saved. `name` is the first name. The username plugin checks handles
+ * itself, but lets through one that isn't text
+ */
+const profileFields = z
+  .object({
+    name: z.string().trim().min(1).max(100),
+    lastName: z.string().trim().max(100),
+    username: z.string(),
+  })
+  .partial();
 
 /** Whether the server has Google's credentials. Without them there's no Google sign-in, as on Vercel previews */
 const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } =
@@ -105,6 +125,12 @@ export const auth = betterAuth({
         throw new APIError("BAD_REQUEST", { message: "Invalid body" });
       }
     }),
+    after: createAuthMiddleware(async (ctx) => {
+      // Server Actions clear it themselves, with `updateTag`, which Next allows only there
+      if (ctx.request && ctx.path === "/update-user") {
+        revalidateTag(CURRENT_USER_TAG, { expire: 0 });
+      }
+    }),
   },
   databaseHooks: {
     user: {
@@ -122,12 +148,18 @@ export const auth = betterAuth({
       },
       update: {
         before: async (user) => {
+          const profile = profileFields.safeParse(user);
+          if (!profile.success) {
+            throw new APIError("BAD_REQUEST", { message: "Invalid profile" });
+          }
+          const data = { ...user, ...profile.data };
           // A changed email address, from src/server/auth/email-change.ts, which checked its mailbox is free
           if (typeof user.email === "string") {
             return {
-              data: { ...user, emailCanonical: canonicalEmail(user.email) },
+              data: { ...data, emailCanonical: canonicalEmail(user.email) },
             };
           }
+          return { data };
         },
       },
     },

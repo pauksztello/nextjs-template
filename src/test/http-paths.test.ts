@@ -110,25 +110,50 @@ test("anyone can ask whether a handle is free, and a reserved one is refused", a
   });
 });
 
-test("over HTTP a session can change its account's language, and nothing else", async () => {
+test("over HTTP a session can change its account's language, names and handle", async () => {
+  const session = await signIn(newEmail(), { locale: "en" });
+  const username = `new_${Date.now()}`;
+
+  for (const body of [
+    { locale: "pl" },
+    { name: "  Maria " },
+    { lastName: "Kowalska" },
+    { username },
+  ]) {
+    expect((await request("/update-user", body, session)).status).toBe(200);
+  }
+  expect(await sessionUser(session)).toMatchObject({
+    locale: "pl",
+    name: "Maria",
+    lastName: "Kowalska",
+    username,
+  });
+
+  // A last name is optional
+  await request("/update-user", { lastName: "" }, session);
+  expect(await sessionUser(session)).toMatchObject({ lastName: "" });
+});
+
+test("over HTTP a session can't save an invalid name or handle, someone else's handle, or an avatar", async () => {
+  const other = await sessionUser(await signIn(newEmail()));
   const session = await signIn(newEmail(), { locale: "en" });
   const before = await sessionUser(session);
 
   for (const body of [
     { name: "   " },
-    { lastName: "x".repeat(50_000) },
-    { username: "someone_else" },
+    { name: null },
+    { name: "x".repeat(101) },
+    { lastName: "x".repeat(101) },
+    { lastName: null },
+    { username: "admin" },
+    { username: null },
+    { username: other?.username },
     { image: "https://example.com/any.png" },
-    { locale: "pl", name: "Maria" },
+    { name: "Maria", image: "https://example.com/any.png" },
   ]) {
     expect((await request("/update-user", body, session)).status).toBe(400);
   }
   expect(await sessionUser(session)).toEqual(before);
-
-  expect((await request("/update-user", { locale: "pl" }, session)).ok).toBe(
-    true,
-  );
-  expect(await sessionUser(session)).toMatchObject({ locale: "pl" });
 });
 
 test("our own server can still change a name and an avatar", async () => {

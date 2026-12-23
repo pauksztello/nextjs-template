@@ -18,6 +18,15 @@ mock.module("next/server", () => ({
   },
 }));
 
+// So do these. Tests have no cached pages to clear
+const nextCache = await import("next/cache");
+mock.module("next/cache", () => ({
+  ...nextCache,
+  refresh: () => {},
+  revalidateTag: () => {},
+  updateTag: () => {},
+}));
+
 /** Files "stored" in the fake Vercel Blob, by URL */
 const blobs = new Map<string, Blob>();
 
