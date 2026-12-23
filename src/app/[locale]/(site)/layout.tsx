@@ -1,9 +1,5 @@
 import { Suspense } from "react";
 import { AccountAvatar } from "@/components/auth/account-avatar";
-import {
-  AccountMenuBoundary,
-  AccountSettingsBoundary,
-} from "@/components/auth/account-boundaries";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { AccountSettings } from "@/components/settings/account-settings";
@@ -22,22 +18,14 @@ export default function SiteLayout({ children }: LayoutProps<"/[locale]">) {
           <ThemeSwitcher />
         </div>
         <div className="flex md:ml-2">
-          <AccountMenuBoundary>
-            <Suspense fallback={<AccountAvatar />}>
-              <AccountMenu />
-            </Suspense>
-          </AccountMenuBoundary>
+          <Suspense fallback={<AccountAvatar />}>
+            <AccountMenu />
+          </Suspense>
         </div>
       </SiteHeader>
       {children}
       <Suspense>
-        <SettingsDialog
-          account={
-            <AccountSettingsBoundary>
-              <AccountSettings />
-            </AccountSettingsBoundary>
-          }
-        />
+        <SettingsDialog account={<AccountSettings />} />
       </Suspense>
     </>
   );
