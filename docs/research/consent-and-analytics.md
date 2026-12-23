@@ -18,7 +18,7 @@ How to read it:
 - It does not use Drizzle. It has its own tables, database connection and migration command.
 - Google Analytics can be held back completely until a visitor accepts. c15t's default does **not** do that, so it has to be set.
 - c15t's defaults cover most of what we need: who is asked, per country, which categories appear, and what is stored. The layout from its official self-host example worked here.
-- Three things need care: an exact driver version, one undocumented Next setting, and the language switcher.
+- Three things need care: an exact driver version, one Next setting, and the language switcher.
 
 ## 1. The backend
 
@@ -96,7 +96,7 @@ Both were tested with `cacheComponents`, `partialPrefetching` and the React Comp
 - Polish is built in. Passing the page's locale gave the right language even when the browser asked for another (tested).
 - The default text says the site shows "personalized content", which is untrue for analytics only. We need our own text.
 - The Polish "Dostosuj" button is cut off at the banner's default width. Styling must fix it.
-- **Language switch bug (tested).** Accept in Polish, switch to English with a client-side link, and the banner comes back. Next keeps the old English page in memory with its old consent state, and refocusing the window does not help. Making the language links full page loads fixed it.
+- **Language switch bug (tested).** Accept in Polish, switch to English with a client-side link, and the banner comes back. Next keeps the old English page in memory with its old consent state, and refocusing the window does not help. Making the language links full page loads fixed it. **Now** the links are client-side, and `src/components/consent/consent-provider.tsx` starts c15t over when the visitor comes back to a language, as c15t 3.4.0 stops for good once its page is hidden. It then asks the backend from the browser: the `state` that Next shows a kept page with never settles, and c15t doesn't take the one that follows (tested, [issue](https://github.com/c15t/c15t/issues/1764)).
 
 ## 6. Failures and abuse
 
@@ -135,6 +135,9 @@ Not confirmed, needs a real property:
 
 - Page views on client-side navigation. They rely on the "browser history events" setting in GA's enhanced measurement ([docs](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications)).
 - Whether Next's own history updates cause double counting.
+- Which addresses to count. With that setting on, opening settings counts as a page view too, as it adds `?settings=` to the address (tested).
+
+Switching the language counts as one page view, with that setting on or off. Tested with Google's real script and every request to Google blocked: c15t runs Google's `config` again on each switch, but no second page view is sent.
 
 To set in GA: data retention (2 or 14 months), Google signals off, ads personalisation off, "Google products & services" sharing off, no Google Ads link. Linking Ads later changes the privacy position and should be decided anew ([2026 changes](https://support.google.com/analytics/answer/17016975)).
 

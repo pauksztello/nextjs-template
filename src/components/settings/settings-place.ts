@@ -68,6 +68,11 @@ export function openSettings(place: SettingsPlace) {
   window.history.pushState(null, "", urlWith(place));
 }
 
+/** After the language changes: the entries under settings are in the old one, so closing mustn't go back to them */
+export function forgetTrail() {
+  trail = [];
+}
+
 /** Moves to a place next to the current one, as tabs do, with no history entry */
 export function switchSettings(place: SettingsPlace) {
   window.history.replaceState(null, "", urlWith(place));

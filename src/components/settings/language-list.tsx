@@ -1,26 +1,32 @@
 "use client";
 
 import { type Locale, useLocale, useTranslations } from "next-intl";
+import { startTransition, useOptimistic } from "react";
 import { ListButtonRow, ListGroup } from "@/components/list-group";
-import { useSwitchingLanguage } from "@/hooks/use-switching-language";
+import { forgetTrail } from "@/components/settings/settings-place";
 import { languages } from "@/i18n/languages";
-import { getPathname, usePathname } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { saveLocale } from "@/lib/save-locale";
 
 /** The languages, the page's own checked */
 export function LanguageList() {
   const t = useTranslations("LanguageSettings");
   const locale = useLocale();
   const pathname = usePathname();
-  const [switchingTo, startSwitching] = useSwitchingLanguage();
+  const router = useRouter();
+  // The page's own language again once the switch ends
+  const [target, setTarget] = useOptimistic(locale);
+  const isSwitching = target !== locale;
 
   const switchLanguage = (next: Locale) => {
-    startSwitching(next);
-    // A full page load, as in the header's LanguageSwitcher. The query keeps settings open.
-    // TODO: switch with next-intl's router once the header's LanguageSwitcher can (see its TODO)
-    window.location.assign(
-      getPathname({ href: pathname, locale: next }) + window.location.search,
-    );
+    saveLocale(next);
+    forgetTrail();
+    startTransition(() => {
+      setTarget(next);
+      // The query keeps settings open
+      router.replace(pathname + window.location.search, { locale: next });
+    });
   };
 
   return (
@@ -31,10 +37,10 @@ export function LanguageList() {
           lang={option}
           label={languages[option]}
           aria-current={option === locale}
-          checked={option === locale && !switchingTo}
-          pending={option === switchingTo}
+          checked={option === locale && !isSwitching}
+          pending={isSwitching && option === target}
           // The page is already in it
-          disabled={option === locale || switchingTo !== null}
+          disabled={option === locale || isSwitching}
           onClick={() => switchLanguage(option)}
         />
       ))}
