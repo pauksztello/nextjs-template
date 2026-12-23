@@ -82,7 +82,8 @@
 
 /* `.light` also gives the light colors to a part of a dark page, such as the theme previews in settings.
    Light: a faint blue-grey on oklch(0.97 0.004 250), softer than pure white. Surfaces get lighter as they
-   rise: grouped < background < popover. Chosen in the light-themes prototype (variant C) */
+   rise: grouped < background < popover. Chosen in the light-themes prototype (variant C).
+   Both themes' `--background` is also in src/lib/theme-colors.ts, as hex */
 :root,
 .light {
   --background: oklch(0.97 0.004 250);

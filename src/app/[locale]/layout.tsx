@@ -9,6 +9,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Consent } from "@/components/consent/consent";
 import { Toaster } from "@/components/ui/toast";
 import { routing } from "@/i18n/routing";
+import { themeColors } from "@/lib/theme-colors";
 import "@/app/globals.css";
 import { cn } from "cn";
 
@@ -38,7 +39,7 @@ export default async function RootLayout({
     >
       {/* Base UI: dialog backdrops are positioned against the body, for iOS 26+ Safari */}
       <body className="relative">
-        <ThemeProvider disableTransitionOnChange>
+        <ThemeProvider disableTransitionOnChange themeColor={themeColors}>
           <NextIntlClientProvider>
             <Consent>
               <NuqsAdapter>
