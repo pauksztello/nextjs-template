@@ -5,4 +5,4 @@ A glyph is saved as a URL to our route, `/avatars/glyphs/<seed>.svg`, which draw
 ## Consequences
 
 - DiceBear stays on a caret range, by choice. If an update changes how Glyphs is drawn, every saved glyph changes with it.
-- `/api/auth/update-user` stays open for the profile and the language switcher, and over HTTP takes only the fields we list, which `image` isn't among (`httpBodyKeys` in `src/server/auth/index.ts`). So only our Server Actions set `image`, and they accept only a glyph seed, an uploaded photo or nothing.
+- `/api/auth/update-user` stays open for the language switcher, and over HTTP takes only the fields we list, which `image` isn't among (`httpBodyKeys` in `src/server/auth/index.ts`). So only our Server Actions set `image`, and they accept only a glyph seed, an uploaded photo or nothing.

@@ -1,9 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { startTransition, useEffect, useState, useTransition } from "react";
 import { ListGroup, ListInputRow } from "@/components/list-group";
-import { useRefresh } from "@/components/refresh-provider";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
@@ -16,6 +15,7 @@ import {
   type HandleRefusal,
   toHandleRefusal,
 } from "@/lib/handle-rules";
+import { updateProfile } from "@/server/auth/actions";
 
 /** The plugin's rules, checked here first so the server is only asked about handles it could accept */
 function problemWith(handle: string) {
@@ -50,16 +50,9 @@ async function checkHandle(
  * like the names, on leaving the input or Enter. One that can't be had puts the saved one back and says why.
  * Escape puts the saved one back too
  */
-export function HandleField({
-  id,
-  initialValue,
-}: {
-  id: string;
-  initialValue: string;
-}) {
+export function HandleField({ id, saved }: { id: string; saved: string }) {
   const t = useTranslations("ProfileSettings");
-  const { saved, setSaved, value, setValue, changed, onKeyDown } =
-    useSavedValue(initialValue);
+  const { value, setValue, reset, changed, onKeyDown } = useSavedValue(saved);
   // The server's last answer, kept with the handle it's about
   const [checked, setChecked] = useState<{
     handle: string;
@@ -70,16 +63,16 @@ export function HandleField({
     handle: string;
     reason: Reason;
   } | null>(null);
-  const refresh = useRefresh();
   const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
   const problem = changed ? problemWith(value) : null;
 
   // Asks after a pause in typing. A dropped connection ends the spinner too. An answer that comes after more typing
-  // is ignored, or it could replace a newer one
+  // is ignored, or it could replace a newer one. Not while saving, when the handle may be this account's by then, and
+  // so taken
   useEffect(() => {
-    if (!changed || problem) return;
+    if (!changed || problem || pending) return;
     let ignore = false;
     const timeout = setTimeout(async () => {
       const answer = await checkHandle(value).catch(() => "failed" as const);
@@ -89,17 +82,20 @@ export function HandleField({
       ignore = true;
       clearTimeout(timeout);
     };
-  }, [value, changed, problem]);
+  }, [value, changed, problem, pending]);
 
-  // Until the answer is about what's in the input
-  const checking = changed && !problem && checked?.handle !== value;
-  const answer = changed && !checking ? checked?.answer : undefined;
+  // Only an answer about what's in the input counts
+  const answer =
+    changed && !problem && checked?.handle === value
+      ? checked.answer
+      : undefined;
+  const checking = changed && !problem && !answer;
   const refusal =
     answer && answer !== "available" ? refusalMessages[answer] : null;
 
   const keepSaved = (reason: Reason) => {
     setNotSaved({ handle: value, reason });
-    setValue(saved);
+    reset();
   };
 
   const save = () => {
@@ -110,24 +106,22 @@ export function HandleField({
 
     // A dropped connection rejects the call, and is a failed save like any other
     startSaving(async () => {
-      const { error } = await authClient
-        .updateUser({ username: value })
-        .catch(() => ({ error: { code: undefined } }));
+      const { error } = await updateProfile({ username: value }).catch(() => ({
+        error: "failed" as const,
+      }));
 
       if (error) {
-        const refused = toHandleRefusal(error.code);
-        if (refused === "failed") {
-          setValue(saved);
+        if (error === "failed") {
+          reset();
           toast.add({ title: t("saveError"), type: "error" });
         } else {
           // Taken, or refused, before the check could say so
-          keepSaved(refusalMessages[refused]);
+          keepSaved(refusalMessages[error]);
         }
         return;
       }
-      // So the account's row in settings shows the new handle
-      refresh();
-      setSaved(value);
+      // Together with the page's new handle. Without a transition, the old one could show in between
+      startTransition(reset);
       successToast(t("handleUpdated"));
     });
   };

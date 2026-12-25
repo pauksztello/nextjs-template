@@ -50,18 +50,10 @@ export function ProfileSettings({
     >
       <AvatarField account={account} handle={handle} />
       <ListGroup>
-        <NameField
-          id={`${id}-first-name`}
-          field="name"
-          initialValue={account.name}
-        />
-        <NameField
-          id={`${id}-last-name`}
-          field="lastName"
-          initialValue={lastName}
-        />
+        <NameField id={`${id}-first-name`} field="name" saved={account.name} />
+        <NameField id={`${id}-last-name`} field="lastName" saved={lastName} />
       </ListGroup>
-      <HandleField id={`${id}-handle`} initialValue={handle} />
+      <HandleField id={`${id}-handle`} saved={handle} />
       <ListGroup>
         <EmailRow email={account.email} google={google} />
       </ListGroup>

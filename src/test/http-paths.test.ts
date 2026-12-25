@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { APIError } from "better-auth/api";
 import { auth } from "@/server/auth";
 import { signIn } from "@/test/sign-in";
 import { deleteUsers } from "@/test/users";
@@ -110,48 +111,60 @@ test("anyone can ask whether a handle is free, and a reserved one is refused", a
   });
 });
 
-test("over HTTP a session can change its account's language, names and handle", async () => {
+test("over HTTP a session can change its account's language, and nothing else", async () => {
   const session = await signIn(newEmail(), { locale: "en" });
-  const username = `new_${Date.now()}`;
+  const before = await sessionUser(session);
 
   for (const body of [
-    { locale: "pl" },
-    { name: "  Maria " },
+    { name: "Maria" },
     { lastName: "Kowalska" },
-    { username },
+    { username: `new_${Date.now()}` },
+    { image: "https://example.com/any.png" },
+    { locale: "pl", name: "Maria" },
   ]) {
-    expect((await request("/update-user", body, session)).status).toBe(200);
+    expect((await request("/update-user", body, session)).status).toBe(400);
   }
+  expect(await sessionUser(session)).toEqual(before);
+
+  const saved = await request("/update-user", { locale: "pl" }, session);
+  expect(saved.status).toBe(200);
+  expect(await sessionUser(session)).toMatchObject({ locale: "pl" });
+});
+
+test("our own server saves names, trimmed, and a handle", async () => {
+  const session = await signIn(newEmail());
+  const username = `new_${Date.now()}`;
+
+  await auth.api.updateUser({
+    body: { name: "  Maria ", lastName: "Kowalska", username },
+    headers: session,
+  });
   expect(await sessionUser(session)).toMatchObject({
-    locale: "pl",
     name: "Maria",
     lastName: "Kowalska",
     username,
   });
 
   // A last name is optional
-  await request("/update-user", { lastName: "" }, session);
+  await auth.api.updateUser({ body: { lastName: "" }, headers: session });
   expect(await sessionUser(session)).toMatchObject({ lastName: "" });
 });
 
-test("over HTTP a session can't save an invalid name or handle, someone else's handle, or an avatar", async () => {
+test("our own server can't save an invalid name or handle, or someone else's handle", async () => {
   const other = await sessionUser(await signIn(newEmail()));
   const session = await signIn(newEmail(), { locale: "en" });
   const before = await sessionUser(session);
 
   for (const body of [
     { name: "   " },
-    { name: null },
     { name: "x".repeat(101) },
     { lastName: "x".repeat(101) },
-    { lastName: null },
     { username: "admin" },
-    { username: null },
     { username: other?.username },
-    { image: "https://example.com/any.png" },
-    { name: "Maria", image: "https://example.com/any.png" },
   ]) {
-    expect((await request("/update-user", body, session)).status).toBe(400);
+    await expect(
+      auth.api.updateUser({ body, headers: session }),
+    ).rejects.toBeInstanceOf(APIError);
   }
   expect(await sessionUser(session)).toEqual(before);
 });

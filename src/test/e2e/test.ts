@@ -1,4 +1,9 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  type APIRequestContext,
+  test as base,
+  expect,
+  type Page,
+} from "@playwright/test";
 import { INBOX_URL, SITE_URL } from "@/test/e2e/servers";
 import { deleteUsers } from "@/test/users";
 
@@ -31,18 +36,28 @@ export const test = base.extend<Fixtures>({
   // Over HTTP, as only the sign-in test is about the form. The cookie it gets is the page's too
   account: async ({ page, newEmail }, use) => {
     const email = newEmail();
-    const post = async (path: string, data: object) => {
-      const response = await page.request.post(`/api/auth${path}`, {
-        data,
-        headers: { Origin: SITE_URL },
-      });
-      expect(response.ok(), await response.text()).toBe(true);
-    };
-    await post("/email-otp/send-verification-otp", { email, type: "sign-in" });
-    await post("/sign-in/email-otp", { email, otp: await emailedCode(email) });
+    await signIn(page.request, email);
     await use(email);
   },
 });
+
+/** Signs in over HTTP, with the code in the email at `index`: 1 for an account that was sent one before */
+export async function signIn(
+  request: APIRequestContext,
+  email: string,
+  index = 0,
+) {
+  const post = async (path: string, data: object) => {
+    const response = await request.post(`/api/auth${path}`, {
+      data,
+      headers: { Origin: SITE_URL },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+  };
+  await post("/email-otp/send-verification-otp", { email, type: "sign-in" });
+  const otp = await emailedCode(email, index);
+  await post("/sign-in/email-otp", { email, otp });
+}
 
 /** The code in an email to this address, once it arrives: the first one, or the one at `index` */
 export async function emailedCode(to: string, index = 0) {

@@ -1,22 +1,23 @@
 import { useState } from "react";
 
 /**
- * A profile field's saved value and the draft in its input. Its `onKeyDown` leaves the input on Enter, which saves,
- * and puts the saved value back on Escape. Only then does it keep the key from the settings dialog, so an unchanged
- * field's Escape still closes it
+ * The input of a profile field: `saved`, from the server, until something is typed, then the draft, until `reset`.
+ * Its `onKeyDown` leaves the input on Enter, which saves, and puts the saved value back on Escape. Only then does it
+ * keep the key from the settings dialog, so an unchanged field's Escape still closes it
  */
-export function useSavedValue(initialValue: string) {
-  const [saved, setSaved] = useState(initialValue);
-  const [value, setValue] = useState(initialValue);
+export function useSavedValue(saved: string) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? saved;
   const changed = value !== saved;
+  const reset = () => setDraft(null);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") event.currentTarget.blur();
     if (event.key !== "Escape" || !changed) return;
     event.preventDefault();
     event.stopPropagation();
-    setValue(saved);
+    reset();
   };
 
-  return { saved, setSaved, value, setValue, changed, onKeyDown };
+  return { value, setValue: setDraft, reset, changed, onKeyDown };
 }

@@ -41,11 +41,11 @@ const httpPaths = new Set([
 
 /**
  * What a browser may send in the body of the two HTTP paths that write to a user, so a field added later is closed
- * until it's listed. The avatar isn't: it changes only through our Server Actions, which check what they set.
- * `/update-user` saves the profile and the language, `/sign-in/email-otp` signs up
+ * until it's listed. The profile isn't: it changes only through our Server Actions, which render the page again.
+ * `/update-user` saves the language (src/lib/save-locale.ts), `/sign-in/email-otp` signs up
  */
 const httpBodyKeys: Record<string, string[] | undefined> = {
-  "/update-user": ["locale", "name", "lastName", "username"],
+  "/update-user": ["locale"],
   "/sign-in/email-otp": ["email", "otp", "locale"],
 };
 
@@ -57,10 +57,10 @@ const httpBodyKeys: Record<string, string[] | undefined> = {
 export const CURRENT_USER_TAG = "current-user";
 
 /**
- * What a saved profile field must be, however it's saved. `name` is the first name. The username plugin checks handles
- * itself, but lets through one that isn't text
+ * What a saved profile field must be, however it's saved. Parsing drops any other field. `name` is the first name.
+ * The username plugin checks handles itself, but lets through one that isn't text
  */
-const profileFields = z
+export const profileFields = z
   .object({
     name: z.string().trim().min(1).max(100),
     lastName: z.string().trim().max(100),

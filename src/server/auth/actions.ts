@@ -7,7 +7,8 @@ import { after } from "next/server";
 import { emailAddress } from "@/lib/email-address";
 import type { CodeError } from "@/lib/email-code";
 import { glyphUrl, isGlyphSeed } from "@/lib/glyph";
-import { auth, CURRENT_USER_TAG } from "@/server/auth";
+import { type HandleRefusal, toHandleRefusal } from "@/lib/handle-rules";
+import { auth, CURRENT_USER_TAG, profileFields } from "@/server/auth";
 import { deletePhoto, savePhoto } from "@/server/auth/avatar-photos";
 import {
   confirmEmailChange,
@@ -23,8 +24,7 @@ export async function signOut() {
 }
 
 // The actions here resolve with what Better Auth refuses, and reject for anything else, as any call over the network
-// can. Callers catch, and treat a rejection as a failure of their own.
-// The profile's names and handle need none: the browser saves them with `authClient.updateUser`
+// can. Callers catch, and treat a rejection as a failure of their own
 
 /** The signed-in session and the request's headers, which Better Auth's calls need back */
 async function currentSession() {
@@ -34,6 +34,25 @@ async function currentSession() {
 }
 
 type CurrentSession = NonNullable<Awaited<ReturnType<typeof currentSession>>>;
+
+/** Saves a name or the handle of the signed-in user, then renders the page again. `error` says why a handle was refused */
+export async function updateProfile(
+  update: { name: string } | { lastName: string } | { username: string },
+): Promise<{ error?: HandleRefusal }> {
+  // Anyone can call this with anything. Only these fields get through, so not the avatar, which has its own checks
+  const profile = profileFields.safeParse(update);
+  if (!profile.success) return { error: "failed" };
+
+  try {
+    await auth.api.updateUser({ body: profile.data, headers: await headers() });
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return { error: toHandleRefusal(error.body?.code) };
+  }
+
+  updateTag(CURRENT_USER_TAG);
+  return {};
+}
 
 /**
  * Sets the user's avatar `image`, deletes the photo it replaces in the background, and renders the page again.
@@ -159,8 +178,8 @@ export async function disconnectGoogle(): Promise<{ ok: boolean }> {
 }
 
 /**
- * Signs out another of the signed-in user's sessions, named by ID. The page is rendered again by the caller, once its
- * window has closed, or here when it failed, as when this device was itself signed out from another one
+ * Signs out another of the signed-in user's sessions, named by ID, then renders the page again. Also when there's no
+ * session here any more, as when this device was itself signed out from another one
  */
 export async function endSession(id: string): Promise<{ ok: boolean }> {
   if (typeof id !== "string") return { ok: false };
@@ -173,7 +192,7 @@ export async function endSession(id: string): Promise<{ ok: boolean }> {
     return { ok: false };
   }
 
-  if (!ended) refresh();
+  refresh();
   return { ok: ended };
 }
 

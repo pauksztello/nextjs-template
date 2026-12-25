@@ -1,13 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { startTransition, useTransition } from "react";
 import { ListInputRow } from "@/components/list-group";
-import { useRefresh } from "@/components/refresh-provider";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import { toast } from "@/components/ui/toast";
 import { useSuccessToast } from "@/hooks/use-success-toast";
-import { authClient } from "@/lib/auth-client";
+import { updateProfile } from "@/server/auth/actions";
 
 // Better Auth's `name` holds the first name, and it requires one, so emptying it puts the saved one back
 const fields = {
@@ -32,17 +31,15 @@ const fields = {
 export function NameField({
   id,
   field,
-  initialValue,
+  saved,
 }: {
   id: string;
   field: keyof typeof fields;
-  initialValue: string;
+  saved: string;
 }) {
   const t = useTranslations("ProfileSettings");
   const { label, updated, autoComplete, required } = fields[field];
-  const { saved, setSaved, value, setValue, onKeyDown } =
-    useSavedValue(initialValue);
-  const refresh = useRefresh();
+  const { value, setValue, reset, onKeyDown } = useSavedValue(saved);
   const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
@@ -50,25 +47,23 @@ export function NameField({
     if (pending) return;
     const next = value.trim();
     if (next === saved || (required && !next)) {
-      setValue(saved);
+      reset();
       return;
     }
 
     // A dropped connection rejects the call, and is a failed save like any other
     startSaving(async () => {
-      const { error } = await authClient
-        .updateUser(field === "name" ? { name: next } : { lastName: next })
-        .catch(() => ({ error: true }));
+      const { error } = await updateProfile(
+        field === "name" ? { name: next } : { lastName: next },
+      ).catch(() => ({ error: "failed" }));
 
       if (error) {
-        setValue(saved);
+        reset();
         toast.add({ title: t("saveError"), type: "error" });
         return;
       }
-      // So places like the account menu show the new name
-      refresh();
-      setSaved(next);
-      setValue(next);
+      // Together with the page's new name. Without a transition, the old one could show in between
+      startTransition(reset);
       successToast(t(next ? updated : "lastNameRemoved"));
     });
   };

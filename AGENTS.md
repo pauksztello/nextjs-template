@@ -68,13 +68,28 @@ For shortcuts, use `@tanstack/react-hotkeys`. Before adding or changing one, rea
 
 Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`). Exact versions in `package.json` are the user's deliberate pins: keep them exact, and change them only when asked. `drizzle-orm` and `drizzle-kit` are pinned because of bugs in other releases.
 
-## Changing the account
+## Loading and changing data
 
-Call Better Auth from the browser with `authClient`, then the function from `useRefresh()` (`src/components/refresh-provider.tsx`) if the page shows what changed: `router.refresh()` alone is lost when the browser goes back while it loads. Write a Server Action only for steps Better Auth has no endpoint for, such as checking a code before deleting the account, telling the old address about an email change, or storing a photo. It wraps `auth.api`.
+Next's guides are in `node_modules/next/dist/docs/app/`: `getting-started/caching.md`, `getting-started/revalidating.md`, `guides/authentication-with-cache-components.md` and `guides/server-actions.md`.
 
+| Data                                                    | How                                                                                                                                                      |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The same for everyone                                   | `use cache` with `cacheLife` and `cacheTag`                                                                                                              |
+| The signed-in user                                      | `getCurrentUser()` (`src/server/auth/current-user.ts`, `use cache: private`), inside `<Suspense>`                                                        |
+| Anything else about a user                              | Read on each request, inside `<Suspense>`. Once that's measured to be slow, `use cache` in a function that takes the user's ID                           |
+| A user's own change                                     | A Server Action that saves, then calls `updateTag` if the data is cached, or `refresh()` if not. The answer brings the updated page                      |
+| A change from outside the site, such as a CMS's webhook | `revalidateTag(tag, { expire: 0 })` in a Route Handler                                                                                                   |
+| Signing in, connecting Google, or a check while typing  | `authClient` in the browser. Server Actions run one at a time, so a check would hold up a save                                                           |
+| An open window, a draft                                 | React state, or the URL if a link should open it. A draft stays apart from the saved value, which comes from the server as a prop (`use-saved-value.ts`) |
+
+Save in a Server Action rather than from the browser with `router.refresh()` after: Next drops that refresh when the visitor goes back while it loads, and the page keeps the old data.
+
+### Changing the account
+
+- A Server Action wraps `auth.api` (`src/server/auth/actions.ts`). Anyone can call it with any arguments, so it checks them and passes on only the fields it's for. Better Auth's rate limit covers HTTP only: an action that sends something, like an email, counts for itself (`code-limit.ts`).
 - Rules about user data go in Better Auth's config (`src/server/auth/index.ts`: `databaseHooks`, a field's `validator`), so they hold however the data is saved.
 - A path or body field the browser needs is closed until it's in `httpPaths` or `httpBodyKeys` there. Before opening a path, read `docs/adr/0007-a-code-gates-sensitive-settings-actions.md`: the session's age guards nothing here.
-- Whatever changes the user clears `CURRENT_USER_TAG`. A hook does it for `/update-user`. A Server Action calls `updateTag`, and another path opened to the browser joins the hook.
+- Whatever changes the user clears `CURRENT_USER_TAG`, with `updateTag` in a Server Action. The language is saved over HTTP, as a beacon that outlives the page (`src/lib/save-locale.ts`), so a hook clears it for `/update-user`. Another path opened to the browser joins the hook.
 
 ## Component folders
 
