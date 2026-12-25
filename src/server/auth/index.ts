@@ -163,7 +163,7 @@ export const auth = betterAuth({
         },
       },
     },
-    // Where each session signed in from, for the Account tab's list of sessions. Read once, at sign-in
+    // Where each session signed in from, for the list of devices in settings. Read once, at sign-in
     session: {
       create: {
         // Better Auth merges `data` into the session

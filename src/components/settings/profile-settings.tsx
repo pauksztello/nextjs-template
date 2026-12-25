@@ -12,10 +12,13 @@ import { DeleteAccountSettings } from "@/components/settings/delete-account-sett
 import { HandleField } from "@/components/settings/handle-field";
 import { NameField } from "@/components/settings/name-field";
 import { SettingsScreen } from "@/components/settings/settings-screen";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useSuccessToast } from "@/hooks/use-success-toast";
 
-/** The profile: avatar, first and last name, handle and email address. On mobile its row shows the avatar and name, and its screen ends with deleting the account, which is last in the Account tab on larger screens */
+/** The first and last name, or the email address without either. `account.name` is the first name */
+export const displayName = (account: Account, lastName: string) =>
+  [account.name, lastName].filter(Boolean).join(" ") || account.email;
+
+/** The profile: avatar, first and last name, handle and email address. Deleting the account comes last. On mobile its row shows the avatar and name */
 export function ProfileSettings({
   account,
   lastName,
@@ -32,7 +35,6 @@ export function ProfileSettings({
 }) {
   const tDialog = useTranslations("SettingsDialog");
   const id = useId();
-  const isMobile = useIsMobile();
 
   return (
     <SettingsScreen
@@ -41,9 +43,7 @@ export function ProfileSettings({
       row={
         <AccountRow
           account={account}
-          name={
-            [account.name, lastName].filter(Boolean).join(" ") || account.email
-          }
+          name={displayName(account, lastName)}
           detail={`@${handle}`}
         />
       }
@@ -65,7 +65,7 @@ export function ProfileSettings({
       <ListGroup>
         <EmailRow email={account.email} google={google} />
       </ListGroup>
-      {isMobile && <DeleteAccountSettings email={account.email} />}
+      <DeleteAccountSettings email={account.email} />
     </SettingsScreen>
   );
 }

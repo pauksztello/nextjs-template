@@ -10,7 +10,7 @@
   "AccountMenu": {
     "label": "Menu konta",
     "signIn": "Zaloguj się",
-    "signInDescription": "Zachowaj ustawienia na każdym urządzeniu",
+    "signInDescription": "Lub utwórz konto",
     "signOut": "Wyloguj się",
     "signOutFailed": "Nie udało się wylogować. Spróbuj ponownie."
   },
@@ -100,7 +100,6 @@
   },
   "SettingsDialog": {
     "title": "Ustawienia",
-    "account": "Konto",
     "profile": "Profil",
     "signInMethods": "Metody logowania",
     "devices": "Urządzenia",

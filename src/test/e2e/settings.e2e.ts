@@ -55,3 +55,41 @@ test("keeps the language and theme", async ({ page, isMobile }) => {
   await expect(page.getByText("Już wkrótce.")).toBeVisible();
   await expect(html).toHaveClass(/\bdark\b/);
 });
+
+test("signs in from settings when signed out", async ({ page, isMobile }) => {
+  await page.goto("/en");
+  await openSettings(page, isMobile);
+  await expect(page).toHaveURL("/en?settings=all");
+  if (!isMobile) {
+    // Signing in is no tab, so settings open at the first one there is
+    await expect(
+      page.getByRole("tab", { name: "Appearance", selected: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("tab")).toHaveCount(2);
+  }
+
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
+});
+
+test("opens the account's places in tabs", async ({
+  page,
+  isMobile,
+  account,
+}) => {
+  test.skip(isMobile, "On a phone they're screens");
+  await page.goto("/en");
+  await openSettings(page, isMobile);
+  // The profile's tab, by the handle under the name
+  const profile = page.getByRole("tab", { name: "@", selected: true });
+  await expect(profile).toContainText(account);
+
+  await page.getByRole("tab", { name: "Devices" }).click();
+  await expect(page).toHaveURL("/en?settings=devices");
+  await expect(page.getByRole("region", { name: "Devices" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Profile" })).toBeHidden();
+
+  // The arrow keys go on to the next group
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("tab", { name: "Appearance" })).toBeFocused();
+});

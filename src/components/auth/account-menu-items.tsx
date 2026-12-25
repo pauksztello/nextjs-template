@@ -8,7 +8,8 @@ import {
 import { useFormatForAria, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { useTranslations } from "next-intl";
 import { type PropsWithChildren, useState } from "react";
-import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
+import type { Account } from "@/components/auth/account-avatar";
+import { AccountSummary } from "@/components/auth/account-summary";
 import { useOpenSignIn } from "@/components/auth/sign-in-dialog";
 import { Icon } from "@/components/icon";
 import {
@@ -36,43 +37,27 @@ export function AccountMenuRoot({ children }: PropsWithChildren) {
   );
 }
 
-/** An avatar, a title with an optional line under it, and an arrow: the first row of the menu */
-function MenuAccount({
-  account,
-  title,
-  description,
-}: {
-  account?: Account;
-  title: string;
-  description?: string;
-}) {
+/** The first row of the menu, with an arrow */
+function MenuAccount(props: React.ComponentProps<typeof AccountSummary>) {
   return (
     <>
-      <AccountAvatar account={account} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">{title}</span>
-        {description && (
-          <span className="truncate text-xs text-muted-foreground">
-            {description}
-          </span>
-        )}
-      </span>
+      <AccountSummary {...props} />
       <Icon icon={ArrowRight01Icon} className="text-muted-foreground" />
     </>
   );
 }
 
-/** The signed-in account, opening its settings. Without a name, the email takes its place */
+/** The signed-in account, opening its profile. Without a name, the email takes its place */
 export function AccountMenuItem({ account }: { account: Account }) {
   return (
     <DropdownMenuItem
-      onClick={() => openSettings("account")}
+      onClick={() => openSettings("profile")}
       className={rowClassName}
     >
       <MenuAccount
         account={account}
         title={account.name || account.email}
-        description={account.name ? account.email : undefined}
+        detail={account.name ? account.email : undefined}
       />
     </DropdownMenuItem>
   );
@@ -84,7 +69,7 @@ export function SignInMenuItem() {
 
   return (
     <DropdownMenuItem onClick={useOpenSignIn()} className={rowClassName}>
-      <MenuAccount title={t("signIn")} description={t("signInDescription")} />
+      <MenuAccount title={t("signIn")} detail={t("signInDescription")} />
     </DropdownMenuItem>
   );
 }
@@ -96,7 +81,7 @@ export function SettingsMenuItem() {
 
   return (
     <DropdownMenuItem
-      onClick={() => openSettings("account")}
+      onClick={() => openSettings("all")}
       aria-keyshortcuts={formatForAria(settingsHotkey)}
     >
       <Icon icon={Settings01Icon} />

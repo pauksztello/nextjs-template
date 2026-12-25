@@ -7,7 +7,7 @@ import {
 import type { SessionLocation } from "@/server/auth/session-location";
 
 /**
- * A session as the Account tab lists it. Never its token, which signs in as it: the browser names a session by `id`.
+ * A session as settings list it. Never its token, which signs in as it: the browser names a session by `id`.
  * `lastActive` moves only when the session is refreshed, about once a day, so it's good to the day
  */
 export type ListedSession = SessionDevice &

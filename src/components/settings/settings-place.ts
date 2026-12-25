@@ -5,13 +5,14 @@ import { createSerializer, parseAsStringLiteral, useQueryState } from "nuqs";
 import { createContext, use } from "react";
 
 /**
- * Places in settings that `?settings=` can open. On mobile `account` is the list of all settings, `consent` is the
- * privacy settings in a window of their own, for the consent banner, and each other one is a screen opened from the list.
- * On larger screens each opens the tab it's in. On sign-in, which has no settings, only `consent` opens.
+ * Places in settings that `?settings=` can open. `all` is settings opened at nowhere in particular: the list of them on
+ * mobile, the first tab on larger screens. Each other one is a screen opened from the list, or the tab it's in, except
+ * `consent`, for the consent banner: on mobile the privacy settings in a window of their own. On sign-in, which has no
+ * settings, only `consent` opens.
  * Steps inside them, like changing the email address, aren't here, so a refresh doesn't bring one back half-done
  */
 const settingsPlaces = [
-  "account",
+  "all",
   "profile",
   "sign-in-methods",
   "devices",
@@ -97,8 +98,8 @@ export function closeSettings() {
 function closeScreen() {
   saveField();
   if (goingBack) return;
-  if (trail.at(-1) === "account") return goBack(1);
-  switchSettings("account");
+  if (trail.at(-1) === "all") return goBack(1);
+  switchSettings("all");
 }
 
 /** Keeps up with the browser's Back and Forward */
@@ -114,7 +115,7 @@ function followHistory() {
 if (typeof window !== "undefined")
   window.addEventListener("popstate", followHistory);
 
-/** The place settings are open at, for the screens on mobile. Not from the URL: it stays while settings close, so a screen doesn't slide away inside the closing sheet */
+/** The place settings are open at, for the screens on mobile and the tabs on larger screens. Not from the URL: it stays while settings close, so what's in them doesn't change on the way out */
 export const SettingsPlaceContext = createContext<SettingsPlace | null>(null);
 
 /** `open` and `onOpenChange` for the ResponsiveDialog that's the screen of a place */

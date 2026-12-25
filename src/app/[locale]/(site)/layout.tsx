@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { AccountAvatar } from "@/components/auth/account-avatar";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { AccountSettings } from "@/components/settings/account-settings";
+import { SettingsContent } from "@/components/settings/settings-content";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
@@ -25,7 +25,9 @@ export default function SiteLayout({ children }: LayoutProps<"/[locale]">) {
       </SiteHeader>
       {children}
       <Suspense>
-        <SettingsDialog account={<AccountSettings />} />
+        <SettingsDialog>
+          <SettingsContent />
+        </SettingsDialog>
       </Suspense>
     </>
   );

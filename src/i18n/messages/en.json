@@ -10,7 +10,7 @@
   "AccountMenu": {
     "label": "Account menu",
     "signIn": "Sign in",
-    "signInDescription": "Keep your settings on every device",
+    "signInDescription": "Or create an account",
     "signOut": "Sign out",
     "signOutFailed": "Couldn't sign out. Try again."
   },
@@ -100,7 +100,6 @@
   },
   "SettingsDialog": {
     "title": "Settings",
-    "account": "Account",
     "profile": "Profile",
     "signInMethods": "Sign-in methods",
     "devices": "Devices",

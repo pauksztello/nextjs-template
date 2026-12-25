@@ -38,9 +38,9 @@ function CityForm() {
 
 A new place in settings:
 
-1. Add it to `settingsPlaces` in `settings-place.ts`, in kebab-case as in the URL, to `tabOf` in `settings-dialog.tsx`, and its icon to `settings-tiles.ts`, in camelCase as its title's message.
-2. Write its screen with `SettingsScreen`: a row that opens a screen on mobile, a section of its tab on larger screens.
-3. Render it on both sizes. One of the account's gets a prop of its own in `AccountSections`, used in both of its layouts and passed from `account-settings.tsx`. One of the site's goes in `SiteSettings`, for mobile, and in a tab in `panels` in `settings-dialog.tsx`. Only what fits no tab gets a new one, in `settingsTabs`.
+1. Add it to `settingsPlaces` in `settings-place.ts`, in kebab-case as in the URL, and its icon to `settings-tiles.ts`, in camelCase as its title's message.
+2. Write its screen with `SettingsScreen`: on mobile it's a row that opens a screen, on larger screens a tab or a section of one.
+3. Render it on both sizes. One of the account's goes in `SignedInSettings`, in both of its layouts: on larger screens it's a tab. One of the site's goes in `SiteSettings`, for mobile, and in `siteTabs` in `settings-window.tsx`. A place that shares another's tab, as the language does, goes in `tabOf` there too.
 
 Its title goes in the `SettingsDialog` messages, the rest in a namespace of its own.
 
@@ -135,6 +135,7 @@ Motion is a CSS transition with `ease-apple`: 200ms for what appears in place, 4
 - Each opening starts over: keep a window's state in a component inside it.
 - `DoneButton` is disabled until there's something to save. It saves, then closes.
 - A place in settings is in the URL, so links and Back work. Steps inside it, such as changing the email address, aren't.
+- On larger screens the account is at the top of the settings' sidebar, by its avatar and name. Signed out, a row there opens sign-in, and settings open at the first of the site's tabs.
 - Settings opened from elsewhere, such as Privacy from the cookie banner, are a place of their own, `consent`: on mobile a sheet with an X. The sign-in page has no settings, so there it's a window on larger screens too.
 
 ## Groups and rows

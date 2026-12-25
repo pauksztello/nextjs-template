@@ -24,7 +24,7 @@ export function AccountButton({
       type="button"
       aria-label={t("title")}
       aria-haspopup="dialog"
-      onClick={() => openSettings("account")}
+      onClick={() => openSettings("all")}
       className={avatarButtonClassName}
     >
       <AccountAvatar account={account} />

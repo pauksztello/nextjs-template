@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { DevicesScreen } from "@/components/settings/devices-screen";
 import { listSessions } from "@/server/auth/sessions";
 
-/** The Account tab's sessions: everywhere the account is signed in, each to sign out. Reads the request, so render it inside `<Suspense>` */
+/** The sessions: everywhere the account is signed in, each to sign out. Reads the request, so render it inside `<Suspense>` */
 export async function SessionsSettings() {
   // Better Auth reads the clock to skip expired sessions, which Next allows only at request time, not in a prefetch.
   // DOCS: node_modules/next/dist/docs/messages/blocking-prerender-current-time.md

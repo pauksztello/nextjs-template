@@ -1,7 +1,7 @@
 import { type Account, AccountAvatar } from "@/components/auth/account-avatar";
 import { ListButtonRow } from "@/components/list-group";
 
-/** The first row in the list of settings, larger than the rest: the account, or signing in to one */
+/** The first row in the list of settings on mobile, larger than the rest: the account, or signing in to one */
 export function AccountRow({
   account,
   name,
