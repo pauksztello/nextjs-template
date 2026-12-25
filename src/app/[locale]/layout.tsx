@@ -7,6 +7,7 @@ import { type Locale, NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Consent } from "@/components/consent/consent";
+import { RefreshProvider } from "@/components/refresh-provider";
 import { Toaster } from "@/components/ui/toast";
 import { routing } from "@/i18n/routing";
 import { themeColors } from "@/lib/theme-colors";
@@ -55,7 +56,7 @@ export default async function RootLayout({
               <NuqsAdapter>
                 {/* Base UI: popups render after this, so they always show above the page */}
                 <div className="isolate flex min-h-svh flex-col">
-                  {children}
+                  <RefreshProvider>{children}</RefreshProvider>
                 </div>
                 <Toaster />
               </NuqsAdapter>

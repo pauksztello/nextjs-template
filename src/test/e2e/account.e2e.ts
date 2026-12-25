@@ -80,7 +80,8 @@ test("saves a new first name", async ({ page, isMobile, account }) => {
 
   // The rest of the page shows it without a reload
   if (isMobile) {
-    // The profile's row, in the list of settings under its screen
+    // The profile's row, in the list of settings. The list is hidden while the profile's screen covers it
+    await profile.getByRole("button", { name: "Back" }).click();
     await expect(page.getByRole("button", { name: "Jadwiga" })).toBeVisible();
   } else {
     await page.keyboard.press("Escape");

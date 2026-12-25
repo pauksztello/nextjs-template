@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { ListInputRow } from "@/components/list-group";
+import { useRefresh } from "@/components/refresh-provider";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import { toast } from "@/components/ui/toast";
 import { useSuccessToast } from "@/hooks/use-success-toast";
-import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 
 // Better Auth's `name` holds the first name, and it requires one, so emptying it puts the saved one back
@@ -42,7 +42,7 @@ export function NameField({
   const { label, updated, autoComplete, required } = fields[field];
   const { saved, setSaved, value, setValue, onKeyDown } =
     useSavedValue(initialValue);
-  const router = useRouter();
+  const refresh = useRefresh();
   const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
@@ -66,7 +66,7 @@ export function NameField({
         return;
       }
       // So places like the account menu show the new name
-      router.refresh();
+      refresh();
       setSaved(next);
       setValue(next);
       successToast(t(next ? updated : "lastNameRemoved"));

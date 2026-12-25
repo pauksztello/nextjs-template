@@ -70,7 +70,7 @@ Add packages with plain `bun add <package>`, which saves a caret range (`^1.2.3`
 
 ## Changing the account
 
-Call Better Auth from the browser with `authClient`, then `router.refresh()` if the page shows what changed. Write a Server Action only for steps Better Auth has no endpoint for, such as checking a code before deleting the account, telling the old address about an email change, or storing a photo. It wraps `auth.api`.
+Call Better Auth from the browser with `authClient`, then the function from `useRefresh()` (`src/components/refresh-provider.tsx`) if the page shows what changed: `router.refresh()` alone is lost when the browser goes back while it loads. Write a Server Action only for steps Better Auth has no endpoint for, such as checking a code before deleting the account, telling the old address about an email change, or storing a photo. It wraps `auth.api`.
 
 - Rules about user data go in Better Auth's config (`src/server/auth/index.ts`: `databaseHooks`, a field's `validator`), so they hold however the data is saved.
 - A path or body field the browser needs is closed until it's in `httpPaths` or `httpBodyKeys` there. Before opening a path, read `docs/adr/0007-a-code-gates-sensitive-settings-actions.md`: the session's age guards nothing here.

@@ -4,12 +4,12 @@ import { useHydrated } from "@wrksz/themes/client";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ListButtonRow, ListGroup, ListRow } from "@/components/list-group";
+import { useRefresh } from "@/components/refresh-provider";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
 import {
   SignOutDeviceRow,
   SignOutRow,
 } from "@/components/settings/sign-out-rows";
-import { useRouter } from "@/i18n/navigation";
 import type { ListedSession } from "@/server/auth/sessions";
 
 /** The year, only when it isn't this one */
@@ -51,7 +51,7 @@ function momentOf(date: Date, locale: string, now = new Date()) {
 export function DeviceRow({ session }: { session: ListedSession }) {
   const t = useTranslations("SessionsSettings");
   const locale = useLocale();
-  const router = useRouter();
+  const refresh = useRefresh();
   // `false` on the server and while hydrating: days need the browser's time zone, which the server doesn't know
   const inBrowser = useHydrated();
   const [open, setOpen] = useState(false);
@@ -75,7 +75,7 @@ export function DeviceRow({ session }: { session: ListedSession }) {
       open={open}
       onOpenChange={setOpen}
       // Only now, so the window closes before its row goes from the list
-      onOpenChangeComplete={(open) => !open && signedOut && router.refresh()}
+      onOpenChangeComplete={(open) => !open && signedOut && refresh()}
       trigger={
         <ListButtonRow
           label={device}

@@ -3,11 +3,11 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { ListGroup, ListInputRow } from "@/components/list-group";
+import { useRefresh } from "@/components/refresh-provider";
 import { useSavedValue } from "@/components/settings/use-saved-value";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useSuccessToast } from "@/hooks/use-success-toast";
-import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import {
   HANDLE_MAX_LENGTH,
@@ -70,7 +70,7 @@ export function HandleField({
     handle: string;
     reason: Reason;
   } | null>(null);
-  const router = useRouter();
+  const refresh = useRefresh();
   const successToast = useSuccessToast();
   const [pending, startSaving] = useTransition();
 
@@ -126,7 +126,7 @@ export function HandleField({
         return;
       }
       // So the account's row in settings shows the new handle
-      router.refresh();
+      refresh();
       setSaved(value);
       successToast(t("handleUpdated"));
     });

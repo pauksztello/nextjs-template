@@ -80,7 +80,7 @@ export async function openSettings(page: Page, isMobile: boolean) {
 export async function openProfile(page: Page, isMobile: boolean) {
   await openSettings(page, isMobile);
   if (isMobile) await page.getByRole("button", { name: "@" }).click();
-  // Within it, as on a phone the list of settings under the screen still counts as visible
+  // Within it, as on a phone the list of settings still counts as visible until the screen has slid in over it
   const profile = page.getByRole("region", { name: "Profile" });
   await expect(profile).toBeVisible();
   return profile;
